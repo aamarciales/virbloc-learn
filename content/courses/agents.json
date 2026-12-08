@@ -82,6 +82,21 @@
       ],
       "readingEn": "A library assistant can ask for opening hours. The model proposes a tool and arguments. Python looks up the current schedule and returns an observation. Recorded model proposals let you practice locally.",
       "readingEs": "Un asistente de biblioteca puede consultar horarios. El modelo propone una herramienta y sus argumentos. Python busca el horario actual y devuelve una observación. Las propuestas de modelo grabadas te permiten practicar localmente."
+    },
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/building-effective-agents",
+          "en": "Anthropic · The augmented LLM and its tools",
+          "es": "Anthropic · El modelo y sus herramientas"
+        },
+        {
+          "url": "https://www.skills.google/course_templates/1563",
+          "en": "Google Skills · Build Your First Agent with ADK",
+          "es": "Google Skills · Construye tu primer agente con ADK"
+        }
+      ],
+      "day": "1-3"
     }
   },
   {
@@ -167,6 +182,16 @@
       ],
       "readingEn": "A room-booking assistant receives a sequence of model decisions. Replay the decisions to see how Python controls each turn and limits repeated calls.",
       "readingEs": "Un asistente de reservas recibe una secuencia de decisiones del modelo. Reprodúcelas para ver cómo Python controla cada turno y limita las llamadas repetidas."
+    },
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/building-effective-agents",
+          "en": "Anthropic · The augmented LLM and its tools",
+          "es": "Anthropic · El modelo y sus herramientas"
+        }
+      ],
+      "day": "1-3"
     }
   },
   {
@@ -250,6 +275,16 @@
       ],
       "readingEn": "An arts center has separate desks for tickets and accessibility. A handoff contains a destination and a payload. Choose which details the recipient needs to continue.",
       "readingEs": "Un centro cultural tiene equipos de entradas y accesibilidad. Una delegación contiene un destino y datos de trabajo. Elige qué detalles necesita quien recibe la solicitud."
+    },
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/building-effective-agents",
+          "en": "Anthropic · Routing and parallelization",
+          "es": "Anthropic · Enrutamiento y tareas paralelas"
+        }
+      ],
+      "day": "4-2"
     }
   },
   {
@@ -333,11 +368,24 @@
       ],
       "readingEn": "An assistant answers questions about a public garden. A simple tag search makes the retrieval step inspectable before you try semantic search.",
       "readingEs": "Un asistente atiende preguntas sobre un jardín público. Una búsqueda por etiquetas permite inspeccionar la recuperación antes de probar una búsqueda semántica."
+    },
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+          "en": "Anthropic · Context retrieval and memory",
+          "es": "Anthropic · Recuperación de contexto y memoria"
+        }
+      ],
+      "day": "1-5"
     }
   },
   {
     "url": "case:virbloc-session-memory",
-    "agentVideo": [548, 656],
+    "agentVideo": [
+      548,
+      656
+    ],
     "title": "Remember the right details",
     "intro": "Separate conversation preferences from live observations.",
     "notes": [
@@ -419,6 +467,16 @@
       ],
       "readingEn": "A transit assistant remembers the selected station but looks up current departures. Persist a preference by conversation and give observations an expiry time.",
       "readingEs": "Un asistente de transporte recuerda la estación elegida, pero consulta las salidas actuales. Guarda una preferencia por conversación y da a las observaciones una caducidad."
+    },
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+          "en": "Anthropic · Context retrieval and memory",
+          "es": "Anthropic · Recuperación de contexto y memoria"
+        }
+      ],
+      "day": "1-4"
     }
   },
   {
@@ -502,6 +560,16 @@
       ],
       "readingEn": "An events team uses a writing assistant. Drafting is automatic. The program should queue a public announcement only when the reviewed version matches the current draft.",
       "readingEs": "Un equipo de eventos usa un asistente de redacción. La preparación del borrador es automática. El programa debe encolar un anuncio público solo si la revisión coincide con la versión actual."
+    },
+    "study": {
+      "sources": [
+        {
+          "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/",
+          "en": "OpenAI Agents SDK · Human approval and resuming a run",
+          "es": "OpenAI Agents SDK · Aprobación humana y reanudación"
+        }
+      ],
+      "day": "2-5"
     }
   },
   {
@@ -587,6 +655,16 @@
       ],
       "readingEn": "A study center compares two versions of a help-desk agent on the same labeled questions. Inspect specific misses alongside the total score.",
       "readingEs": "Un centro de estudios compara dos versiones de un asistente de atención con las mismas preguntas etiquetadas. Inspecciona los errores concretos junto con la puntuación global."
+    },
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Las partes de una evaluación"
+        }
+      ],
+      "day": "3-5"
     }
   },
   {
@@ -650,6 +728,16 @@
       ],
       "readingEn": "A neighborhood council wants one weekly digest of public meeting reports. The collection agent supplies documents; the writing agent needs unique, attributable facts.",
       "readingEs": "Un consejo vecinal quiere un resumen semanal de actas públicas. El agente recolector aporta documentos; el redactor necesita hechos únicos con fuentes identificables."
+    },
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+          "en": "Anthropic · Context retrieval and memory",
+          "es": "Anthropic · Recuperación de contexto y memoria"
+        }
+      ],
+      "day": "4-3"
     }
   },
   {
@@ -713,6 +801,16 @@
       ],
       "readingEn": "A model extracts action items from a volunteer workshop. Its output may omit a deadline or name two owners. Python checks the record before handing it to the scheduling team.",
       "readingEs": "Un modelo extrae tareas de un taller de voluntariado. Puede omitir una fecha o asignar a dos personas. Python verifica cada registro antes de enviarlo al equipo de planificación."
+    },
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/building-effective-agents",
+          "en": "Anthropic · Routing and parallelization",
+          "es": "Anthropic · Enrutamiento y tareas paralelas"
+        }
+      ],
+      "day": "4-2"
     }
   },
   {
@@ -776,6 +874,21 @@
       ],
       "readingEn": "Travelers wait too long for a museum itinerary. The logs separate retrieval, model generation and layout. Measure each stage before deciding what to optimize.",
       "readingEs": "Los viajeros esperan demasiado por un itinerario de museos. El registro separa búsqueda, generación y diseño. Mide cada etapa antes de decidir qué optimizar."
+    },
+    "study": {
+      "sources": [
+        {
+          "url": "https://docs.python.org/3/library/time.html#time.perf_counter",
+          "en": "Python · Measure elapsed time",
+          "es": "Python · Medir tiempo transcurrido"
+        },
+        {
+          "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Las partes de una evaluación"
+        }
+      ],
+      "day": "3-2"
     }
   }
 ]

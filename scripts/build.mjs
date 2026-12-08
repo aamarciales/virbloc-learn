@@ -18,11 +18,13 @@ const catalog = await json("content", "catalog.json");
 const tracks = await Promise.all(
   catalog.map((file) => json("content", "courses", file)),
 );
+const guideDays = await json("content", "guide-days.json");
 const dictionary = await json("content", "dictionary.json");
 const template = await readFile(at("src", "index.html"), "utf8");
 // String replacement callbacks preserve dollar signs in exercise code.
 const html = template
   .replace("<!-- LESSONS -->", () => embed(tracks.flat()))
+  .replace("<!-- GUIDE DAYS -->", () => embed(guideDays))
   .replace("<!-- DICTIONARY -->", () => embed(dictionary));
 
 const vendor = at("dist", "vendor", "pyodide");

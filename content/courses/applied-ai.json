@@ -26,6 +26,16 @@
         "why": "Both rows start pending (45). Completing the first leaves 15 and the same function reads the change."
       }
     ],
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/building-effective-agents",
+          "en": "Anthropic · The augmented LLM and its tools",
+          "es": "Anthropic · El modelo y sus herramientas"
+        }
+      ],
+      "day": "1-1"
+    },
     "es": {
       "url": "case:study-task-query",
       "tasks": [
@@ -93,6 +103,25 @@
         "why": "Only the arts prediction in the first position agrees with its reference. One match in three is the observed result for this small test set."
       }
     ],
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.ibm.com/think/topics/classification-machine-learning",
+          "en": "IBM · Classification and labelled examples",
+          "es": "IBM · Clasificación y ejemplos etiquetados"
+        },
+        {
+          "url": "https://cognitiveclass.ai/courses/machine-learning-with-python",
+          "en": "Cognitive Class · Machine Learning with Python, classification module",
+          "es": "Cognitive Class · Machine Learning with Python, módulo de clasificación"
+        },
+        {
+          "url": "https://skillsbuild.org/learning-catalog/university-catalog?q=Artificial+Intelligence+Fundamentals",
+          "en": "IBM SkillsBuild · Artificial Intelligence Fundamentals",
+          "es": "IBM SkillsBuild · Fundamentos de inteligencia artificial"
+        }
+      ]
+    },
     "es": {
       "url": "case:study-labels",
       "tasks": [
@@ -160,6 +189,15 @@
         "why": "An all-missing week has no denominator. In the other week 0 and 8 are both valid, giving 4."
       }
     ],
+    "study": {
+      "sources": [
+        {
+          "url": "https://docs.python.org/3/library/statistics.html#statistics.mean",
+          "en": "Python · Arithmetic mean and empty datasets",
+          "es": "Python · Media aritmética y conjuntos vacíos"
+        }
+      ]
+    },
     "es": {
       "url": "case:study-data-gaps",
       "tasks": [
@@ -227,6 +265,16 @@
         "why": "Only “at ten” appears in the named passage. A changed time and a missing source both need review."
       }
     ],
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+          "en": "Anthropic · Context retrieval and memory",
+          "es": "Anthropic · Recuperación de contexto y memoria"
+        }
+      ],
+      "day": "1-5"
+    },
     "es": {
       "url": "case:study-evidence",
       "tasks": [
@@ -294,6 +342,16 @@
         "why": "The pass count moves from two to three on the same four questions. One question still fails."
       }
     ],
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Las partes de una evaluación"
+        }
+      ],
+      "day": "3-1"
+    },
     "es": {
       "url": "case:study-evals",
       "tasks": [
@@ -361,6 +419,15 @@
         "why": "The first baseline misses by 2 and 2, averaging 2. The second misses by 5 and 1, averaging 3."
       }
     ],
+    "study": {
+      "sources": [
+        {
+          "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_absolute_error.html",
+          "en": "scikit-learn · Mean absolute error and its examples",
+          "es": "scikit-learn · Error absoluto medio y ejemplos"
+        }
+      ]
+    },
     "es": {
       "url": "case:study-estimates",
       "tasks": [
@@ -428,6 +495,15 @@
         "why": "A has no score and C falls below the cutoff. Keeping their IDs gives the reviewer an actionable queue."
       }
     ],
+    "study": {
+      "sources": [
+        {
+          "url": "https://developers.google.com/machine-learning/crash-course/classification/thresholding",
+          "en": "Google ML Crash Course · Thresholds and decisions",
+          "es": "Google ML Crash Course · Umbrales y decisiones"
+        }
+      ]
+    },
     "es": {
       "url": "case:study-review",
       "tasks": [

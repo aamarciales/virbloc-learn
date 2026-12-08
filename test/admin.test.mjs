@@ -25,6 +25,7 @@ test("the admin roster uses signed identities, saved progress and deduplicated e
         import {TutorAccess} from "./tutor.mjs";
         import {DurableObject} from "cloudflare:workers";
         export class TestInvites extends TutorAccess {
+          legacy(){this.ledger().exec("UPDATE invitations SET expires=1, allowance=30, used=30"); this.ledger().exec("DELETE FROM tutor_policy");}
           dropCopy(){this.ledger().exec("DELETE FROM invitation_codes")}
           stored(){return this.ledger().exec("SELECT hex(sealed) AS encrypted FROM invitation_codes").toArray()}
         }
@@ -162,6 +163,7 @@ test("the admin roster uses signed identities, saved progress and deduplicated e
       .toLowerCase()
       .includes(Buffer.from(code).toString("hex")),
   );
+  await op("legacy");
   await op("dropCopy");
   assert.equal(await op("restoreCode", "VL-" + "f".repeat(32)), false);
   assert.equal(await op("restoreCode", code), true);
@@ -169,7 +171,21 @@ test("the admin roster uses signed identities, saved progress and deduplicated e
   assert.equal(await op("redeem", code, student), true);
   assert.equal(await op("reveal", grant.id), null);
   assert.equal(await op("restoreCode", code), false);
-  assert.equal(await op("remaining", student), 30);
+  assert.equal(await op("sponsored", student), true);
+  const ticket = await op("reserve", student);
+  assert.equal(ticket.status, "ok");
+  assert.equal((await op("reserve", student)).status, "busy");
+  await op("finish", student, ticket, true);
+  assert.equal((await op("list"))[0].used, 31);
+  assert.equal(await op("redeem", code, student + "Other"), false);
+  const available = [];
+  for (let i = 0; i < 5; i++) available.push(await op("issue", "Seat " + i));
+  const results = await Promise.all(available.map((c, i) => op("redeem", c, "user_Seat" + i)));
+  assert.equal(results.filter(Boolean).length, 4);
+  const waiting = results.indexOf(false);
+  await op("revoke", grant.id);
+  assert.equal(await op("sponsored", student), false);
+  assert.equal(await op("redeem", available[waiting], "user_Seat" + waiting), true);
   const exp = await op("issue", "Revocation", 1);
   const [second] = await op("list");
   await op("revoke", second.id);

@@ -10,6 +10,8 @@ export function indexCourse(lessons) {
       l.url,
       {
         en: l.title,
+        exercises: l.tasks || [l.quiz, l.extraQuiz],
+        translated: l.es.tasks || [l.es.quiz, l.es.extraQuiz],
         es: l.es.title,
         count: l.tasks?.length ?? 2,
       },

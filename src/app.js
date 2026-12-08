@@ -90,6 +90,14 @@
       const raw = localStorage.getItem(guestKey);
       if (!raw || localStorage.getItem(storageKey)) return;
       const guest = JSON.parse(raw);
+      const hasWork = ["done", "drafts", "inputs", "checks", "answers"].some((field) =>
+        Object.keys(guest[field] || {}).length > 0);
+      if (!hasWork || sessionStorage.getItem(storageKey + ".guest-choice")) return;
+      const consent = window.confirm(guest.language === "en"
+        ? "Add the guest exercises and code saved in this browser to your signed-in account?"
+        : "¿Quieres añadir a tu cuenta los ejercicios y el código que se guardaron como visitante en este navegador?");
+      sessionStorage.setItem(storageKey + ".guest-choice", "1");
+      if (!consent) return;
       delete guest._progressV1;
       localStorage.setItem(storageKey, JSON.stringify(guest));
       localStorage.removeItem(guestKey);
@@ -101,7 +109,7 @@
   let canReviewReports = false;
   let tracker;
   let savedProvider = null,
-    remainingQuestions = null;
+    hasInvitation = false;
   if (learner) {
     try {
       const workspace = await cloudRequest("/workspace", {}, learner, 18000);
@@ -109,7 +117,7 @@
       canSponsor = workspace.canSponsor ?? Boolean(workspaceCatalog);
       canReviewReports = workspace.canReviewReports === true;
       savedProvider = workspace.provider || null;
-      remainingQuestions = workspace.remaining ?? null;
+      hasInvitation = workspace.sponsored === true;
       if (workspaceCatalog) {
         lessons.splice(0, lessons.length, ...workspaceCatalog.lessons);
         document.getElementById("dictionary").textContent = JSON.stringify(
@@ -128,7 +136,7 @@
     }
   }
   let tutorKey = "",
-    connected = Boolean(canSponsor || savedProvider || remainingQuestions > 0);
+    connected = Boolean(canSponsor || savedProvider || hasInvitation);
   let lastIssuedCode = "";
   async function cloudRequest(path, body, identity, timeout) {
     const headers = { "Content-Type": "application/json" };
@@ -158,20 +166,11 @@
         !savedProvider &&
         !canSponsor
       ) {
-        remainingQuestions = 0;
+        hasInvitation = false;
         connected = false;
       }
       throw Error(data.error || "Error de conexión.");
     }
-    if (
-      path === "/ask" &&
-      learner &&
-      !canSponsor &&
-      !savedProvider &&
-      remainingQuestions > 0
-    )
-      remainingQuestions--;
-
     return data;
   }
   const providerNames = {
@@ -218,8 +217,8 @@
   }
   function applyTutorSetting(state) {
     savedProvider = state.provider;
-    remainingQuestions = state.remaining;
-    connected = Boolean(canSponsor || savedProvider || remainingQuestions > 0);
+    hasInvitation = state.sponsored === true;
+    connected = Boolean(canSponsor || savedProvider || hasInvitation);
     configureTutor();
   }
   function configureTutor() {
@@ -233,13 +232,14 @@
             "Your OpenAI tutor is connected.",
             "Tu tutor de OpenAI está conectado.",
           )
-        : remainingQuestions !== null
-          ? t(
-              "Sponsored questions left: ",
-              "Preguntas patrocinadas disponibles: ",
-            ) + remainingQuestions
+        : hasInvitation
+          ? t("Your course tutor is sponsored.", "Tienes acceso al tutor del curso por invitación.")
           : "";
     if (status) box.append(tutorElement("p", status));
+    box.append(tutorElement("p", t(
+      "When you send a question, the tutor uses the current exercise, editor, output and recent messages. Sponsored questions are checked by Cloudflare and answered using OpenAI. Use fictional practice data.",
+      "Al enviar una pregunta, el tutor usa el ejercicio, el editor, la salida y los últimos mensajes. Cloudflare revisa las consultas patrocinadas y OpenAI responde. Practica con datos ficticios.",
+    )));
     if (!learner) {
       const login = tutorElement(
         "button",
@@ -377,22 +377,16 @@
       tutorElement(
         "p",
         t(
-          "Each code pays for one account’s tutor through your OpenAI. Share it privately. Unused codes expire after 7 days.",
-          "Cada código cubre el tutor de una cuenta con tu OpenAI. Compártelo en privado. Los códigos sin canjear caducan en 7 días.",
+          "Each code can sponsor one account. You can support five people at a time. Codes have no expiry or lifetime question limit. Share them privately.",
+          "Cada código activa el tutor del curso para una cuenta. Puedes patrocinar a cinco personas a la vez. Los códigos no caducan y las consultas del curso son ilimitadas. Compártelos en privado.",
         ),
       ),
     );
     const label = tutorElement("input"),
-      limit = tutorElement("input"),
       receipt = tutorElement("div"),
       list = tutorElement("div");
     label.required = true;
     label.maxLength = 64;
-    limit.type = "number";
-    limit.min = 1;
-    limit.max = 10000;
-    limit.value = 30;
-    limit.required = true;
     function showCode() {
       receipt.replaceChildren();
       if (!lastIssuedCode) return;
@@ -414,13 +408,13 @@
         15000,
       );
       list.replaceChildren();
+      const seats = invitations.filter((item) => item.claimed).length;
+      list.append(tutorElement("p", t("Sponsored accounts", "Cuentas patrocinadas") + " · " + seats + " / 5"));
       for (const item of invitations) {
         const row = tutorElement("div"),
           state = item.claimed
             ? t("Redeemed", "Canjeada")
-            : item.expires <= Date.now()
-              ? t("Expired", "Vencida")
-              : t("Pending", "Pendiente");
+            : t("Available", "Disponible");
         row.className = "invitation-row";
         row.append(
           tutorElement(
@@ -430,14 +424,13 @@
               state +
               " · " +
               item.used +
-              "/" +
-              item.allowance,
+              t(" course answers", " respuestas del tutor"),
           ),
         );
         const actions = tutorElement("div");
         actions.className = "invite-actions";
         row.append(actions);
-        if (!item.claimed && item.expires > Date.now() && item.recoverable) {
+        if (!item.claimed && item.recoverable) {
           const button = tutorElement(
             "button",
             t("Copy code", "Copiar código"),
@@ -476,7 +469,7 @@
             }
           };
           actions.append(button, result);
-        } else if (!item.claimed && item.expires > Date.now()) {
+        } else if (!item.claimed) {
           actions.append(
             tutorElement(
               "small",
@@ -507,7 +500,7 @@
       async () => {
         const result = await cloudRequest(
           "/invites/create",
-          { label: label.value.trim(), allowance: Number(limit.value) },
+          { label: label.value.trim() },
           learner,
           15000,
         );
@@ -523,11 +516,6 @@
       fields,
       t("Name for this invitation", "Nombre de la invitación"),
       label,
-    );
-    tutorField(
-      fields,
-      t("Number of questions you will cover", "Preguntas que vas a cubrir"),
-      limit,
     );
     group.append(receipt, list);
     showCode();
@@ -563,11 +551,12 @@
   }
   const activities = (l) => l.tasks || [l.quiz, l.extraQuiz];
   const total = lessons.reduce((n, l) => n + activities(l).length, 0);
+  const guideDays = workspaceCatalog?.guideDays || JSON.parse(document.getElementById("guide-days").textContent);
   function lessonFromURL(url) {
     const params = new URL(url, location.href).searchParams,
-      id = params.get("case"),
+      id = params.get("case") || guideDays[params.get("guideDay")]?.[0],
       slug = params.get("lesson");
-    if (id) return lessons.find((l) => l.url === "case:" + id);
+    if (typeof id === "string" && id) return lessons.find((l) => l.url === "case:" + id);
     if (slug)
       return lessons.find(
         (l) =>
@@ -577,11 +566,13 @@
       );
   }
   const requestedLesson = lessonFromURL(location.href);
+  const studyDay = new URL(location.href).searchParams.get("guideDay");
+  const dayPractice = guideDays[studyDay];
   let current =
     requestedLesson ||
     lessons.find((l) => l.url === saved.lesson) ||
     lessons.find(
-      (l) => l.url === (workspaceCatalog?.first || "case:virbloc-tool-calls"),
+      (l) => l.url === (workspaceCatalog?.first || lessons[0].url),
     ) ||
     lessons[0];
   let step = 0,
@@ -1075,6 +1066,8 @@
     const run = lastRuns.get(key());
     return {
       language: lang(),
+      lessonId: current.url,
+      stepIndex: step,
       lesson: current.title,
       lesson_es: current.es.title,
       view: tab,
@@ -1315,7 +1308,7 @@
     renderGuide();
     try {
       answer = model
-        ? (await cloudRequest("/ask", body, null, 60000)).answer
+        ? (await cloudRequest("/ask", body, null, 95000)).answer
         : offlineAnswer(question);
     } catch (err) {
       answer =
@@ -1418,8 +1411,8 @@
       id: "applied",
       title: ["Applied AI", "IA aplicada"],
       description: [
-        "Use predictions to route tickets, check invoices and inspect batches.",
-        "Usa predicciones para clasificar solicitudes, comprobar facturas e inspeccionar lotes.",
+        "Use data to check predictions, measure error and decide when a person should review.",
+        "Usa datos para comprobar predicciones, medir errores y decidir cuándo pedir revisión.",
       ],
     },
     {
@@ -2266,45 +2259,19 @@
   }
   const film = "https://www.youtube.com/watch?v=ygXn5nV5qFc";
   function courseSources(routeId) {
-    const label = shellText;
-    const links = [];
-    if (!routeId || routeId === "applied") {
-      links.push([
-        "https://www.skills.google/course_templates/536",
-        "Introduction to Generative AI",
-      ]);
-    }
-    if (!routeId || routeId === "agents") {
-      links.push([
-        "https://www.skills.google/course_templates/1563",
-        "Build Your First Agent with ADK",
-      ]);
-    }
-    if (!links.length) return "";
-    return (
-      '<section class="study-guide"><strong>' +
-      label(
-        "Further learning with Google Cloud",
-        "Para profundizar con Google Cloud",
-      ) +
-      "</strong><p>" +
-      label(
-        "These Google Skills courses complement the applied AI and agent exercises.",
-        "Estos cursos de Google Skills complementan los ejercicios de IA aplicada y agentes.",
-      ) +
-      "</p><div>" +
-      links
-        .map(
-          ([url, title]) =>
-            '<a href="' +
-            url +
-            '" target="_blank" rel="noopener noreferrer">' +
-            title +
-            " ↗</a>",
-        )
-        .join("") +
-      "</div></section>"
-    );
+    const targets = {
+      python: ["semana-0", "Python in 11 study blocks", "Python en 11 bloques de estudio"],
+      applied: ["semana-3", "Test what a model predicts", "Comprueba lo que predice un modelo"],
+      business: ["semana-2", "Turn a procedure into a repeatable task", "Convierte un procedimiento en una tarea repetible"],
+      agents: ["semana-1", "Connect your first tool", "Conecta tu primera herramienta"],
+      final: ["semana-4", "Evaluate and adapt your assistant", "Evalúa y adapta tu asistente"],
+    };
+    const [anchor, en, es] = targets[routeId] || ["inicio", "Your first agent · Study plan", "Tu primer agente · Hoja de ruta"];
+    return '<section class="study-guide roadmap-callout"><h2>' + shellText(en, es) +
+      '</h2><p>' + shellText(
+        "Start with Python, then follow four weeks of videos, readings and practice. The workbook includes the task assistant project files.",
+        "Empieza con Python y sigue cuatro semanas de vídeos, lecturas y práctica. El cuaderno incluye los archivos para construir tu asistente de tareas.",
+      ) + '</p><a href="/guia.html#' + anchor + '">' + shellText("Open the study plan (Spanish)", "Abrir la hoja de ruta") + ' →</a></section>';
   }
   function timecode(seconds) {
     return new Date(seconds * 1000)
@@ -2313,26 +2280,33 @@
       .replace(/^00:/, "");
   }
   function readingGuide(lesson) {
-    if (lesson?.agentVideo) {
-      const [start, end] = lesson.agentVideo;
-      return (
-        '<section class="study-guide"><strong>How to Build Reliable AI Agents (without the hype)</strong><p>' +
-        shellText(
-          "Dave Ebbelaar explains what an agent can recall between turns. Watch the memory chapter, then try the exercise.",
-          "Dave Ebbelaar explica qué puede recordar un agente entre turnos. Mira el capítulo sobre memoria y vuelve al ejercicio.",
-        ) +
-        '</p><a data-study-video target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=T1Lowy1mnEg&amp;t=' +
-        start +
-        's">' +
-        shellText("Watch memory", "Ver el capítulo de memoria") +
-        " · " +
-        timecode(start) +
-        "–" +
-        timecode(end) +
-        " ↗</a></section>"
-      );
+    if (lesson?.study) {
+      const study = lesson.study;
+      const task = activities(lesson)[step];
+      const translation = activities(lesson.es)[step];
+      const link = (url, caption, video = false) =>
+        '<a ' + (video ? 'data-study-video ' : '') + 'target="_blank" rel="noopener noreferrer" href="' +
+        escapeHTML(url) + '">' + escapeHTML(caption) + '&nbsp;↗</a>';
+      const links = study.sources.map((source) => link(source.url, shellText(source.en, source.es)));
+      if (lesson.agentVideo) {
+        const [start, end] = lesson.agentVideo;
+        links.push(link("https://www.youtube.com/watch?v=T1Lowy1mnEg&t=" + start + "s",
+          shellText("Dave Ebbelaar · Watch memory", "Dave Ebbelaar · Ver memoria") + " · " + timecode(start) + "–" + timecode(end), true));
+      }
+      const guideDay = dayPractice && lesson.url === "case:" + dayPractice[0] && step === dayPractice[1] ? studyDay : study.day;
+      if (guideDay) {
+        const [week, day] = guideDay.split("-");
+        links.push(link("/guia.html#agentes-" + guideDay,
+          shellText("Workbook · week " + week + ", day " + day, "Guía · semana " + week + ", día " + day)));
+      }
+      return '<section class="study-guide lesson-study" aria-labelledby="studyHeading"><h2 id="studyHeading">' +
+        shellText("Learn before you practice", "Aprende antes de practicar") +
+        '</h2><p>' + escapeHTML(shellText(lesson.es.readingEn || lesson.intro, lesson.es.readingEs || lesson.es.intro)) +
+        '</p><div class="study-links">' + links.join("") + '</div><p class="study-focus"><strong>' +
+        shellText("For this exercise", "Para este ejercicio") + '</strong> ' +
+        escapeHTML(shellText(task.prep || task.hint || task.name, translation.prep || translation.hint || translation.name)) +
+        '</p></section>';
     }
-    if (lesson && !lesson.video) return "";
     const label = shellText,
       chapter = lesson?.video;
     const link = (url, text) =>
@@ -2355,8 +2329,8 @@
           )
         : chapter
           ? label(
-              "Watch this stretch, then return here to practice.",
-              "Mira este tramo y vuelve aquí para practicar.",
+              "Watch this segment and read the matching handbook page. Then apply it in the exercise below.",
+              "Mira este tramo y lee la página correspondiente del manual. Después aplica lo aprendido en el ejercicio de abajo.",
             )
           : label(
               "This entire path follows Dave Ebbelaar’s Python for AI course at Datalumina. Use the handbook and video alongside the exercises.",
@@ -2411,7 +2385,6 @@
       '</p><button type="button" class="shell-link" data-shell-open="progress">' +
       shellText("View progress", "Ver progreso") +
       "</button></div></section></div>" +
-      readingGuide() +
       courseSources() +
       '<section class="shell-block"><h2 class="sub-title">' +
       shellText("Learning paths", "Rutas de aprendizaje") +
@@ -2535,7 +2508,7 @@
     if (route)
       results.insertAdjacentHTML(
         "beforeend",
-        route.id === "python" ? readingGuide() : courseSources(route.id),
+        courseSources(route.id),
       );
     if (!route && !q && !completedOnly) {
       const grid = document.createElement("div");
@@ -3030,7 +3003,7 @@
   }
   function shellAddress(page, lesson = current, base = location.href) {
     const url = new URL(base);
-    for (const k of ["case", "lesson", "view", "path", "q", "status"])
+    for (const k of ["case", "lesson", "guideDay", "view", "path", "q", "status"])
       url.searchParams.delete(k);
     if (page === "lesson") {
       if (isCase(lesson)) url.searchParams.set("case", lesson.url.slice(5));
@@ -4022,9 +3995,10 @@
           box.top - bounds.top - (nav.clientHeight - box.height) / 2;
     }
   }
-  function selectLesson(l, recordVisit = true) {
+  function selectLesson(l, recordVisit = true, requestedStep) {
     current = l;
-    step = Math.min(saved.steps[l.url] || 0, activities(l).length - 1);
+    step = Math.min(requestedStep ?? (saved.steps[l.url] || 0), activities(l).length - 1);
+    if (requestedStep !== undefined) saved.steps[l.url] = step;
     if (recordVisit) showShellLesson();
     tab = "practice";
     if (recordVisit) {
@@ -4593,7 +4567,7 @@
     render();
   };
   initProgressSync();
-  selectLesson(current, !!requestedLesson);
+  selectLesson(current, !!requestedLesson, dayPractice && "case:" + dayPractice[0] === current.url ? dayPractice[1] : undefined);
   showNav(true);
   initShell();
   initFeedback();

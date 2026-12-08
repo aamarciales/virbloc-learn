@@ -3869,3 +3869,19 @@ body:not([data-screen="lesson"]) #side {
 .brand {
   grid-template-columns: 1fr;
 }
+
+.lesson-study h2, .roadmap-callout h2 {
+  margin: 0 0 .45rem;
+  font-size: 1.12rem;
+  line-height: 1.35;
+}
+.lesson-study p, .roadmap-callout p { max-width: 78ch; }
+.lesson-study .study-links { align-items: baseline; gap: .35rem 1.25rem; }
+.lesson-study .study-focus { border-top: 1px solid #cdd2e4; margin: .75rem 0 0; padding: .65rem 0 0; }
+.study-guide a { text-underline-offset: .18em; overflow-wrap: anywhere; }
+#title:focus:not(:focus-visible) { outline: none; }
+@media (max-width: 650px) {
+  .lesson-study .study-links { display: grid; gap: .4rem; }
+  .study-guide a { padding-block: .2rem; }
+}
+.study-focus strong { display: block; margin-bottom: .16rem; }

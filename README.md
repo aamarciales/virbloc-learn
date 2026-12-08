@@ -10,6 +10,12 @@ Learn Python, applied AI and agent design with exercises in English and Spanish.
 
 Choose **Contribute** in a lesson to send a private report using your Virbloc Learn account. The course team reviews these under **Reports received** on Home. You can also open a public GitHub issue or submit an edit as a pull request. [Open an issue](https://github.com/aamarciales/virbloc-learn/issues/new) · [Contribution guide](CONTRIBUTING.md)
 
+### What to study before each exercise
+
+Start with the 11 Python blocks, then work through four weeks on a task assistant. Each of the 20 sessions pairs a video segment with a reading, an activity and a way to check your result. The Spanish workbook includes a printable plan and a downloadable practice kit. The workbook’s checkmarks are local to the browser. Exercises completed in the app sync to your signed-in account. [Open the original workbook](https://learn.virbloc.com/guia.html)
+
+In the applied path, learn about labels before classifying study notes, and about mean absolute error before assessing time estimates. In the agent path, study tool contracts, context and evaluations before using them in practice. [IBM classification](https://www.ibm.com/think/topics/classification-machine-learning) · [Machine Learning with Python](https://cognitiveclass.ai/courses/machine-learning-with-python) · [Claude Academy MCP course](https://academy.claude.com/courses/introduction-to-model-context-protocol)
+
 ### Course sources
 
 - **Python foundations** follows *Python for AI* by Dave Ebbelaar at Datalumina. Each lesson links to the matching part of the handbook and a segment of the YouTube course. Watch up to the indicated time, then return to the lab to practice. [Full video, 5 h 15 min](https://www.youtube.com/watch?v=ygXn5nV5qFc) · [Python Handbook](https://python.datalumina.com/)
@@ -44,7 +50,7 @@ To host your own installation, create a Clerk application and enable email verif
 
 The **Administration** page is available to the configured course administrator. It shows signed-in learners, saved completions, active practice time, country, referring site and exercises with three unsuccessful checks. In the Clerk session token editor, add `email` with `{{user.primary_email_address}}` and `email_verified` with `{{user.email_verified}}` so the roster can display verified addresses. Time and attempt counts start when activity measurement is enabled. In **Tutor invitations**, the administrator can copy a pending code, check its usage or revoke access.
 
-Signed-in learners sync progress through Cloudflare Durable Objects. In **Tutor → Tutor settings**, a learner can save or remove their own OpenAI, Anthropic or Gemini key. The server encrypts keys with AES-GCM and uses them for that account across devices. A learner can also redeem an invitation for a fixed number of sponsored questions.
+Signed-in learners sync progress through Cloudflare Durable Objects. In **Tutor → Tutor settings**, a learner can save or remove their own OpenAI, Anthropic or Gemini key. The server encrypts keys with AES-GCM and uses them for that account across devices. An invitation grants one account ongoing access to course questions. Up to five accounts can be sponsored at once. Codes never expire. An administrator can revoke access. The Worker ties each sponsored question to an exercise and checks its educational scope through the COURSE_GATE Workers AI binding. It permits six attempts per minute and one request at a time per sponsored account.
 
 For a deployed instance, keep `TUTOR_VAULT_V1` and `SPONSOR_OPENAI_KEY` in Workers secrets. Retain the encryption secret to read existing credentials. [Workers secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
 
@@ -61,6 +67,12 @@ Aprende Python, IA aplicada y diseño de agentes con ejercicios en inglés y esp
 ### Avisar de un error o contribuir
 
 Pulsa **Contribuir** en una lección para enviar un aviso privado con tu cuenta de Virbloc Learn. El equipo del curso puede leerlo en **Avisos recibidos**, al pie de Inicio. También puedes abrir un aviso público en GitHub o proponer una corrección mediante un *pull request*. [Abrir un issue](https://github.com/aamarciales/virbloc-learn/issues/new) · [Guía para contribuir](CONTRIBUTING.md#español)
+
+### Qué estudiar antes de cada ejercicio
+
+Empieza por los 11 bloques de Python y sigue cuatro semanas de trabajo con un asistente de tareas. Cada una de las 20 sesiones enlaza un fragmento de vídeo con una lectura, una actividad y una comprobación. El cuaderno original incluye el plan imprimible y un kit descargable. Sus casillas se guardan en ese navegador. Los ejercicios de la app se sincronizan al iniciar sesión. [Abrir el cuaderno original](https://learn.virbloc.com/guia.html)
+
+En IA aplicada, estudias las etiquetas antes de clasificar apuntes y el error absoluto medio antes de evaluar estimaciones de tiempo. En agentes, estudias herramientas, contexto y evaluaciones antes de aplicarlos. [Clasificación en IBM](https://www.ibm.com/think/topics/classification-machine-learning) · [Machine Learning with Python](https://cognitiveclass.ai/courses/machine-learning-with-python) · [Curso de MCP de Claude Academy](https://academy.claude.com/courses/introduction-to-model-context-protocol)
 
 ### De dónde viene el curso
 
@@ -96,7 +108,7 @@ Si administras una instalación, crea tu propia aplicación en Clerk, activa el 
 
 La cuenta que administra el curso puede abrir **Administración** para consultar alumnos, actividades completadas, tiempo de práctica activa, país, sitio de procedencia y ejercicios con tres intentos incorrectos. En el editor de tokens de sesión de Clerk, configura `email` con `{{user.primary_email_address}}` y `email_verified` con `{{user.email_verified}}` para mostrar los correos verificados. El tiempo y los intentos empiezan a contarse al activar la medición. Desde **Invitaciones del tutor** puedes copiar un código pendiente, consultar su consumo o revocar el acceso.
 
-Las sesiones verificadas sincronizan el progreso mediante Cloudflare Durable Objects. Desde **Tutor → Ajustes del tutor**, cada persona puede guardar o quitar su propia clave de OpenAI, Anthropic o Gemini. El servidor la cifra con AES-GCM y la usa para las consultas desde los dispositivos de esa cuenta. También se puede canjear una invitación con un número de preguntas asignado por el administrador.
+Las sesiones verificadas sincronizan el progreso mediante Cloudflare Durable Objects. Desde **Tutor → Ajustes del tutor**, cada persona puede guardar o quitar su propia clave de OpenAI, Anthropic o Gemini. El servidor la cifra con AES-GCM y la usa para las consultas desde los dispositivos de esa cuenta. Una invitación activa el tutor del curso para una cuenta sin fecha de vencimiento ni cupo total. Hay cinco plazas patrocinadas a la vez. El administrador puede revocarlas. El Worker comprueba el ejercicio y usa el enlace COURSE_GATE de Workers AI para revisar el tema. Cada cuenta patrocinada puede enviar hasta seis intentos por minuto, con una consulta en curso a la vez.
 
 En un despliegue, usa el almacén de secretos de Workers para `TUTOR_VAULT_V1` y `SPONSOR_OPENAI_KEY`. Conserva la clave de cifrado para poder leer las credenciales existentes. [Configuración de secretos de Workers](https://developers.cloudflare.com/workers/configuration/secrets/)
 

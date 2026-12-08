@@ -26,6 +26,16 @@
         "why": "Reading leaves 15 minutes. The talk cannot fit, but the 10-minute check can, leaving 5."
       }
     ],
+    "study": {
+      "sources": [
+        {
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+          "en": "Python · Iteration and conditions",
+          "es": "Python · Iteración y condiciones"
+        }
+      ],
+      "day": "2-1"
+    },
     "es": {
       "url": "case:team-timebox",
       "tasks": [
@@ -93,6 +103,16 @@
         "why": "K1 needs an owner. K2 is already closed and K3 has someone assigned."
       }
     ],
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/building-effective-agents",
+          "en": "Anthropic · Routing and parallelization",
+          "es": "Anthropic · Enrutamiento y tareas paralelas"
+        }
+      ],
+      "day": "4-2"
+    },
     "es": {
       "url": "case:team-handover",
       "tasks": [
@@ -160,6 +180,16 @@
         "why": "The guide was approved at revision 3 but now holds 4. The notice still matches its approved revision 2."
       }
     ],
+    "study": {
+      "sources": [
+        {
+          "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/",
+          "en": "OpenAI Agents SDK · Human approval and resuming a run",
+          "es": "OpenAI Agents SDK · Aprobación humana y reanudación"
+        }
+      ],
+      "day": "2-5"
+    },
     "es": {
       "url": "case:team-release",
       "tasks": [

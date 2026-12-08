@@ -37,6 +37,16 @@
         "why": "Only the empty case differs from its reference. Recording it by name makes it possible to check a future fix."
       }
     ],
+    "study": {
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Las partes de una evaluación"
+        }
+      ],
+      "day": "4-5"
+    },
     "es": {
       "url": "case:study-assistant-final",
       "tasks": [
@@ -199,6 +209,21 @@
       ],
       "readingEn": "A museum wants an assistant that answers from the daily schedule, asks for missing details and refers unfamiliar questions to a person. Work through the pieces, then combine them into a bounded coordinator.",
       "readingEs": "Un museo quiere un asistente que consulte la agenda del día, pida los datos que falten y derive las preguntas desconocidas a una persona. Practica las partes y después únelas en un coordinador con límites."
+    },
+    "study": {
+      "sources": [
+        {
+          "url": "https://modelcontextprotocol.io/docs/learn/architecture",
+          "en": "MCP · Clients, servers and tool calls",
+          "es": "MCP · Clientes, servidores y llamadas a herramientas"
+        },
+        {
+          "url": "https://academy.claude.com/courses/introduction-to-model-context-protocol",
+          "en": "Claude Academy · Introduction to Model Context Protocol",
+          "es": "Claude Academy · Introducción a Model Context Protocol"
+        }
+      ],
+      "day": "4-4"
     }
   }
 ]
