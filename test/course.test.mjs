@@ -30,6 +30,9 @@ test("both languages have the same exercises and answer keys", () => {
           assert.equal(task.kind, es.tasks[i].kind);
           assert.deepEqual(task.order ?? task.answer, es.tasks[i].order ?? es.tasks[i].answer);
           assert.equal(task.options.length, es.tasks[i].options.length);
+        } else if (lesson.mode === "project") {
+          assert.equal(task.kind, "project");
+          assert.equal(es.tasks[i].kind, "project");
         } else {
           assert.equal(typeof task.expected, "string", lesson.url);
           assert.equal(typeof task.solution, "string", lesson.url);

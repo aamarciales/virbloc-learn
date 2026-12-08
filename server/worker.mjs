@@ -1,3 +1,4 @@
+import { projectPath, handleProject } from "./project.mjs";
 import { handleProgress } from "./progress.mjs";
 import { readPayload, reply } from "./http.mjs";
 import { validKey, questionBody, providerTutor, tutorSettings } from "./tutor.mjs";
@@ -123,6 +124,7 @@ export default {
     const origin = request.headers.get("Origin");
     if (origin && origin !== appOrigin)
       return reply(403, { error: "Origen no permitido." });
+    if (pathname === projectPath && request.headers.has("X-OpenAI-Key")) return handleProject(request);
     if (pathname === "/api/ask" && request.headers.has("X-OpenAI-Key")) {
       const key = request.headers.get("X-OpenAI-Key"),
         body = await questionBody(request);
@@ -141,6 +143,7 @@ export default {
         "/api/progress/read",
         "/api/progress/write",
         "/api/workspace",
+        projectPath,
         "/api/ask",
       ].includes(pathname)
     )
@@ -199,6 +202,8 @@ export default {
           learner,
           canSponsor,
         );
+      if (pathname === projectPath) return await handleProject(request, { account, invites, learner, owner: canSponsor, gate: env.COURSE_GATE,
+        generate: env.SPONSOR_OPENAI_KEY && ((body, rules) => providerTutor("openai", env.SPONSOR_OPENAI_KEY, body, rules)) });
       if (pathname === "/api/ask") {
         const input = await questionBody(request);
         if (!input) return reply(400, { error: "Pregunta no válida." });

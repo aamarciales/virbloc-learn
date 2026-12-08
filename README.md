@@ -16,6 +16,8 @@ Start with the 11 Python blocks, then work through four weeks on a task assistan
 
 In the applied path, learn about labels before classifying study notes, and about mean absolute error before assessing time estimates. In the agent path, study tool contracts, context and evaluations before using them in practice. [IBM classification](https://www.ibm.com/think/topics/classification-machine-learning) · [Machine Learning with Python](https://cognitiveclass.ai/courses/machine-learning-with-python) · [Claude Academy MCP course](https://academy.claude.com/courses/introduction-to-model-context-protocol)
 
+The final project turns a plain-language instruction into a rule you can run on an editable table. Compare the output with your prediction, change one input, and test the same rule again. Prepared examples work immediately. Your own instructions use the AI access connected to the tutor. [Build your own automation](https://learn.virbloc.com/?case=automation-studio)
+
 ### Course sources
 
 - **Python foundations** follows *Python for AI* by Dave Ebbelaar at Datalumina. Each lesson links to the matching part of the handbook and a segment of the YouTube course. Watch up to the indicated time, then return to the lab to practice. [Full video, 5 h 15 min](https://www.youtube.com/watch?v=ygXn5nV5qFc) · [Python Handbook](https://python.datalumina.com/)
@@ -73,6 +75,8 @@ Pulsa **Contribuir** en una lección para enviar un aviso privado con tu cuenta 
 Empieza por los 11 bloques de Python y sigue cuatro semanas de trabajo con un asistente de tareas. Cada una de las 20 sesiones enlaza un fragmento de vídeo con una lectura, una actividad y una comprobación. El cuaderno incluye un plan imprimible y un kit opcional para quien quiera probar la implementación en Python. Sus casillas se guardan en ese navegador. Los ejercicios de la app se sincronizan al iniciar sesión. [Abrir la hoja de ruta](https://learn.virbloc.com/guia.html)
 
 En IA aplicada, estudias las etiquetas antes de clasificar apuntes y el error absoluto medio antes de evaluar estimaciones de tiempo. En agentes, estudias herramientas, contexto y evaluaciones antes de aplicarlos. [Clasificación en IBM](https://www.ibm.com/think/topics/classification-machine-learning) · [Machine Learning with Python](https://cognitiveclass.ai/courses/machine-learning-with-python) · [Curso de MCP de Claude Academy](https://academy.claude.com/courses/introduction-to-model-context-protocol)
+
+En el proyecto final conviertes un encargo escrito con tus palabras en una regla que puedes ejecutar sobre una tabla. Compara el resultado con tu predicción, cambia un dato y vuelve a probar. Los ejemplos se pueden ejecutar al abrir el taller. Para crear tus propias reglas se usa el acceso a la IA que tengas conectado al tutor. [Construye tu propia automatización](https://learn.virbloc.com/?case=automation-studio)
 
 ### De dónde viene el curso
 

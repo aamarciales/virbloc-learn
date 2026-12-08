@@ -3938,3 +3938,40 @@ body:not([data-screen="lesson"]) #side {
   color: var(--ink);
   font: inherit;
 }
+
+.project-card { min-width: 0; }
+.project-route-link { margin-inline-start: .75rem; }
+#projectLab { display: grid; gap: 1.6rem; }
+.project-section { min-width: 0; padding-top: 1.15rem; border-top: 1px solid var(--line); }
+.project-section h3 { font: 650 1.2rem/1.35 var(--serif); color: var(--ink); margin: 0 0 .7rem; }
+.project-section h4 { margin: 0 0 .4rem; }
+.project-section p { margin: .4rem 0 .7rem; line-height: 1.5; }
+.project-section button, .project-section select { min-height: 42px; padding: .45rem .8rem; border-radius: .4rem; }
+.project-section button:not(.primary), .project-section select { color: var(--ink); border: 1px solid #aaafc3; background: white; }
+.project-section button:disabled { opacity: .55; }
+.project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .65rem 0; }
+.project-label { display: grid; gap: .35rem; font-weight: 600; margin: .75rem 0 .45rem; }
+.project-label textarea, .project-table-scroll input {
+  font: inherit; font-weight: 400; background: white; color: var(--ink); border: 1px solid #989eb7; border-radius: .35rem; padding: .55rem;
+}
+.project-label textarea { width: 100%; resize: vertical; min-height: 4rem; }
+.project-check { display: flex; gap: .5rem; align-items: center; margin: .55rem 0 1rem; }
+.project-section :focus-visible { outline: 3px solid var(--green); outline-offset: 1px; }
+.project-section .project-caption, .project-status { color: var(--muted); font-size: .92rem; }
+.project-status:empty, .project-result:empty { display: none; }
+.project-table-scroll { max-width: 100%; overflow: auto; }
+.project-table-scroll table { border-collapse: collapse; min-width: 100%; }
+.project-table-scroll th, .project-table-scroll td { padding: .22rem; text-align: start; white-space: nowrap; }
+.project-table-scroll th { background: var(--shell-wash); }
+.project-table-scroll input { width: 100%; min-width: 7rem; }
+.project-table-scroll th input { width: calc(100% - 2.3rem); font-weight: 650; }
+.project-table-scroll button { min-width: 2rem; min-height: 36px; padding: .25rem; margin-inline-start: .12rem; }
+.project-rule, .project-result { background: var(--shell-wash); padding: .8rem 1rem; border-inline-start: 3px solid var(--green); border-radius: .25rem; overflow-wrap: anywhere; }
+.project-rule ol { margin: .2rem 0; padding-inline-start: 1.4rem; }
+.project-result { margin-top: .8rem; }
+.project-result pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); background: white; padding: .65rem; margin: .5rem 0; }
+@media (max-width: 650px) {
+  #workspace .project-card { width: 100%; min-width: 0; padding: .8rem; }
+  .project-section button, .project-section select { max-width: 100%; min-height: 44px; }
+  .project-table-scroll input { min-width: 5.8rem; }
+}

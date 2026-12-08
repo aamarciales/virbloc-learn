@@ -1,3 +1,5 @@
+import { mountProject } from "./project-ui.js";
+
 (async function () {
   const lessons = JSON.parse(document.getElementById("course").textContent);
   const $ = (id) => document.getElementById(id);
@@ -140,9 +142,10 @@
   let lastIssuedCode = "";
   async function cloudRequest(path, body, identity, timeout) {
     const headers = { "Content-Type": "application/json" };
-    if (path === "/ask" && !learner) headers["X-OpenAI-Key"] = tutorKey;
+    const usesTutor = path === "/ask" || path === "/project/plan";
+    if (usesTutor && !learner) headers["X-OpenAI-Key"] = tutorKey;
     else {
-      if (path === "/ask") identity = learner;
+      if (usesTutor) identity = learner;
       if (!identity || identity !== progressCredential())
         throw Error("Inicia sesión.");
       const token = await clerk.session.getToken();
@@ -161,7 +164,7 @@
     const data = await response.json();
     if (!response.ok) {
       if (
-        path === "/ask" &&
+        usesTutor &&
         response.status === 403 &&
         !savedProvider &&
         !canSponsor
@@ -727,7 +730,7 @@
       tx("Lesson navigation", "Navegación entre lecciones"),
     );
     $("lessonView").dataset.layout =
-      tab === "reference" || !current.tasks || current.mode === "decisions" ? "reading" : "editor";
+      tab === "reference" || !current.tasks || ["decisions", "project"].includes(current.mode) ? "reading" : "editor";
     $("prevlesson").hidden = !previous;
     function link(id, destination, label, title, arrow) {
       const a = $(id);
@@ -863,6 +866,19 @@
       }
       return;
     }
+    const card = $("workspace").querySelector(".card");
+    if (l.mode === "project") {
+      const id = key();
+      card.querySelector("h2").innerHTML = pair(t.name, u.name);
+      mountProject($("projectLab"), {
+        t: shellText, raw: saved.inputs[id], connected: () => connected,
+        connect: () => { toggleGuide(true); $("pairBox").open = true; $("pairBox").querySelector("summary").focus(); },
+        save: value => { saved.inputs[id] = value; save(); },
+        compile: body => cloudRequest("/project/plan", body, null, 95000),
+        activity: action => tracker?.action(action), complete,
+      });
+      return;
+    }
     document.querySelector(".taskselect .micro").textContent =
       (isCase(current)
         ? shellText("Challenge", "Reto")
@@ -871,7 +887,6 @@
       (step + 1) +
       " / " +
       activities(l).length;
-    const card = $("workspace").querySelector(".card");
     if (l.mode === "decisions") {
       renderDecision(t, u);
       return;
@@ -1069,6 +1084,7 @@
   function context() {
     const a = activities(current)[step],
       translated = activities(current.es)[step];
+    if (current.mode === "project") return {language: lang(), lessonId: current.url, stepIndex: step};
     if (current.mode === "decisions") {
       const selected = a.kind === "sequence" ? workflowState(a).order : [saved.answers[key()]?.choice];
       return { language: lang(), lessonId: current.url, stepIndex: step, lesson: current.title,
@@ -1123,6 +1139,7 @@
           q,
         ));
     const localAnswer = (en, es) => (english ? en : es);
+    if (l.mode === "project") return localAnswer(t.prep, u.prep) + "\n\n" + localAnswer(t.why, u.why);
     if (l.mode === "decisions") {
       const source = l.study.sources[t.source], item = english ? t : u;
       if (saved.done[key()] || /por qu[eé]|why|criterio|feedback/.test(q)) return item.why;
@@ -1456,8 +1473,8 @@
       id: "final",
       title: ["Final challenges", "Retos finales"],
       description: [
-        "Combine several techniques in a complete business or agent project.",
-        "Combina varias técnicas en un proyecto completo de negocio o de agentes.",
+        "Build an automation in your own words and test it with different inputs.",
+        "Construye una automatización con tus palabras y pruébala con distintos datos.",
       ],
     },
   ];
@@ -2292,7 +2309,8 @@
       '</h2><p>' + shellText(
         "Start with Python foundations or go straight to the four-week agent workshop. Use each video and reading to make a decision and test a workflow.",
         "Empieza por Bases de Python o entra directamente en las cuatro semanas del taller de agentes. Aplica cada lectura y vídeo para tomar una decisión y poner a prueba un flujo.",
-      ) + '</p><a href="/guia.html#' + anchor + '">' + shellText("Open the study plan (Spanish)", "Abrir la hoja de ruta") + ' →</a></section>';
+      ) + '</p><a href="/guia.html#' + anchor + '">' + shellText("Open the study plan (Spanish)", "Abrir la hoja de ruta") + ' →</a>' + (routeId === "final" ? ' <a class="project-route-link" href="/?case=automation-studio">' +
+        shellText("Build your own automation", "Construye tu propia automatización") + ' →</a>' : '') + '</section>';
   }
   function timecode(seconds) {
     return new Date(seconds * 1000)
@@ -3529,7 +3547,7 @@
     if (!document.getElementById("workspace")) return;
     const id = key();
     if (
-      (current.mode === "decisions"
+      (current.mode === "project" ? changed("inputs:" + id) || changed("language") : current.mode === "decisions"
         ? ["answers", "inputs", "checks", "done", "language"].some((field) => changed(field === "language" ? field : field + ":" + id))
         : !current.tasks && changed("answers:" + id)) &&
       tab === "practice" &&
@@ -4307,6 +4325,10 @@
       return;
     }
     const task = activities(current)[step];
+    if (current.mode === "project") {
+      $("workspace").innerHTML = '<section class="card notes project-card"><h2></h2><div id="projectLab"></div></section>';
+      return;
+    }
     if (current.mode === "decisions") {
       $("workspace").innerHTML =
         '<section class="card notes decision-card">' + actionButtons() +
