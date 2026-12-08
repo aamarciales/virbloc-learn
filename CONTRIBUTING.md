@@ -4,7 +4,7 @@
 
 ## Suggest an improvement
 
-Select **Contribute** next to **Practice** in a public lesson. GitHub opens a draft with the lesson title and link. If a quiz option has a typo, include the wording you saw and the correction you suggest, then submit the issue with your GitHub account. Ideas for new exercises are welcome too. [Open an issue](https://github.com/aamarciales/virbloc-learn/issues/new)
+Select **Contribute** next to **Practice** and sign in with your Virbloc Learn email. Describe what needs fixing and select **Send to the course team**. The team receives your report privately with the lesson already attached. To discuss a public lesson on GitHub, choose **Open a public issue on GitHub** in the same form. [Open an issue](https://github.com/aamarciales/virbloc-learn/issues/new)
 
 ## Submit a change
 
@@ -32,7 +32,7 @@ npm run build
 
 ### Sugerir una mejora
 
-Selecciona **Contribuir** junto a **Práctica** en una lección pública. GitHub abre un borrador con el título y el enlace de la lección. Si una opción de un ejercicio tiene una errata, indica qué texto viste y qué corrección propones. Envía el aviso con tu cuenta de GitHub. También puedes sugerir un ejercicio nuevo. [Abrir un issue](https://github.com/aamarciales/virbloc-learn/issues/new)
+Selecciona **Contribuir** junto a **Práctica** e inicia sesión con tu correo de Virbloc Learn. Describe qué habría que corregir y pulsa **Enviar al equipo del curso**. El equipo recibe tu aviso en privado con la lección ya identificada. Para comentar una lección pública en GitHub, elige **Abrir un aviso público en GitHub** en el mismo formulario. [Abrir un issue](https://github.com/aamarciales/virbloc-learn/issues/new)
 
 ### Enviar un cambio
 

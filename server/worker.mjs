@@ -1,4 +1,6 @@
 export { TutorAccess } from "./tutor-access.mjs";
+export { LessonFeedback } from "./feedback.mjs";
+import { feedbackPaths, handleFeedback } from "./feedback.mjs";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { DurableObject } from "cloudflare:workers";
 
@@ -393,6 +395,7 @@ export default {
       pathname.startsWith("/api/invites/");
     if (
       !settings &&
+      !feedbackPaths.has(pathname) &&
       ![
         "/api/progress/read",
         "/api/progress/write",
@@ -424,7 +427,14 @@ export default {
     }
     const canSponsor =
       learner === env.TUTOR_ADMIN_ID && Boolean(env.SPONSOR_OPENAI_KEY);
+    const canReviewReports = learner === env.TUTOR_ADMIN_ID;
     try {
+      if (feedbackPaths.has(pathname)) {
+        return await handleFeedback(
+          pathname, request, env.LESSON_FEEDBACK, learner,
+          canReviewReports, readPayload, reply,
+        );
+      }
       const account = env.TUTOR_ACCESS.getByName("user:" + learner);
       const invites = env.TUTOR_ACCESS.getByName("invitations");
       if (settings)
@@ -464,6 +474,7 @@ export default {
       if (pathname === "/api/workspace")
         return reply(200, {
           canSponsor,
+          canReviewReports,
           provider: await account.provider(),
           remaining: await invites.remaining(learner),
         });

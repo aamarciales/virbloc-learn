@@ -6,9 +6,9 @@ Learn Python, applied AI and agent design with exercises in English and Spanish.
 
 **[Open Virbloc Learn](https://learn.virbloc.com)**. Choose **Sign in**, enter your email and use the code sent to your inbox. You can then pick up where you left off on another device. You can also practice as a guest.
 
-### Contribute on GitHub
+### Report an error or contribute
 
-Found a typo or have an idea for an exercise? Open an *issue*, name the lesson and describe the change. To submit an edit, make a copy of the project and open a *pull request* so the maintainer can review it. [Open an issue](https://github.com/aamarciales/virbloc-learn/issues/new) · [Contribution guide](CONTRIBUTING.md)
+Choose **Contribute** in a lesson to send a private report using your Virbloc Learn account. The course team reviews these under **Reports received** on Home. You can also open a public GitHub issue or submit an edit as a pull request. [Open an issue](https://github.com/aamarciales/virbloc-learn/issues/new) · [Contribution guide](CONTRIBUTING.md)
 
 ### Course sources
 
@@ -37,7 +37,7 @@ To host your own installation, create a Clerk application and enable email verif
 | `CLERK_PUBLISHABLE_KEY` | Publishable key for the same Clerk instance. |
 | `APP_ORIGIN` | Exact origin of the site where learners sign in. |
 | `TUTOR_VAULT_V1` | Stable, random 32-byte secret encoded in base64 to encrypt learners’ API keys. |
-| `TUTOR_ADMIN_ID` | Clerk ID of the account that can issue sponsored tutor invitations. |
+| `TUTOR_ADMIN_ID` | Clerk ID of the account that reviews private reports and can issue sponsored tutor invitations. |
 | `SPONSOR_OPENAI_KEY` | OpenAI secret that pays for sponsored questions. |
 
 Signed-in learners sync progress through Cloudflare Durable Objects. In **Tutor → Tutor settings**, a learner can save or remove their own OpenAI, Anthropic or Gemini key. The server encrypts keys with AES-GCM and uses them for that account across devices. A learner can also redeem an invitation for a fixed number of sponsored questions.
@@ -54,9 +54,9 @@ Aprende Python, IA aplicada y diseño de agentes con ejercicios en inglés y esp
 
 **[Entrar a Virbloc Learn](https://learn.virbloc.com)**. Selecciona **Iniciar sesión**, escribe tu correo y usa el código que recibas. Así puedes retomar tu avance en otro dispositivo. También puedes practicar como visitante.
 
-### Participar desde GitHub
+### Avisar de un error o contribuir
 
-¿Un ejercicio tiene una errata o te gustaría proponer otro ejemplo? Abre un *issue*, indica la lección y describe tu idea. Para enviar una corrección ya hecha, edita tu propia copia del proyecto y abre un *pull request* para que el responsable la revise. [Abrir un issue](https://github.com/aamarciales/virbloc-learn/issues/new) · [Guía para contribuir](CONTRIBUTING.md#español)
+Pulsa **Contribuir** en una lección para enviar un aviso privado con tu cuenta de Virbloc Learn. El equipo del curso puede leerlo en **Avisos recibidos**, al pie de Inicio. También puedes abrir un aviso público en GitHub o proponer una corrección mediante un *pull request*. [Abrir un issue](https://github.com/aamarciales/virbloc-learn/issues/new) · [Guía para contribuir](CONTRIBUTING.md#español)
 
 ### De dónde viene el curso
 
@@ -85,7 +85,7 @@ Si administras una instalación, crea tu propia aplicación en Clerk, activa el 
 | `CLERK_PUBLISHABLE_KEY` | Clave pública de esa misma instancia. |
 | `APP_ORIGIN` | Origen exacto de la web donde inicia sesión el alumno. |
 | `TUTOR_VAULT_V1` | Secreto estable de 32 bytes aleatorios codificados en base64, usado para cifrar las claves de los alumnos. |
-| `TUTOR_ADMIN_ID` | Identificador Clerk de la cuenta que puede emitir invitaciones patrocinadas. |
+| `TUTOR_ADMIN_ID` | Identificador Clerk de la cuenta que revisa los avisos privados y puede emitir invitaciones patrocinadas. |
 | `SPONSOR_OPENAI_KEY` | Secreto de OpenAI que cubre las preguntas de las invitaciones. |
 
 Las sesiones verificadas sincronizan el progreso mediante Cloudflare Durable Objects. Desde **Tutor → Ajustes del tutor**, cada persona puede guardar o quitar su propia clave de OpenAI, Anthropic o Gemini. El servidor la cifra con AES-GCM y la usa para las consultas desde los dispositivos de esa cuenta. También se puede canjear una invitación con un número de preguntas asignado por el administrador.

@@ -115,15 +115,10 @@
       <section id="shellView" hidden>
         <div id="shellContent"></div>
         <footer id="contributionFooter">
-          <a
-            id="contribute"
-            href="https://github.com/aamarciales/virbloc-learn/issues/new"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <button type="button" id="contribute" aria-haspopup="dialog" aria-controls="feedbackDialog">
             <span id="contributeLabel">Contribuir</span>
-            <span aria-hidden="true">↗</span>
-          </a>
+          </button>
+          <button type="button" id="feedbackInbox" aria-haspopup="dialog" aria-controls="feedbackDialog" hidden>Avisos recibidos</button>
         </footer>
       </section>
       <div class="container" id="lessonView">
@@ -173,6 +168,30 @@
       </button>
       <section id="guide" role="dialog" aria-label="Tutor" hidden></section>
     </main>
+    <dialog id="feedbackDialog" aria-labelledby="feedbackHeading">
+      <div class="feedback-heading">
+        <h2 id="feedbackHeading"></h2>
+        <button type="button" id="feedbackClose" aria-label="Cerrar">×</button>
+      </div>
+      <div id="feedbackCompose">
+        <p id="feedbackTopic"></p>
+        <p id="feedbackPrivacy"></p>
+        <div id="feedbackGuest" hidden>
+          <button class="primary" type="button" id="feedbackSignIn"></button>
+        </div>
+        <form id="feedbackForm" hidden>
+          <label for="feedbackMessage" id="feedbackLabel"></label>
+          <textarea id="feedbackMessage" rows="4" maxlength="2000" required></textarea>
+          <button class="primary" type="submit" id="feedbackSubmit"></button>
+        </form>
+        <a id="feedbackGitHub" href="https://github.com/aamarciales/virbloc-learn/issues/new" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+      <div id="feedbackReceived" hidden>
+        <div id="feedbackRows"></div>
+        <button type="button" id="feedbackMore" hidden></button>
+      </div>
+      <p id="feedbackStatus" role="status"></p>
+    </dialog>
     <dialog id="caseList" aria-labelledby="caseTitle">
       <header>
         <div>

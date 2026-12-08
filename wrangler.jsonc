@@ -6,7 +6,11 @@
   "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "durable_objects": { "bindings": [
     { "name": "PROGRESS_STORE", "class_name": "VirblocProgress" },
-    { "name": "TUTOR_ACCESS", "class_name": "TutorAccess" }
+    { "name": "TUTOR_ACCESS", "class_name": "TutorAccess" },
+    { "name": "LESSON_FEEDBACK", "class_name": "LessonFeedback" }
   ] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["VirblocProgress", "TutorAccess"] }]
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["VirblocProgress", "TutorAccess"] },
+    { "tag": "lesson-feedback-v1", "new_sqlite_classes": ["LessonFeedback"] }
+  ]
 }

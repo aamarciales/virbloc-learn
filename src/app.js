@@ -1,7 +1,7 @@
 (async function () {
   const lessons = JSON.parse(document.getElementById("course").textContent);
   const $ = (id) => document.getElementById(id);
-  const newIssueURL = $("contribute").href;
+  const newIssueURL = $("feedbackGitHub").href;
   // Reports use public catalog titles even when an account loads its own lessons.
   const publicLessonTitles = new Map(
     lessons.map((lesson) => [lesson.url, [lesson.title, lesson.es.title]]),
@@ -98,6 +98,7 @@
   claimGuestPractice();
   let workspaceCatalog = null;
   let canSponsor = false;
+  let canReviewReports = false;
   let savedProvider = null,
     remainingQuestions = null;
   if (learner) {
@@ -105,6 +106,7 @@
       const workspace = await cloudRequest("/workspace", {}, learner, 18000);
       workspaceCatalog = workspace.catalog;
       canSponsor = workspace.canSponsor ?? Boolean(workspaceCatalog);
+      canReviewReports = workspace.canReviewReports === true;
       savedProvider = workspace.provider || null;
       remainingQuestions = workspace.remaining ?? null;
       if (workspaceCatalog) {
@@ -2576,6 +2578,295 @@
     }
     updateSyncBadge(shellSync);
   }
+  let feedbackCount = null;
+  let feedbackDraft = null;
+  let feedbackView = 0;
+  const resumeFeedbackKey = "virbloc.learn.resumeFeedback";
+
+  function updateInboxLabel() {
+    $("feedbackInbox").hidden = !canReviewReports;
+    $("feedbackInbox").textContent =
+      shellText("Reports received", "Avisos recibidos") +
+      (feedbackCount === null ? "" : " (" + feedbackCount + ")");
+  }
+
+  function feedbackContext() {
+    return shellPage === "lesson"
+      ? {
+          lesson: shellAddress("lesson", current, "https://learn.virbloc.com/")
+            .search,
+          title: shellText(current.title, current.es.title),
+        }
+      : { lesson: "", title: "" };
+  }
+
+  function showFeedbackDialog(inbox) {
+    feedbackView++;
+    $("feedbackCompose").hidden = inbox;
+    $("feedbackReceived").hidden = !inbox;
+    $("feedbackHeading").textContent = inbox
+      ? shellText("Reports received", "Avisos recibidos")
+      : shellText("Report a problem", "Avisar de un error");
+    $("feedbackClose").setAttribute("aria-label", shellText("Close", "Cerrar"));
+    $("feedbackStatus").textContent = "";
+    if (!$("feedbackDialog").open) $("feedbackDialog").showModal();
+  }
+
+  function openFeedbackForm() {
+    const context = feedbackContext();
+    if (
+      !feedbackDraft ||
+      feedbackDraft.lesson !== context.lesson ||
+      feedbackDraft.title !== context.title
+    )
+      feedbackDraft = { ...context, message: "", nonce: null };
+    $("feedbackTopic").textContent = context.title;
+    $("feedbackGuest").hidden = Boolean(learner);
+    $("feedbackForm").hidden = !learner;
+    label(
+      "feedbackPrivacy",
+      "Your report goes privately to the course team.",
+      "Tu aviso llega en privado al equipo del curso.",
+    );
+    label(
+      "feedbackSignIn",
+      "Sign in with email",
+      "Iniciar sesión con mi correo",
+    );
+    label(
+      "feedbackLabel",
+      "What needs correcting?",
+      "¿Qué habría que corregir?",
+    );
+    label(
+      "feedbackSubmit",
+      "Send to the course team",
+      "Enviar al equipo del curso",
+    );
+    label(
+      "feedbackGitHub",
+      "Open a public issue on GitHub ↗",
+      "Abrir un aviso público en GitHub ↗",
+    );
+    $("feedbackMessage").value = feedbackDraft.message;
+    $("feedbackMessage").disabled = $("feedbackSubmit").disabled = Boolean(
+      feedbackDraft.sending,
+    );
+    showFeedbackDialog(false);
+    if (feedbackDraft.sending)
+      $("feedbackStatus").textContent = shellText("Sending…", "Enviando…");
+    (learner ? $("feedbackMessage") : $("feedbackSignIn")).focus();
+  }
+
+  async function submitFeedback(event) {
+    event.preventDefault();
+    const draft = feedbackDraft;
+    if (!draft || !learner || $("feedbackSubmit").disabled) return;
+    const message = $("feedbackMessage").value.trim();
+    if (!message) {
+      $("feedbackStatus").textContent = shellText(
+        "Describe the problem first.",
+        "Escribe el error que encontraste.",
+      );
+      $("feedbackMessage").focus();
+      return;
+    }
+    draft.nonce ??= crypto.randomUUID();
+    draft.sending = true;
+    const isDraftVisible = () =>
+      feedbackDraft === draft &&
+      $("feedbackDialog").open &&
+      !$("feedbackCompose").hidden;
+    $("feedbackMessage").disabled = $("feedbackSubmit").disabled = true;
+    $("feedbackStatus").textContent = shellText("Sending…", "Enviando…");
+    try {
+      const { id } = await cloudRequest(
+        "/feedback",
+        {
+          lesson: draft.lesson,
+          title: draft.title,
+          nonce: draft.nonce,
+          message,
+        },
+        learner,
+        15000,
+      );
+      if (canReviewReports) void refreshFeedbackCount();
+      if (isDraftVisible()) {
+        $("feedbackForm").hidden = true;
+        $("feedbackStatus").textContent =
+          shellText(
+            "Report received by the course team",
+            "El equipo del curso recibió tu aviso",
+          ) +
+          " (#" +
+          id +
+          ").";
+        $("feedbackClose").focus();
+      }
+      if (feedbackDraft === draft) feedbackDraft = null;
+    } catch (error) {
+      if (isDraftVisible()) $("feedbackStatus").textContent = error.message;
+    } finally {
+      draft.sending = false;
+      if (isDraftVisible())
+        $("feedbackMessage").disabled = $("feedbackSubmit").disabled = false;
+    }
+  }
+
+  async function refreshFeedbackCount() {
+    try {
+      const { count } = await cloudRequest(
+        "/feedback/inbox",
+        { countOnly: true },
+        learner,
+        15000,
+      );
+      feedbackCount = count;
+      updateInboxLabel();
+    } catch {
+      /* The inbox also retrieves the current count when opened. */
+    }
+  }
+
+  async function readFeedback(before) {
+    const view = feedbackView;
+    const more = $("feedbackMore");
+    const rows = $("feedbackRows");
+    more.disabled = true;
+    $("feedbackStatus").textContent = shellText(
+      "Loading reports…",
+      "Cargando avisos…",
+    );
+    try {
+      const page = await cloudRequest(
+        "/feedback/inbox",
+        { before },
+        learner,
+        15000,
+      );
+      if (view !== feedbackView) return;
+      if (!before) rows.replaceChildren();
+      feedbackCount = page.count;
+      updateInboxLabel();
+      for (const report of page.reports) {
+        const item = document.createElement("article");
+        const heading = tutorElement(
+          report.lesson ? "a" : "strong",
+          report.title || shellText("General feedback", "Aviso general"),
+        );
+        if (report.lesson) heading.href = report.lesson;
+        const date = tutorElement(
+          "small",
+          "#" +
+            report.id +
+            " · " +
+            new Date(report.created).toLocaleString(
+              lang() === "en" ? "en" : "es",
+            ),
+        );
+        const done = tutorElement(
+          "button",
+          shellText("Mark reviewed", "Marcar como revisado"),
+        );
+        done.type = "button";
+        done.onclick = async () => {
+          done.disabled = true;
+          try {
+            await cloudRequest(
+              "/feedback/review",
+              { id: report.id },
+              learner,
+              15000,
+            );
+            if (view === feedbackView) await openFeedbackInbox();
+          } catch (error) {
+            if (view === feedbackView)
+              $("feedbackStatus").textContent = error.message;
+            done.disabled = false;
+          }
+        };
+        item.append(heading, date, tutorElement("p", report.message), done);
+        rows.append(item);
+      }
+      more.hidden = page.next === null;
+      more.onclick = () => readFeedback(page.next);
+      label("feedbackMore", "Load more reports", "Ver más avisos");
+      $("feedbackStatus").textContent = rows.childElementCount
+        ? ""
+        : shellText(
+            "No reports are waiting for review.",
+            "No hay avisos pendientes.",
+          );
+    } catch (error) {
+      if (view !== feedbackView) return;
+      $("feedbackStatus").textContent = error.message;
+      more.hidden = false;
+      label("feedbackMore", "Try again", "Volver a intentar");
+      more.onclick = () => readFeedback(before);
+    } finally {
+      if (view === feedbackView) more.disabled = false;
+    }
+  }
+
+  async function openFeedbackInbox() {
+    if (!canReviewReports) return;
+    $("feedbackRows").replaceChildren();
+    $("feedbackMore").hidden = true;
+    showFeedbackDialog(true);
+    await readFeedback();
+  }
+
+  function initFeedback() {
+    $("contribute").onclick = openFeedbackForm;
+    $("feedbackInbox").onclick = openFeedbackInbox;
+    $("feedbackClose").onclick = () => $("feedbackDialog").close();
+    $("feedbackDialog").onclose = () => {
+      feedbackView++;
+    };
+    $("feedbackForm").onsubmit = submitFeedback;
+    $("feedbackMessage").oninput = (event) => {
+      feedbackDraft.message = event.target.value;
+      feedbackDraft.nonce = null;
+    };
+    $("feedbackSignIn").onclick = async () => {
+      try {
+        const client = await clerkReady;
+        if (!client) throw Error();
+        try {
+          sessionStorage.setItem(
+            resumeFeedbackKey,
+            JSON.stringify({
+              lesson: feedbackContext().lesson,
+              at: Date.now(),
+            }),
+          );
+        } catch {}
+        $("feedbackDialog").close();
+        client.openSignIn();
+      } catch {
+        openFeedbackForm();
+        $("feedbackStatus").textContent = shellText(
+          "Sign-in is unavailable. Try again shortly.",
+          "El inicio de sesión no está disponible. Inténtalo de nuevo en un momento.",
+        );
+      }
+    };
+    if (canReviewReports) void refreshFeedbackCount();
+    if (learner) {
+      try {
+        const pending = JSON.parse(sessionStorage.getItem(resumeFeedbackKey));
+        sessionStorage.removeItem(resumeFeedbackKey);
+        if (
+          pending &&
+          Date.now() - pending.at < 600000 &&
+          pending.lesson === feedbackContext().lesson
+        )
+          openFeedbackForm();
+      } catch {}
+    }
+  }
+
   function updateContributionLink() {
     const link = $("contribute");
     const inLesson = shellPage === "lesson";
@@ -2599,12 +2890,13 @@
           shellText("What needs correcting?", "¿Qué habría que corregir?") + "\n\n",
       );
     }
-    link.href = issue.href;
+    $("feedbackGitHub").href = issue.href;
     label("contributeLabel", "Contribute", "Contribuir");
     link.title = shellText(
-      "Suggest a correction on GitHub (opens in a new tab)",
-      "Proponer una corrección en GitHub (se abre en otra pestaña)",
+      "Report a problem to the course team",
+      "Avisar de un error al equipo del curso",
     );
+    updateInboxLabel();
   }
   function shellNavState() {
     if (!shellReady) return;
@@ -4176,4 +4468,5 @@
   selectLesson(current, !!requestedLesson);
   showNav(true);
   initShell();
+  initFeedback();
 })();

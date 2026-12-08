@@ -12,5 +12,8 @@
     "test": "node --check src/app.js && node --check src/python-worker.js && node --check server/worker.mjs && node --test"
   },
   "dependencies": { "jose": "6.3.1", "pyodide": "0.27.7" },
-  "devDependencies": { "wrangler": "4.171.1" }
+  "devDependencies": {
+    "miniflare": "5.20261203.0-beta",
+    "wrangler": "4.171.1"
+  }
 }

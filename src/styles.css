@@ -2780,17 +2780,102 @@ body:not([data-screen="lesson"]) #side {
 #contributionFooter {
   margin-top: 1.5rem;
 }
-#contribute {
+#contribute,
+#feedbackInbox {
   display: inline-flex;
   align-items: center;
   gap: 0.25em;
   min-height: 44px;
   color: #414d90;
   font-size: 0.89rem;
+  text-decoration: underline;
   text-underline-offset: 0.16em;
+}
+#feedbackInbox[hidden] {
+  display: none;
+}
+#feedbackInbox {
+  margin-inline-start: 1rem;
 }
 .tabs #contribute {
   margin-inline-start: auto;
+}
+#feedbackDialog {
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: 85dvh;
+  overflow: auto;
+  padding: 1.25rem;
+  border: 1px solid #cdd1e2;
+  border-radius: 14px;
+  background: #fff;
+  color: #272c40;
+}
+#feedbackDialog::backdrop {
+  background: rgb(28 32 55 / 45%);
+}
+.feedback-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.feedback-heading h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+#feedbackClose {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.6rem;
+}
+#feedbackTopic {
+  color: #555d79;
+  font-weight: 600;
+}
+#feedbackDialog p:empty {
+  display: none;
+}
+#feedbackForm label,
+#feedbackRows small {
+  display: block;
+  margin-block: 0.65rem 0.3rem;
+}
+#feedbackMessage {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.65rem;
+  margin-bottom: 0.65rem;
+  border: 1px solid #989fb9;
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}
+#feedbackDialog .primary {
+  min-height: 44px;
+  padding: 0.6rem 0.95rem;
+}
+#feedbackGitHub {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #414d90;
+}
+#feedbackRows article {
+  border-top: 1px solid #d7dbe8;
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+}
+#feedbackRows p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#feedbackRows button,
+#feedbackMore {
+  color: #414d90;
+  text-decoration: underline;
+  min-height: 44px;
+}
+#feedbackStatus {
+  margin-bottom: 0;
 }
 .tabs .selected {
   border-bottom-width: 2px;
