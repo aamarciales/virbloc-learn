@@ -47,7 +47,7 @@ export function validPlan(plan, columns) {
   }
   return true;
 }
-function numberOf(v) {
+export function numberOf(v) {
   const s = String(v).trim();
   if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(s)) return null;
   const n = Number(s.replace(",", "."));
