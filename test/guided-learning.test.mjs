@@ -54,7 +54,7 @@ test("a sponsored answer uses the course-selected task and a scoped question", a
 });
 
 test("each post-foundation lesson teaches a decision, a workflow and a changed scenario in both languages", () => {
-  for (const l of lessons.filter(l => l.url.startsWith("case:"))) {
+  for (const l of lessons.filter(l => l.url.startsWith("case:") && l.mode !== "project")) {
     assert.equal(l.mode, "decisions", l.url);
     assert.deepEqual(l.tasks.map(t => t.kind), ["choice", "sequence", "choice"]);
     for (const side of [l, l.es]) {

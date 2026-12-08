@@ -300,5 +300,61 @@
     },
     "mode": "decisions",
     "legacyCount": 3
+  },
+  {
+    "url": "case:automation-studio",
+    "group": "Final challenges",
+    "mode": "project",
+    "title": "Build your own automation",
+    "intro": "Describe a job in your own words. Turn it into a rule and see what it does with your data.",
+    "notes": [
+      "A test has an input, an expected result and a way to compare it with the actual output.",
+      "Keep one ordinary case and one boundary case. Change the input and run the same rule again."
+    ],
+    "study": {
+      "day": "4-5",
+      "sources": [
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
+        }
+      ]
+    },
+    "tasks": [
+      {
+        "name": "Build and test your rule",
+        "story": "A colleague has a recurring task and a table of examples. They need a result they can check again when the data changes.",
+        "prompt": "Describe the job, set an expected result, and run your own rule on more than one input.",
+        "why": "Changing an input at the boundary helps reveal whether the rule matches the request.",
+        "prep": "Pick two rows that the rule should treat differently. Write down what should happen to each one.",
+        "kind": "project",
+        "source": 0
+      }
+    ],
+    "es": {
+      "url": "case:automation-studio",
+      "title": "Construye tu propia automatización",
+      "intro": "Describe una tarea con tus palabras. Conviértela en una regla y comprueba qué hace con tus datos.",
+      "notes": [
+        "Una prueba tiene una entrada, un resultado esperado y una manera de compararlo con la salida real.",
+        "Guarda un caso habitual y otro en el límite. Cambia la entrada y vuelve a ejecutar la misma regla."
+      ],
+      "readingEn": "In the section on the structure of an evaluation, look for the task, the trial and the grader. Here you supply the example and the expected output. The workshop runs the rule and compares the two outputs.",
+      "readingEs": "Lee la sección sobre la estructura de una evaluación. Identifica la tarea, el intento y el criterio para evaluarlo. Aquí tú eliges el ejemplo y la salida esperada. El taller ejecuta la regla y compara ambas salidas.",
+      "tasks": [
+        {
+          "name": "Crea tu regla y ponla a prueba",
+          "story": "Una compañera repite una tarea y tiene una tabla de ejemplo. Necesita una salida que pueda comprobar cada vez que los datos cambien.",
+          "prompt": "Describe la tarea, indica qué resultado esperas y ejecuta tu regla con distintos datos.",
+          "why": "Cambiar un dato justo en el límite permite comprobar si la regla interpreta bien tu encargo.",
+          "prep": "Elige dos filas que la regla deba tratar de manera distinta. Anota qué debería pasar con cada una.",
+          "kind": "project",
+          "source": 0
+        }
+      ]
+    }
   }
 ]

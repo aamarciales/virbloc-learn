@@ -52,7 +52,7 @@ export async function questionBody(request) {
     : null;
 }
 
-export async function providerTutor(provider, key, body) {
+export async function providerTutor(provider, key, body, instructions = tutorRules) {
   const { name, model, url } = providers.get(provider);
   const headers = { "Content-Type": "application/json" };
   let payload;
@@ -61,7 +61,7 @@ export async function providerTutor(provider, key, body) {
     headers["anthropic-version"] = "2023-06-01";
     payload = {
       model,
-      system: tutorRules,
+      system: instructions,
       messages: [{ role: "user", content: JSON.stringify(body) }],
       max_tokens: 1800,
     };
@@ -71,7 +71,7 @@ export async function providerTutor(provider, key, body) {
       provider === "openai"
         ? {
             model,
-            instructions: tutorRules,
+            instructions,
             input: JSON.stringify(body),
             store: false,
             max_output_tokens: 1800,
@@ -79,7 +79,7 @@ export async function providerTutor(provider, key, body) {
         : {
             model,
             messages: [
-              { role: "system", content: tutorRules },
+              { role: "system", content: instructions },
               { role: "user", content: JSON.stringify(body) },
             ],
             max_tokens: 1800,
