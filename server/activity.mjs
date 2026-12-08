@@ -216,7 +216,7 @@ function packetFrom(data, course) {
       (action !== "" && !actions.has(action)) ||
       (!action && !ms) ||
       (lesson
-        ? !(step < (course.units.get(lesson)?.count ?? 0))
+        ? !(step < ((course.progressUnits ?? course.units).get(lesson)?.count ?? 0))
         : step !== 0 || !["visit", "tutor"].includes(action))
     )
       return null;
@@ -229,9 +229,9 @@ function packetFrom(data, course) {
 }
 
 function position(course, lesson, step) {
-  const unit = course.units.get(lesson);
+  const unit = (course.progressUnits ?? course.units).get(lesson);
   return unit && step >= 0 && step < unit.count
-    ? { title: [unit.en, unit.es], step: step + 1 }
+    ? { title: unit.historical ? [unit.en + " (previous edition)", unit.es + " (edición anterior)"] : [unit.en, unit.es], step: step + 1 }
     : null;
 }
 
@@ -246,7 +246,7 @@ async function describe(id, env, course, activity, detailed) {
   for (const [id, unit] of course.units) {
     let count = 0;
     for (let step = 0; step < unit.count; step++)
-      if (completed.has(id + "#" + step)) count++;
+      if (completed.has((unit.progressId ?? id) + "#" + step)) count++;
     exercises += count;
     if (count === unit.count) lessons++;
   }
@@ -259,6 +259,7 @@ async function describe(id, env, course, activity, detailed) {
   const stalled = rows.filter(
     (row) =>
       row.misses >= 3 &&
+      !course.progressUnits?.get(row.lesson)?.historical &&
       row.passes === 0 &&
       !completed.has(row.lesson + "#" + row.step),
   );

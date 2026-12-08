@@ -237,8 +237,8 @@
           : "";
     if (status) box.append(tutorElement("p", status));
     box.append(tutorElement("p", t(
-      "When you send a question, the tutor uses the current exercise, editor, output and recent messages. Sponsored questions are checked by Cloudflare and answered using OpenAI. Use fictional practice data.",
-      "Al enviar una pregunta, el tutor usa el ejercicio, el editor, la salida y los últimos mensajes. Cloudflare revisa las consultas patrocinadas y OpenAI responde. Practica con datos ficticios.",
+      "When you ask, the tutor uses this exercise and recent messages. In a decision exercise it can use your choices and reasoning. In Python it can use your code and output. Cloudflare checks sponsored questions and OpenAI answers them. Use fictional practice data.",
+      "Al preguntar, el tutor usa el ejercicio y los últimos mensajes. En las prácticas de decisión puede usar tus elecciones y tu razonamiento. En Python puede usar tu código y su salida. Cloudflare revisa las consultas patrocinadas y OpenAI responde. Practica con datos ficticios.",
     )));
     if (!learner) {
       const login = tutorElement(
@@ -546,7 +546,7 @@
   }
   function saveExercise() {
     saved.lesson = current.url;
-    saved.steps[current.url] = step;
+    saved.steps[practiceId(current)] = step;
     save();
   }
   const activities = (l) => l.tasks || [l.quiz, l.extraQuiz];
@@ -580,7 +580,8 @@
     choice = null,
     worker = null,
     timer;
-  const key = (l = current, i = step) => l.url + "#" + i;
+  const practiceId = (l) => l.mode === "decisions" ? l.url + "@design" : l.url;
+  const key = (l = current, i = step) => practiceId(l) + "#" + i;
   const lastRuns = new Map(),
     conversations = new Map(),
     pendingQuestions = new Map();
@@ -726,7 +727,7 @@
       tx("Lesson navigation", "Navegación entre lecciones"),
     );
     $("lessonView").dataset.layout =
-      tab === "reference" || !current.tasks ? "reading" : "editor";
+      tab === "reference" || !current.tasks || current.mode === "decisions" ? "reading" : "editor";
     $("prevlesson").hidden = !previous;
     function link(id, destination, label, title, arrow) {
       const a = $(id);
@@ -787,6 +788,7 @@
     $("lang").value = lang();
     $("title").innerHTML = pair(l.title, e.title);
     $("intro").innerHTML = pair(l.intro, e.intro);
+    $("intro").hidden = l.mode === "decisions" && tab === "practice";
     $("reading").innerHTML =
       "<summary>" +
       shellText("Before you practice", "Antes de practicar") +
@@ -870,6 +872,10 @@
       " / " +
       activities(l).length;
     const card = $("workspace").querySelector(".card");
+    if (l.mode === "decisions") {
+      renderDecision(t, u);
+      return;
+    }
     if (!l.tasks) {
       card.querySelector("h2").innerHTML = pair(t.question, u.question);
       [...$("options").children].forEach(
@@ -1063,6 +1069,11 @@
   function context() {
     const a = activities(current)[step],
       translated = activities(current.es)[step];
+    if (current.mode === "decisions") {
+      const selected = a.kind === "sequence" ? workflowState(a).order : [saved.answers[key()]?.choice];
+      return { language: lang(), lessonId: current.url, stepIndex: step, lesson: current.title,
+        selectedSteps: selected.filter(Number.isInteger), reasoning: saved.drafts[key()] || "" };
+    }
     const run = lastRuns.get(key());
     return {
       language: lang(),
@@ -1112,6 +1123,14 @@
           q,
         ));
     const localAnswer = (en, es) => (english ? en : es);
+    if (l.mode === "decisions") {
+      const source = l.study.sources[t.source], item = english ? t : u;
+      if (saved.done[key()] || /por qu[eé]|why|criterio|feedback/.test(q)) return item.why;
+      return localAnswer(source.focusEn, source.focusEs) + "\n\n" +
+        item.story + "\n\n" + (item.kind === "sequence"
+          ? localAnswer("Which step supplies the information the next one needs?", "¿Qué paso aporta la información que necesita el siguiente?")
+          : item.prompt);
+    }
     const asksWhy = /por que|why|asi como|asi esta|like this|no entiendo/.test(
       q,
     );
@@ -1345,7 +1364,9 @@
     box.querySelector(".chat-head small").textContent = connected
       ? lesson || chatText("Python & AI", "Python e IA")
       : chatText("Local guide", "Guía local");
-    const placeholder = chatText("Ask a question…", "Escribe tu pregunta…");
+    const placeholder = lesson && current.mode === "decisions"
+      ? chatText("What evidence supports my choice?", "¿Qué dato respalda mi decisión?")
+      : chatText("Ask a question…", "Escribe tu pregunta…");
     $("question").placeholder = placeholder;
     $("question").setAttribute("aria-label", placeholder);
     $("sendQ").setAttribute("aria-label", chatText("Send", "Enviar"));
@@ -1419,8 +1440,8 @@
       id: "business",
       title: ["Business operations", "Operaciones de negocio"],
       description: [
-        "Use Python to plan work, check records and hand decisions to a team.",
-        "Usa Python para planificar trabajo, revisar registros y entregar decisiones al equipo.",
+        "Choose what starts an automation, which records it needs and when to call in a person.",
+        "Elige qué inicia una automatización, qué datos necesita y cuándo debe intervenir una persona.",
       ],
     },
     {
@@ -1626,7 +1647,7 @@
         ...(workspaceCatalog
           ? [
               [
-                tx("Run the agent locally", "Ejecuta el agente en tu equipo"),
+                tx("Optional implementation", "Implementación opcional"),
                 workspaceCatalog.example,
               ],
             ]
@@ -2197,7 +2218,7 @@
     const l = lessons.find((item) => item.url === saved.lesson) || current;
     const i = Math.max(
       0,
-      Math.min(Number(saved.steps[l.url]) || 0, activities(l).length - 1),
+      Math.min(Number(saved.steps[practiceId(l)]) || 0, activities(l).length - 1),
     );
     return { l, i, task: activities(l)[i] };
   }
@@ -2269,8 +2290,8 @@
     const [anchor, en, es] = targets[routeId] || ["inicio", "Your first agent · Study plan", "Tu primer agente · Hoja de ruta"];
     return '<section class="study-guide roadmap-callout"><h2>' + shellText(en, es) +
       '</h2><p>' + shellText(
-        "Start with Python, then follow four weeks of videos, readings and practice. The workbook includes the task assistant project files.",
-        "Empieza con Python y sigue cuatro semanas de vídeos, lecturas y práctica. El cuaderno incluye los archivos para construir tu asistente de tareas.",
+        "Start with Python foundations or go straight to the four-week agent workshop. Use each video and reading to make a decision and test a workflow.",
+        "Empieza por Bases de Python o entra directamente en las cuatro semanas del taller de agentes. Aplica cada lectura y vídeo para tomar una decisión y poner a prueba un flujo.",
       ) + '</p><a href="/guia.html#' + anchor + '">' + shellText("Open the study plan (Spanish)", "Abrir la hoja de ruta") + ' →</a></section>';
   }
   function timecode(seconds) {
@@ -2287,7 +2308,8 @@
       const link = (url, caption, video = false) =>
         '<a ' + (video ? 'data-study-video ' : '') + 'target="_blank" rel="noopener noreferrer" href="' +
         escapeHTML(url) + '">' + escapeHTML(caption) + '&nbsp;↗</a>';
-      const links = study.sources.map((source) => link(source.url, shellText(source.en, source.es)));
+      const source = lesson.mode === "decisions" ? study.sources[task.source] : null;
+      const links = (source ? [source] : study.sources).map((item) => link(item.url, shellText(item.en, item.es)));
       if (lesson.agentVideo) {
         const [start, end] = lesson.agentVideo;
         links.push(link("https://www.youtube.com/watch?v=T1Lowy1mnEg&t=" + start + "s",
@@ -2301,11 +2323,13 @@
       }
       return '<section class="study-guide lesson-study" aria-labelledby="studyHeading"><h2 id="studyHeading">' +
         shellText("Learn before you practice", "Aprende antes de practicar") +
-        '</h2><p>' + escapeHTML(shellText(lesson.es.readingEn || lesson.intro, lesson.es.readingEs || lesson.es.intro)) +
-        '</p><div class="study-links">' + links.join("") + '</div><p class="study-focus"><strong>' +
-        shellText("For this exercise", "Para este ejercicio") + '</strong> ' +
-        escapeHTML(shellText(task.prep || task.hint || task.name, translation.prep || translation.hint || translation.name)) +
-        '</p></section>';
+        '</h2><p>' + (source ? pair(source.focusEn, source.focusEs) :
+          escapeHTML(shellText(lesson.es.readingEn || lesson.intro, lesson.es.readingEs || lesson.es.intro))) +
+        '</p><div class="study-links">' + links.join("") + '</div>' +
+        (source && task.prep === task.prompt ? '' : '<p class="study-focus"><strong>' +
+          shellText("For this exercise", "Para este ejercicio") + '</strong> ' +
+          pair(task.prep || task.hint || task.name, translation.prep || translation.hint || translation.name) + '</p>') +
+        '</section>';
     }
     const label = shellText,
       chapter = lesson?.video;
@@ -2396,6 +2420,10 @@
   function shellProgress() {
     const stat = shellStats(lessons),
       resume = shellResume();
+    const historical = lessons.filter(l => l.mode === "decisions").reduce((n, l) => {
+      for (let i = 0; i < l.legacyCount; i++) if (saved.done[l.url + "#" + i]) n++;
+      return n;
+    }, 0);
     const items = routes
       .map((r) => {
         const t = shellStats(r.lessons);
@@ -2433,6 +2461,7 @@
       total +
       " " +
       shellText("activities completed", "actividades completadas") +
+      (historical ? "</p><p>" + shellText("Activities saved from the previous edition", "Actividades guardadas de la edición anterior") + " · " + historical : "") +
       '</p></div><div class="progress-return"><span>' +
       shellText("Current lesson", "Lección actual") +
       "</span><b>" +
@@ -3035,7 +3064,7 @@
     shellPage = page;
     if (!shellReady) return;
     tracker?.set(
-      page === "lesson" ? current.url : "",
+      page === "lesson" ? practiceId(current) : "",
       page === "lesson" ? step : 0,
     );
     if (!$("guide").hidden) toggleGuide(false);
@@ -3304,8 +3333,13 @@
   const uploadDelay = 3000;
   const retryDelays = [5000, 30000];
   const progressLessonIds = new Set(lessons.map((l) => l.url));
+  const progressLengths = new Map();
+  for (const lesson of lessons) {
+    progressLengths.set(lesson.url, lesson.legacyCount ?? activities(lesson).length);
+    progressLengths.set(practiceId(lesson), activities(lesson).length);
+  }
   const progressTaskIds = new Set(
-    lessons.flatMap((l) => activities(l).map((_, i) => key(l, i))),
+    [...progressLengths].flatMap(([id, length]) => Array.from({ length }, (_, i) => id + "#" + i)),
   );
   const progressSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   function progressPart(id) {
@@ -3315,7 +3349,7 @@
   function progressKnownKey(id) {
     const [name, item] = progressPart(id);
     if (!item) return id === name && progressScalars.includes(name);
-    if (name === "steps") return progressLessonIds.has(item);
+    if (name === "steps") return progressLengths.has(item);
     return progressMaps.includes(name) && progressTaskIds.has(item);
   }
   function progressValid(id, value) {
@@ -3325,10 +3359,10 @@
       return !item && ["both", "es", "en"].includes(value);
     if (name === "steps")
       return (
-        progressLessonIds.has(item) &&
+        progressLengths.has(item) &&
         Number.isSafeInteger(value) &&
         value >= 0 &&
-        value < activities(lessons.find((l) => l.url === item)).length
+        value < progressLengths.get(item)
       );
     if (!progressTaskIds.has(item)) return false;
     if (name === "done") return value === true;
@@ -3495,13 +3529,20 @@
     if (!document.getElementById("workspace")) return;
     const id = key();
     if (
-      changed("answers:" + id) &&
-      !current.tasks &&
+      (current.mode === "decisions"
+        ? ["answers", "inputs", "checks", "done", "language"].some((field) => changed(field === "language" ? field : field + ":" + id))
+        : !current.tasks && changed("answers:" + id)) &&
       tab === "practice" &&
       typeof render === "function"
     ) {
       render();
       return;
+    }
+    const reasoning = $("decisionNote");
+    if (reasoning && changed("drafts:" + id) && reasoning.value !== (saved.drafts[id] || "")) {
+      const start = reasoning.selectionStart, end = reasoning.selectionEnd;
+      reasoning.value = saved.drafts[id] || "";
+      reasoning.setSelectionRange(start, end);
     }
     const code = document.getElementById("code"),
       input = document.getElementById("stdin");
@@ -3515,7 +3556,7 @@
     }
     if (input && changed("inputs:" + id)) input.value = saved.inputs[id] || "";
     if (
-      current.tasks &&
+      current.tasks && current.mode !== "decisions" &&
       tab === "practice" &&
       (changed("checks:" + id) || changed("done:" + id)) &&
       typeof renderSavedCheck === "function"
@@ -3997,8 +4038,8 @@
   }
   function selectLesson(l, recordVisit = true, requestedStep) {
     current = l;
-    step = Math.min(requestedStep ?? (saved.steps[l.url] || 0), activities(l).length - 1);
-    if (requestedStep !== undefined) saved.steps[l.url] = step;
+    step = Math.min(requestedStep ?? (saved.steps[practiceId(l)] || 0), activities(l).length - 1);
+    if (requestedStep !== undefined) saved.steps[practiceId(l)] = step;
     if (recordVisit) showShellLesson();
     tab = "practice";
     if (recordVisit) {
@@ -4017,7 +4058,7 @@
   }
   function changeStep(i) {
     step = i;
-    if (shellPage === "lesson") tracker?.set(current.url, step);
+    if (shellPage === "lesson") tracker?.set(practiceId(current), step);
     choice = null;
     saveExercise();
     render();
@@ -4133,6 +4174,111 @@
       renderQuizState();
     };
   }
+  function workflowState(task) {
+    try {
+      const state = JSON.parse(saved.inputs[key()]);
+      if (Array.isArray(state.order) && state.order.length <= task.options.length &&
+          new Set(state.order).size === state.order.length &&
+          state.order.every(i => Number.isInteger(i) && i >= 0 && i < task.options.length)) return state;
+    } catch { /* An unfinished workflow starts empty. */ }
+    return { order: [], checked: false };
+  }
+  function renderDecision(task, translated) {
+    const card = $("workspace").querySelector(".decision-card");
+    card.querySelector("h2").innerHTML = pair(task.name, translated.name);
+    $("decisionPrompt").innerHTML = pair(task.prompt, translated.prompt);
+    const sequence = task.kind === "sequence";
+    const state = sequence ? workflowState(task) : (saved.answers[key()] || {});
+    const ready = sequence ? state.order.length === task.order.length : Number.isInteger(state.choice);
+    const correct = ready && (sequence ? task.order.every((id, i) => state.order[i] === id) : state.choice === task.answer);
+    const verified = state.checked && correct;
+    function store(next) {
+      if (sequence) saved.inputs[key()] = JSON.stringify(next);
+      else saved.answers[key()] = next;
+      saveExercise();
+      renderDecision(task, translated);
+    }
+    const box = $("decisionOptions");
+    box.replaceChildren();
+    task.options.forEach((option, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.innerHTML = pair(option, translated.options[i]);
+      if (sequence) button.disabled = state.order.includes(i);
+      else button.setAttribute("aria-pressed", String(state.choice === i));
+      button.onclick = () => {
+        store(sequence ? { order: [...state.order, i], checked: false } : { choice: i, checked: false });
+        const target = sequence ? box.querySelector("button:not(:disabled)") || $("check") : box.children[i];
+        target.focus({ preventScroll: true });
+      };
+      box.append(button);
+    });
+    $("workflow").hidden = !sequence;
+    if (sequence) {
+      $("workflow").querySelector("h3").textContent = shellText("Your workflow", "Tu flujo de trabajo") +
+        " · " + state.order.length + " / " + task.order.length;
+      $("decisionOrder").replaceChildren(...state.order.map(i => {
+        const li = document.createElement("li");
+        li.innerHTML = pair(task.options[i], translated.options[i]);
+        return li;
+      }));
+      label("undoStep", "Undo last step", "Deshacer el último paso");
+      $("undoStep").disabled = state.order.length === 0;
+      $("undoStep").onclick = () => {
+        const removed = state.order.at(-1);
+        store({ order: state.order.slice(0, -1), checked: false });
+        box.children[removed].focus({ preventScroll: true });
+      };
+    }
+    const msg = $("message");
+    msg.replaceChildren();
+    delete msg.dataset.result;
+    if (state.checked) {
+      msg.dataset.result = correct ? "correct" : "incorrect";
+      const title = document.createElement("strong"), why = document.createElement("p");
+      title.textContent = correct ? shellText("Decision supported", "Decisión fundamentada")
+        : shellText("Reconsider your choice", "Revisa tu elección");
+      if (sequence && !correct) {
+        const i = task.order.findIndex((id, index) => state.order[index] !== id);
+        why.innerHTML = pair(
+          "Revisit step " + (i + 1) + ". What information or permission must be available before you can take that action?",
+          "Vuelve al paso " + (i + 1) + ". ¿Qué información o permiso necesitas antes de poder realizar esa acción?"
+        );
+      } else why.innerHTML = pair(task.why, translated.why);
+      msg.append(title, why);
+    }
+    const check = $("check");
+    check.disabled = !ready;
+    check.textContent = verified ? (step < activities(current).length - 1
+      ? shellText("Next activity →", "Siguiente actividad →")
+      : $("nextlesson").querySelector(".pager-label").textContent)
+      : sequence ? shellText("Check workflow", "Comprobar el flujo") : shellText("Check decision", "Comprobar la decisión");
+    check.onclick = () => {
+      if (verified) {
+        if (step === activities(current).length - 1) return $("nextlesson").click();
+        changeStep(step + 1);
+        const heading = $("workspace").querySelector("h2");
+        heading.tabIndex = -1;
+        heading.focus();
+        return;
+      }
+      tracker?.action(correct ? "pass" : "miss");
+      if (correct) complete();
+      store({ ...state, checked: true });
+    };
+    const project = current.group === "Final challenges";
+    card.querySelector(".reasoning summary").textContent = project ? shellText("Design your own case (optional)", "Diseña tu propio caso (opcional)")
+      : shellText("Explain your reasoning (optional)", "Explica tu razonamiento (opcional)");
+    const reflection = project ? [
+      ["What question would you automate in your work? Name the source and the permission the assistant needs.", "¿Qué pregunta automatizarías en tu trabajo? Indica la fuente y el permiso que necesitaría el asistente."],
+      ["Describe what starts your workflow, which tool it uses and when a person steps in.", "Describe qué inicia tu flujo, qué herramienta usa y cuándo interviene una persona."],
+      ["Give one example, its expected outcome and a change that would make you stop the automation.", "Da un ejemplo, el resultado esperado y un cambio que te haría detener la automatización."],
+    ][step] : ["Which fact or idea from the reading supports your decision?", "¿Qué dato del caso o idea de la lectura respalda tu decisión?"];
+    label("decisionNoteLabel", ...reflection);
+    const note = $("decisionNote");
+    if (note.value !== (saved.drafts[key()] || "")) note.value = saved.drafts[key()] || "";
+    note.oninput = () => { saved.drafts[key()] = note.value; saveExercise(); };
+  }
   function renderBase() {
     stop();
     choice = null;
@@ -4161,6 +4307,16 @@
       return;
     }
     const task = activities(current)[step];
+    if (current.mode === "decisions") {
+      $("workspace").innerHTML =
+        '<section class="card notes decision-card">' + actionButtons() +
+        '<h2></h2><p class="prompt" id="decisionPrompt"></p><div id="decisionOptions" role="group" aria-labelledby="decisionPrompt"></div>' +
+        '<div id="workflow" hidden><h3></h3><ol id="decisionOrder" aria-live="polite"></ol><button type="button" id="undoStep"></button></div>' +
+        '<div class="quizmsg" id="message" aria-live="polite"></div><button type="button" class="primary quizcheck" id="check"></button>' +
+        '<details class="reasoning"><summary></summary><label for="decisionNote" id="decisionNoteLabel"></label><textarea rows="3" maxlength="1200" id="decisionNote"></textarea></details></section>';
+      wireSteps();
+      return;
+    }
     if (!current.tasks) {
       $("workspace").innerHTML =
         '<div class="card notes">' +
@@ -4589,7 +4745,7 @@
         cloudRequest("/activity", packet, learner, 10000),
       );
       tracker.set(
-        shellPage === "lesson" ? current.url : "",
+        shellPage === "lesson" ? practiceId(current) : "",
         shellPage === "lesson" ? step : 0,
       );
       document.addEventListener(

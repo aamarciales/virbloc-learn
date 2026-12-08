@@ -4,45 +4,76 @@
     "group": "Final challenges",
     "tasks": [
       {
-        "name": "Validate a request",
-        "story": "A task assistant accepts a project and one of two states.",
-        "prompt": "Print accept for valid requests and clarify for any missing project or unsupported state.",
-        "prep": "Validate both fields before reaching the lookup. Keep ambiguous input visible.",
-        "starter": "requests = [(\"study\",\"pending\"), (\"\",\"done\"), (\"art\",\"maybe\")]\n\n# TODO",
-        "solution": "requests = [(\"study\",\"pending\"), (\"\",\"done\"), (\"art\",\"maybe\")]\nfor project, state in requests:\n    print(\"accept\" if project and state in {\"pending\", \"done\"} else \"clarify\")",
-        "expected": "accept\nclarify\nclarify",
-        "hint": "Validate both fields before reaching the lookup. Keep ambiguous input visible.",
-        "why": "The study request supplies a project and supported state. The other requests need clarification before a lookup."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A coordinator needs a daily list of unfinished study tasks. The assistant may read the list and draft a summary; it may not close tasks.",
+        "prompt": "Which first version meets this need?",
+        "options": [
+          "Read the current list and produce a dated summary for the coordinator.",
+          "Build a separate agent for each row before trying a single tool.",
+          "Give the assistant permission to close any old task it finds."
+        ],
+        "why": "One consultation and a draft cover the goal with a limited scope.",
+        "prep": "Specify the smallest useful tool. Which question should the first version answer and where does the evidence live?",
+        "answer": 0
       },
       {
-        "name": "Implement a read-only tool",
-        "story": "A group stores its tasks in a local file with project, state and minutes.",
-        "prompt": "Write lookup(rows, project, state) returning the count and minutes. Print both values for pending study work.",
-        "prep": "Build a subset first. Use its length for the first result and its minutes for the second.",
-        "starter": "rows = [(\"study\",\"pending\",25), (\"study\",\"done\",15), (\"study\",\"pending\",5)]\n\n# TODO",
-        "solution": "rows = [(\"study\",\"pending\",25), (\"study\",\"done\",15), (\"study\",\"pending\",5)]\ndef lookup(rows, project, state):\n    selected = [m for p, s, m in rows if (p, s) == (project, state)]\n    return len(selected), sum(selected)\nprint(*lookup(rows, \"study\", \"pending\"))",
-        "expected": "2 30",
-        "hint": "Build a subset first. Use its length for the first result and its minutes for the second.",
-        "why": "The matching rows have 25 and 5 minutes. The pair of results (2, 30) records both the count and the total."
+        "kind": "sequence",
+        "source": 1,
+        "name": "Design the workflow",
+        "story": "A coordinator needs a daily list of unfinished study tasks. The assistant may read the list and draft a summary; it may not close tasks.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Compare the result with a known list, including an empty set.",
+          "Have the assistant read the authorized list and draft its summary.",
+          "Define which project and status count as unfinished."
+        ],
+        "why": "The order matters. Define which project and status count as unfinished. → Have the assistant read the authorized list and draft its summary. → Compare the result with a known list, including an empty set. One consultation and a draft cover the goal with a limited scope.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          2,
+          1,
+          0
+        ]
       },
       {
-        "name": "Report a failed evaluation",
-        "story": "The team evaluates new questions before publishing a change.",
-        "prompt": "For each case print its ID and pass or fail. Print the number of failures on the last line.",
-        "prep": "Use the recorded reference consistently. Count every mismatch before reporting the total.",
-        "starter": "trials = [(\"seen\",30,30), (\"empty\",0,8), (\"new\",15,15)]\n\n# TODO",
-        "solution": "trials = [(\"seen\",30,30), (\"empty\",0,8), (\"new\",15,15)]\nfailures = 0\nfor name, expected, actual in trials:\n    ok = expected == actual\n    print(name, \"pass\" if ok else \"fail\")\n    failures += not ok\nprint(failures)",
-        "expected": "seen pass\nempty fail\nnew pass\n1",
-        "hint": "Use the recorded reference consistently. Count every mismatch before reporting the total.",
-        "why": "Only the empty case differs from its reference. Recording it by name makes it possible to check a future fix."
+        "kind": "choice",
+        "source": 2,
+        "name": "Test the AI’s proposal",
+        "story": "A test with an empty list produces “all tasks are complete”; the source actually failed to load.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Treat failure and zero pending tasks identically.",
+          "Require distinct outcomes for a successful empty query and an unavailable source."
+        ],
+        "why": "Only a successful query can support the claim that nothing is pending.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 1
       }
     ],
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Building%20block%3A%20The%20augmented%20LLM",
+          "en": "Anthropic · Building block: The augmented LLM",
+          "es": "Anthropic · El modelo y sus herramientas",
+          "focusEn": "Follow the diagram from a question to a tool and back. The model requests an operation. The tool supplies information the model could not verify on its own.",
+          "focusEs": "Sigue en el diagrama el camino de la pregunta a la herramienta y de vuelta. El modelo pide una operación. La herramienta aporta información que el modelo no podría verificar por sí solo."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Workflow%3A%20Prompt%20chaining",
+          "en": "Anthropic · Workflow: Prompt chaining",
+          "es": "Anthropic · Tareas encadenadas",
+          "focusEn": "Trace the handoff between consecutive stages. Identify which result is needed before the next stage can start and where to check it.",
+          "focusEs": "Sigue la entrega entre etapas. Identifica qué resultado necesita la siguiente etapa antes de empezar y en qué punto comprobarlo."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
           "en": "Anthropic · The structure of an evaluation",
-          "es": "Anthropic · Las partes de una evaluación"
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "4-5"
@@ -51,179 +82,223 @@
       "url": "case:study-assistant-final",
       "tasks": [
         {
-          "name": "Valida una petición",
-          "story": "Un asistente de tareas acepta un proyecto y uno de dos estados.",
-          "prompt": "Imprime accept si se puede consultar y clarify si falta el proyecto o se desconoce el estado.",
-          "prep": "Valida ambos campos antes de la consulta. Señala cualquier ambigüedad.",
-          "starter": "requests = [(\"study\",\"pending\"), (\"\",\"done\"), (\"art\",\"maybe\")]\n\n# TODO",
-          "solution": "requests = [(\"study\",\"pending\"), (\"\",\"done\"), (\"art\",\"maybe\")]\nfor project, state in requests:\n    print(\"accept\" if project and state in {\"pending\", \"done\"} else \"clarify\")",
-          "expected": "accept\nclarify\nclarify",
-          "hint": "Valida ambos campos antes de la consulta. Señala cualquier ambigüedad.",
-          "why": "La petición de estudio aporta proyecto y estado admitido. Las otras requieren aclaración antes de consultar."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Una coordinadora necesita cada día las tareas de estudio pendientes. El asistente puede consultar la lista y preparar un resumen. El cierre corresponde al equipo.",
+          "prompt": "¿Qué primera versión cumple esta necesidad?",
+          "options": [
+            "Consultar la lista actual y preparar un resumen fechado para la coordinadora.",
+            "Crear un agente por fila antes de probar con una sola herramienta.",
+            "Darle permiso para cerrar cualquier tarea antigua."
+          ],
+          "why": "Una consulta y un borrador cubren el objetivo con un alcance limitado.",
+          "prep": "Delimita la herramienta mínima útil. ¿Qué pregunta debe responder la primera versión y dónde está la evidencia?",
+          "answer": 0
         },
         {
-          "name": "Construye una herramienta de consulta",
-          "story": "Un grupo guarda en un archivo local proyecto, estado y minutos.",
-          "prompt": "Define lookup(rows, project, state) que devuelva la cantidad y los minutos. Imprime ambos valores para estudio pendiente.",
-          "prep": "Forma primero un subconjunto. Usa su longitud para el primer resultado y sus minutos para el segundo.",
-          "starter": "rows = [(\"study\",\"pending\",25), (\"study\",\"done\",15), (\"study\",\"pending\",5)]\n\n# TODO",
-          "solution": "rows = [(\"study\",\"pending\",25), (\"study\",\"done\",15), (\"study\",\"pending\",5)]\ndef lookup(rows, project, state):\n    selected = [m for p, s, m in rows if (p, s) == (project, state)]\n    return len(selected), sum(selected)\nprint(*lookup(rows, \"study\", \"pending\"))",
-          "expected": "2 30",
-          "hint": "Forma primero un subconjunto. Usa su longitud para el primer resultado y sus minutos para el segundo.",
-          "why": "Las filas seleccionadas tienen 25 y 5 minutos. El resultado (2, 30) deja explícitas tanto la cantidad como la suma."
+          "kind": "sequence",
+          "source": 1,
+          "name": "Diseña el flujo",
+          "story": "Una coordinadora necesita cada día las tareas de estudio pendientes. El asistente puede consultar la lista y preparar un resumen. El cierre corresponde al equipo.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Comparar el resultado con una lista conocida, incluido un caso vacío.",
+            "Pedir al asistente que consulte la lista autorizada y redacte el resumen.",
+            "Definir qué proyecto y estado cuentan como pendientes."
+          ],
+          "why": "El orden importa. Definir qué proyecto y estado cuentan como pendientes. → Pedir al asistente que consulte la lista autorizada y redacte el resumen. → Comparar el resultado con una lista conocida, incluido un caso vacío. Una consulta y un borrador cubren el objetivo con un alcance limitado.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            2,
+            1,
+            0
+          ]
         },
         {
-          "name": "Comunica un fallo de evaluación",
-          "story": "El equipo evalúa preguntas nuevas antes de publicar un cambio.",
-          "prompt": "Por cada caso imprime su ID y pass o fail. Imprime el número de fallos en la última línea.",
-          "prep": "Aplica la misma referencia y cuenta las diferencias antes de comunicar el total.",
-          "starter": "trials = [(\"seen\",30,30), (\"empty\",0,8), (\"new\",15,15)]\n\n# TODO",
-          "solution": "trials = [(\"seen\",30,30), (\"empty\",0,8), (\"new\",15,15)]\nfailures = 0\nfor name, expected, actual in trials:\n    ok = expected == actual\n    print(name, \"pass\" if ok else \"fail\")\n    failures += not ok\nprint(failures)",
-          "expected": "seen pass\nempty fail\nnew pass\n1",
-          "hint": "Aplica la misma referencia y cuenta las diferencias antes de comunicar el total.",
-          "why": "Solo el caso empty difiere de su referencia. Su nombre permite volver a comprobarlo después de una corrección."
+          "kind": "choice",
+          "source": 2,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "Una prueba devuelve «todo terminado» al recibir una lista vacía, pero la fuente no llegó a cargar.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Tratar del mismo modo un fallo y cero tareas pendientes.",
+            "Exigir resultados distintos para una consulta vacía correcta y una fuente inaccesible."
+          ],
+          "why": "Solo una consulta completada permite afirmar que no hay tareas pendientes.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 1
         }
       ],
       "title": "Proyecto final · Un asistente de tareas verificable",
-      "intro": "Conecta preguntas, datos de consulta y evaluación antes de adaptar el asistente a tu trabajo.",
+      "intro": "¿Qué primera versión cumple esta necesidad?",
       "notes": [
-        "Distingue el dato devuelto por la herramienta de la redacción del modelo. Conserva un caso conocido y compruébalo de nuevo al modificar los datos."
+        "Una consulta y un borrador cubren el objetivo con un alcance limitado.",
+        "Solo una consulta completada permite afirmar que no hay tareas pendientes.",
+        "Definir qué proyecto y estado cuentan como pendientes. → Pedir al asistente que consulte la lista autorizada y redacte el resumen. → Comparar el resultado con una lista conocida, incluido un caso vacío."
       ],
-      "readingEn": "Keep tool results separate from generated wording. Save a known test case and verify it again after editing the data.",
-      "readingEs": "Distingue el dato devuelto por la herramienta de la redacción del modelo. Conserva un caso conocido y compruébalo de nuevo al modificar los datos."
+      "readingEn": "Follow the diagram from a question to a tool and back. The model requests an operation. The tool supplies information the model could not verify on its own.",
+      "readingEs": "Sigue en el diagrama el camino de la pregunta a la herramienta y de vuelta. El modelo pide una operación. La herramienta aporta información que el modelo no podría verificar por sí solo."
     },
     "title": "Final project · A verifiable task assistant",
-    "intro": "Connect questions, read-only data and evaluation before adapting the assistant to your own work.",
+    "intro": "Which first version meets this need?",
     "notes": [
-      "Keep tool results separate from generated wording. Save a known test case and verify it again after editing the data."
-    ]
+      "One consultation and a draft cover the goal with a limited scope.",
+      "Only a successful query can support the claim that nothing is pending.",
+      "Define which project and status count as unfinished. → Have the assistant read the authorized list and draft its summary. → Compare the result with a known list, including an empty set."
+    ],
+    "mode": "decisions",
+    "legacyCount": 3
   },
   {
     "url": "case:virbloc-museum-concierge",
     "title": "Final project: a museum concierge",
-    "intro": "Coordinate intake, evidence and a final routing decision.",
+    "intro": "Which capability should the concierge request?",
     "notes": [
-      "Payload validation comes before the lookup.",
-      "Record enough evidence to reproduce a routing decision."
+      "A tool can be selected by its purpose and permissions. This question only needs the calendar.",
+      "Even an accurate calendar item must match the visit the person requested.",
+      "Clarify the visit date and venue. → Query the museum calendar for that date. → Return open exhibitions with their times and source."
     ],
     "tasks": [
       {
-        "starter": "def intake(ticket):\n    pass  # TODO\nfor ticket in [{\"room\":\"blue\"},{},{\"room\":\"\"}]:\n    print(intake(ticket))",
-        "solution": "def intake(ticket):\n    return ticket.get(\"room\") or \"clarify\"\nfor ticket in [{\"room\":\"blue\"},{},{\"room\":\"\"}]:\n    print(intake(ticket))",
-        "expected": "blue\nclarify\nclarify",
-        "name": "Check the intake",
-        "story": "A ticket may have a missing room.",
-        "prompt": "Implement intake(): return the room name, or clarify if it is absent or empty.",
-        "hint": "get() can return None or an empty string.",
-        "why": "Handling these two cases together keeps incomplete records out of the lookup.",
-        "steps": [
-          "Identify the key on a complete ticket.",
-          "Look it up safely, then supply the fallback for a missing or empty value."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A visitor asks which exhibitions are open today. The museum offers a calendar lookup and a ticket purchase action.",
+        "prompt": "Which capability should the concierge request?",
+        "options": [
+          "A ticket purchase to find out whether entry is available.",
+          "A read-only calendar lookup for today.",
+          "Full access to the ticketing account."
+        ],
+        "why": "A tool can be selected by its purpose and permissions. This question only needs the calendar.",
+        "prep": "Look at how a server advertises a tool. Which capability would let the museum assistant answer a visitor?",
+        "answer": 1
+      },
+      {
+        "kind": "sequence",
+        "source": 1,
+        "name": "Design the workflow",
+        "story": "A visitor asks which exhibitions are open today. The museum offers a calendar lookup and a ticket purchase action.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Return open exhibitions with their times and source.",
+          "Clarify the visit date and venue.",
+          "Query the museum calendar for that date."
+        ],
+        "why": "The order matters. Clarify the visit date and venue. → Query the museum calendar for that date. → Return open exhibitions with their times and source. A tool can be selected by its purpose and permissions. This question only needs the calendar.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          1,
+          2,
+          0
         ]
       },
       {
-        "starter": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room, required):\n    pass  # TODO\nfor room in [\"blue\",\"amber\",\"green\"]:\n    print(lookup(room,7))",
-        "solution": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room, required):\n    entry = schedule.get(room)\n    if entry and entry[1] >= required:\n        return entry[0]\n    return \"human\"\nfor room in [\"blue\",\"amber\",\"green\"]:\n    print(lookup(room,7))",
-        "expected": "10:00\nhuman\nhuman",
-        "name": "Write the schedule tool",
-        "story": "Staff maintain a fresh schedule keyed by room.",
-        "prompt": "Return a room’s schedule entry. Return human for an unknown room or an entry older than the required revision.",
-        "hint": "Check whether the record exists before comparing its revision.",
-        "why": "This protects visitors from confident answers based on removed or outdated entries.",
-        "steps": [
-          "Get the room’s tuple.",
-          "Compare its revision to required.",
-          "Return a time for current evidence and human otherwise."
-        ]
-      },
-      {
-        "starter": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room):\n    entry = schedule.get(room)\n    return entry[0] if entry and entry[1] >= 7 else \"human\"\ntickets = [(\"A\",\"hours\",\"blue\"),(\"B\",\"hours\",\"\"),(\"A\",\"hours\",\"blue\"),(\"C\",\"hours\",\"amber\"),(\"D\",\"tickets\",\"blue\")]\nseen = set()\nfor ticket_id, topic, room in tickets:\n    pass  # TODO",
-        "solution": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room):\n    entry = schedule.get(room)\n    return entry[0] if entry and entry[1] >= 7 else \"human\"\ntickets = [(\"A\",\"hours\",\"blue\"),(\"B\",\"hours\",\"\"),(\"A\",\"hours\",\"blue\"),(\"C\",\"hours\",\"amber\"),(\"D\",\"tickets\",\"blue\")]\nseen = set()\nfor ticket_id, topic, room in tickets:\n    if ticket_id in seen:\n        continue\n    seen.add(ticket_id)\n    if topic != \"hours\":\n        result = \"human\"\n    elif not room:\n        result = \"clarify\"\n    else:\n        result = lookup(room)\n    print(ticket_id, result)",
-        "expected": "A 10:00\nB clarify\nC human\nD human",
-        "name": "Coordinate the queue",
-        "story": "Duplicate tickets arrive while the concierge handles a mixture of questions.",
-        "prompt": "Process each ticket ID once. Print the ID and one result: human for a topic other than hours, clarify for a missing room, or the schedule lookup result. Preserve arrival order.",
-        "hint": "Start by skipping a repeated ticket.",
-        "why": "Deduplication prevents two replies; routing before lookup avoids using a timetable to answer an unrelated question.",
-        "steps": [
-          "Skip IDs in seen and record each new ID.",
-          "Check the topic first and the room second.",
-          "Call lookup only for a complete hours request. Print one result for the ticket."
-        ]
+        "kind": "choice",
+        "source": 2,
+        "name": "Test the AI’s proposal",
+        "story": "The calendar lists an exhibition at another branch. The assistant points out that it belongs to that other venue.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "List it as open at the visitor’s requested venue.",
+          "Accept the venue distinction before making a recommendation."
+        ],
+        "why": "Even an accurate calendar item must match the visit the person requested.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 1
       }
     ],
     "group": "Final challenges",
     "es": {
       "url": "case:virbloc-museum-concierge",
       "title": "Proyecto final: un asistente de museo",
-      "intro": "Coordina la recepción, la evidencia y la decisión de enrutamiento.",
+      "intro": "¿Qué capacidad debe solicitar el asistente del museo?",
       "notes": [
-        "La validación precede a la consulta.",
-        "Guarda evidencia suficiente para reproducir una decisión de enrutamiento."
+        "Una herramienta se elige por su función y sus permisos. Aquí basta el calendario.",
+        "Incluso un dato correcto de calendario debe corresponder a la visita solicitada.",
+        "Confirmar la fecha y la sede de la visita. → Consultar el calendario del museo para esa fecha. → Indicar las exposiciones abiertas con sus horas y fuente."
       ],
       "tasks": [
         {
-          "starter": "def intake(ticket):\n    pass  # TODO\nfor ticket in [{\"room\":\"blue\"},{},{\"room\":\"\"}]:\n    print(intake(ticket))",
-          "solution": "def intake(ticket):\n    return ticket.get(\"room\") or \"clarify\"\nfor ticket in [{\"room\":\"blue\"},{},{\"room\":\"\"}]:\n    print(intake(ticket))",
-          "expected": "blue\nclarify\nclarify",
-          "name": "Comprueba la solicitud",
-          "story": "Una solicitud puede omitir la sala.",
-          "prompt": "Implementa intake(): devuelve la sala, o clarify si falta o está vacía.",
-          "hint": "get() puede devolver None o una cadena vacía.",
-          "why": "Tratar juntos ambos casos excluye registros incompletos de la consulta.",
-          "steps": [
-            "Identifica la clave de una solicitud completa.",
-            "Consulta la clave de forma segura y ofrece un valor alternativo si falta o está vacía."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Una visitante pregunta qué exposiciones abren hoy. El museo ofrece una consulta de calendario y una acción de compra.",
+          "prompt": "¿Qué capacidad debe solicitar el asistente del museo?",
+          "options": [
+            "Una compra de entrada para averiguar si se puede acceder.",
+            "Una consulta de solo lectura al calendario de hoy.",
+            "Acceso completo a la cuenta de venta de entradas."
+          ],
+          "why": "Una herramienta se elige por su función y sus permisos. Aquí basta el calendario.",
+          "prep": "Observa cómo un servidor ofrece una herramienta. ¿Qué capacidad permitiría al asistente del museo contestar al visitante?",
+          "answer": 1
+        },
+        {
+          "kind": "sequence",
+          "source": 1,
+          "name": "Diseña el flujo",
+          "story": "Una visitante pregunta qué exposiciones abren hoy. El museo ofrece una consulta de calendario y una acción de compra.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Indicar las exposiciones abiertas con sus horas y fuente.",
+            "Confirmar la fecha y la sede de la visita.",
+            "Consultar el calendario del museo para esa fecha."
+          ],
+          "why": "El orden importa. Confirmar la fecha y la sede de la visita. → Consultar el calendario del museo para esa fecha. → Indicar las exposiciones abiertas con sus horas y fuente. Una herramienta se elige por su función y sus permisos. Aquí basta el calendario.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            1,
+            2,
+            0
           ]
         },
         {
-          "starter": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room, required):\n    pass  # TODO\nfor room in [\"blue\",\"amber\",\"green\"]:\n    print(lookup(room,7))",
-          "solution": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room, required):\n    entry = schedule.get(room)\n    if entry and entry[1] >= required:\n        return entry[0]\n    return \"human\"\nfor room in [\"blue\",\"amber\",\"green\"]:\n    print(lookup(room,7))",
-          "expected": "10:00\nhuman\nhuman",
-          "name": "Escribe la herramienta de agenda",
-          "story": "El personal mantiene una agenda actualizada por sala.",
-          "prompt": "Devuelve el horario de una sala. Devuelve human si la sala es desconocida o si la revisión es anterior a la requerida.",
-          "hint": "Comprueba si existe el registro antes de comparar su revisión.",
-          "why": "Esto evita responder con seguridad a partir de datos retirados o caducados.",
-          "steps": [
-            "Busca la tupla de la sala.",
-            "Compara su revisión con required.",
-            "Devuelve la hora para evidencia vigente y human en los demás casos."
-          ]
-        },
-        {
-          "starter": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room):\n    entry = schedule.get(room)\n    return entry[0] if entry and entry[1] >= 7 else \"human\"\ntickets = [(\"A\",\"hours\",\"blue\"),(\"B\",\"hours\",\"\"),(\"A\",\"hours\",\"blue\"),(\"C\",\"hours\",\"amber\"),(\"D\",\"tickets\",\"blue\")]\nseen = set()\nfor ticket_id, topic, room in tickets:\n    pass  # TODO",
-          "solution": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room):\n    entry = schedule.get(room)\n    return entry[0] if entry and entry[1] >= 7 else \"human\"\ntickets = [(\"A\",\"hours\",\"blue\"),(\"B\",\"hours\",\"\"),(\"A\",\"hours\",\"blue\"),(\"C\",\"hours\",\"amber\"),(\"D\",\"tickets\",\"blue\")]\nseen = set()\nfor ticket_id, topic, room in tickets:\n    if ticket_id in seen:\n        continue\n    seen.add(ticket_id)\n    if topic != \"hours\":\n        result = \"human\"\n    elif not room:\n        result = \"clarify\"\n    else:\n        result = lookup(room)\n    print(ticket_id, result)",
-          "expected": "A 10:00\nB clarify\nC human\nD human",
-          "name": "Coordina la cola",
-          "story": "Se reciben solicitudes duplicadas mientras el asistente atiende preguntas de varios tipos.",
-          "prompt": "Procesa cada ID una sola vez. Imprime el ID y un resultado: human si el tema difiere de hours, clarify si falta la sala o el resultado de consultar el horario. Conserva el orden de llegada.",
-          "hint": "Empieza saltando las solicitudes repetidas.",
-          "why": "Eliminar duplicados evita dos respuestas y comprobar el tema antes de consultar la agenda impide usarla para contestar otra clase de pregunta.",
-          "steps": [
-            "Salta los ID presentes en seen y registra cada ID nuevo.",
-            "Comprueba primero el tema y después la sala.",
-            "Llama a lookup solo para una consulta completa de horarios. Imprime un resultado por solicitud."
-          ]
+          "kind": "choice",
+          "source": 2,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "El calendario incluye una exposición en otra sede. El asistente aclara que corresponde a esa otra sede.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Mostrarla como abierta en la sede que pidió la visitante.",
+            "Aceptar la distinción de sedes antes de recomendar la exposición."
+          ],
+          "why": "Incluso un dato correcto de calendario debe corresponder a la visita solicitada.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 1
         }
       ],
-      "readingEn": "A museum wants an assistant that answers from the daily schedule, asks for missing details and refers unfamiliar questions to a person. Work through the pieces, then combine them into a bounded coordinator.",
-      "readingEs": "Un museo quiere un asistente que consulte la agenda del día, pida los datos que falten y derive las preguntas desconocidas a una persona. Practica las partes y después únelas en un coordinador con límites."
+      "readingEn": "Identify which operations a server exposes and what input a client supplies. Distinguish a lookup from an operation with consequences for others.",
+      "readingEs": "Identifica qué operaciones ofrece un servidor y qué entrada facilita el cliente. Distingue una consulta de una operación que afecta a otras personas."
     },
     "study": {
       "sources": [
         {
-          "url": "https://modelcontextprotocol.io/docs/learn/architecture",
-          "en": "MCP · Clients, servers and tool calls",
-          "es": "MCP · Clientes, servidores y llamadas a herramientas"
+          "url": "https://modelcontextprotocol.io/docs/learn/server-concepts#tools",
+          "en": "MCP · Tools",
+          "es": "MCP · Herramientas del servidor",
+          "focusEn": "Identify which operations a server exposes and what input a client supplies. Distinguish a lookup from an operation with consequences for others.",
+          "focusEs": "Identifica qué operaciones ofrece un servidor y qué entrada facilita el cliente. Distingue una consulta de una operación que afecta a otras personas."
         },
         {
-          "url": "https://academy.claude.com/courses/introduction-to-model-context-protocol",
-          "en": "Claude Academy · Introduction to Model Context Protocol",
-          "es": "Claude Academy · Introducción a Model Context Protocol"
+          "url": "https://google.github.io/adk-docs/agents/llm-agents/#equip-the-agent-with-tools",
+          "en": "Google ADK · Equip the agent with tools",
+          "es": "Google ADK · Cómo equipar al agente con herramientas",
+          "focusEn": "Read the explanation above the code example. Identify which capability the tool provides, what the agent must supply and how its instructions govern use.",
+          "focusEs": "Lee la explicación que precede al ejemplo técnico. Identifica qué capacidad aporta la herramienta, qué necesita recibir y qué instrucciones guían su uso."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "4-4"
-    }
+    },
+    "mode": "decisions",
+    "legacyCount": 3
   }
 ]

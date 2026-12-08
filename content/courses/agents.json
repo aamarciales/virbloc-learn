@@ -2,383 +2,585 @@
   {
     "url": "case:virbloc-tool-calls",
     "title": "Give an assistant a tool",
-    "intro": "Connect a question about opening hours to a Python function.",
+    "intro": "What permission does the assistant need to answer?",
     "notes": [
-      "A tool contract defines inputs and the result.",
-      "The call ID connects each result to its request."
+      "The question requests a fact. Reading availability answers it without committing a seat.",
+      "A failed lookup supplies no current count.",
+      "Identify the workshop and date. → Request current availability from the booking tool. → Report the returned count and when it was checked."
     ],
     "tasks": [
       {
-        "starter": "hours = {\"east\": \"09:00\", \"west\": \"10:30\"}\nbranch = \"east\"\npass  # TODO",
-        "solution": "hours = {\"east\": \"09:00\", \"west\": \"10:30\"}\nbranch = \"east\"\nprint(hours[branch])",
-        "expected": "09:00",
-        "name": "Read a timetable",
-        "story": "A visitor asks when the east branch opens.",
-        "prompt": "Print the opening time for the requested branch, then try changing the branch.",
-        "hint": "Use the branch as a dictionary key.",
-        "why": "Looking up the key connects a question to maintained data."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A learner asks whether a workshop has seats left. A read-only booking tool reports two seats.",
+        "prompt": "What permission does the assistant need to answer?",
+        "options": [
+          "Change the workshop capacity.",
+          "Create a provisional booking for both seats.",
+          "Read current availability for that workshop."
+        ],
+        "why": "The question requests a fact. Reading availability answers it without committing a seat.",
+        "prep": "Distinguish the model's interpretation from the tool's permission. Which operation does the request actually require?",
+        "answer": 2
       },
       {
-        "starter": "calls = [{\"tool\":\"hours\",\"branch\":\"east\"}, {\"tool\":\"hours\"}, {\"tool\":\"map\",\"branch\":\"east\"}]\nfor call in calls:\n    pass  # TODO",
-        "solution": "calls = [{\"tool\":\"hours\",\"branch\":\"east\"}, {\"tool\":\"hours\"}, {\"tool\":\"map\",\"branch\":\"east\"}]\nfor call in calls:\n    print(\"ready\" if call.get(\"tool\") == \"hours\" and call.get(\"branch\") else \"clarify\")",
-        "expected": "ready\nclarify\nclarify",
-        "name": "Check a proposed call",
-        "story": "The assistant may suggest a tool or forget to specify a branch.",
-        "prompt": "Print ready only for a hours call with a nonempty branch; otherwise print clarify.",
-        "hint": "Use get() when a key may be missing.",
-        "why": "Checking the proposal before dispatch prevents meaningless lookups."
+        "kind": "sequence",
+        "source": 1,
+        "name": "Design the workflow",
+        "story": "A learner asks whether a workshop has seats left. A read-only booking tool reports two seats.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Report the returned count and when it was checked.",
+          "Identify the workshop and date.",
+          "Request current availability from the booking tool."
+        ],
+        "why": "The order matters. Identify the workshop and date. → Request current availability from the booking tool. → Report the returned count and when it was checked. The question requests a fact. Reading availability answers it without committing a seat.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          1,
+          2,
+          0
+        ]
       },
       {
-        "starter": "def lookup(branch):\n    return {\"east\":\"09:00\", \"west\":\"10:30\"}[branch]\ncalls = [(\"q7\",\"west\"), (\"q8\",\"east\")]\nfor call_id, branch in calls:\n    pass  # TODO",
-        "solution": "def lookup(branch):\n    return {\"east\":\"09:00\", \"west\":\"10:30\"}[branch]\ncalls = [(\"q7\",\"west\"), (\"q8\",\"east\")]\nfor call_id, branch in calls:\n    print(call_id, lookup(branch))",
-        "expected": "q7 10:30\nq8 09:00",
-        "name": "Return an observation",
-        "story": "Two users ask about different branches at almost the same time.",
-        "prompt": "For each request, print its ID and the value returned by lookup().",
-        "hint": "Pass the branch into the function.",
-        "why": "Returning the ID keeps the observation attached to the right question."
+        "kind": "choice",
+        "source": 0,
+        "name": "Test the AI’s proposal",
+        "story": "The tool times out. The assistant says “I could not confirm availability just now.”",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Replace it with a promise of two seats.",
+          "Accept that answer and offer a fresh lookup."
+        ],
+        "why": "A failed lookup supplies no current count.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 1
       }
     ],
     "group": "Agent design lab",
     "es": {
       "url": "case:virbloc-tool-calls",
       "title": "Dale una herramienta al asistente",
-      "intro": "Conecta una pregunta sobre horarios con una función de Python.",
+      "intro": "¿Qué permiso necesita el asistente para responder?",
       "notes": [
-        "El contrato de una herramienta define las entradas y el resultado.",
-        "El identificador enlaza cada resultado con su petición."
+        "La pregunta pide un dato. Consultar la disponibilidad lo resuelve sin comprometer una plaza.",
+        "Una consulta fallida no aporta una cifra actual.",
+        "Identificar el taller y la fecha. → Solicitar la disponibilidad actual a la herramienta de reservas. → Indicar cuántas plazas devolvió y cuándo se consultó."
       ],
       "tasks": [
         {
-          "starter": "hours = {\"east\": \"09:00\", \"west\": \"10:30\"}\nbranch = \"east\"\npass  # TODO",
-          "solution": "hours = {\"east\": \"09:00\", \"west\": \"10:30\"}\nbranch = \"east\"\nprint(hours[branch])",
-          "expected": "09:00",
-          "name": "Lee un horario",
-          "story": "Una visitante pregunta a qué hora abre la sede este.",
-          "prompt": "Imprime la hora de apertura de la sede solicitada. Después prueba con otra sede.",
-          "hint": "Usa la sede como clave del diccionario.",
-          "why": "Al buscar la clave conectas la pregunta con los datos que mantiene la biblioteca."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Una alumna pregunta si quedan plazas para un taller. Una herramienta de consulta informa de dos.",
+          "prompt": "¿Qué permiso necesita el asistente para responder?",
+          "options": [
+            "Cambiar el aforo del taller.",
+            "Crear una reserva provisional para ambas plazas.",
+            "Consultar la disponibilidad actual de ese taller."
+          ],
+          "why": "La pregunta pide un dato. Consultar la disponibilidad lo resuelve sin comprometer una plaza.",
+          "prep": "Distingue la interpretación del modelo del permiso de la herramienta. ¿Qué operación exige realmente la petición?",
+          "answer": 2
         },
         {
-          "starter": "calls = [{\"tool\":\"hours\",\"branch\":\"east\"}, {\"tool\":\"hours\"}, {\"tool\":\"map\",\"branch\":\"east\"}]\nfor call in calls:\n    pass  # TODO",
-          "solution": "calls = [{\"tool\":\"hours\",\"branch\":\"east\"}, {\"tool\":\"hours\"}, {\"tool\":\"map\",\"branch\":\"east\"}]\nfor call in calls:\n    print(\"ready\" if call.get(\"tool\") == \"hours\" and call.get(\"branch\") else \"clarify\")",
-          "expected": "ready\nclarify\nclarify",
-          "name": "Valida la llamada propuesta",
-          "story": "El asistente puede proponer una herramienta u olvidar indicar la sede.",
-          "prompt": "Imprime ready solo para una llamada a hours con una sede no vacía. En los demás casos imprime clarify.",
-          "hint": "Usa get() cuando pueda faltar una clave.",
-          "why": "Validar la propuesta antes de ejecutarla evita consultas sin sentido."
+          "kind": "sequence",
+          "source": 1,
+          "name": "Diseña el flujo",
+          "story": "Una alumna pregunta si quedan plazas para un taller. Una herramienta de consulta informa de dos.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Indicar cuántas plazas devolvió y cuándo se consultó.",
+            "Identificar el taller y la fecha.",
+            "Solicitar la disponibilidad actual a la herramienta de reservas."
+          ],
+          "why": "El orden importa. Identificar el taller y la fecha. → Solicitar la disponibilidad actual a la herramienta de reservas. → Indicar cuántas plazas devolvió y cuándo se consultó. La pregunta pide un dato. Consultar la disponibilidad lo resuelve sin comprometer una plaza.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            1,
+            2,
+            0
+          ]
         },
         {
-          "starter": "def lookup(branch):\n    return {\"east\":\"09:00\", \"west\":\"10:30\"}[branch]\ncalls = [(\"q7\",\"west\"), (\"q8\",\"east\")]\nfor call_id, branch in calls:\n    pass  # TODO",
-          "solution": "def lookup(branch):\n    return {\"east\":\"09:00\", \"west\":\"10:30\"}[branch]\ncalls = [(\"q7\",\"west\"), (\"q8\",\"east\")]\nfor call_id, branch in calls:\n    print(call_id, lookup(branch))",
-          "expected": "q7 10:30\nq8 09:00",
-          "name": "Devuelve una observación",
-          "story": "Dos personas preguntan por sedes distintas casi al mismo tiempo.",
-          "prompt": "Para cada petición imprime su ID y el valor que devuelve lookup().",
-          "hint": "Pasa la sede a la función.",
-          "why": "Devolver el ID mantiene la observación vinculada a la pregunta correcta."
+          "kind": "choice",
+          "source": 0,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "La herramienta tarda demasiado. El asistente dice «Ahora mismo no pude confirmar la disponibilidad».",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Sustituirla por la promesa de dos plazas.",
+            "Aceptar esa respuesta y ofrecer una nueva consulta."
+          ],
+          "why": "Una consulta fallida no aporta una cifra actual.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 1
         }
       ],
-      "readingEn": "A library assistant can ask for opening hours. The model proposes a tool and arguments. Python looks up the current schedule and returns an observation. Recorded model proposals let you practice locally.",
-      "readingEs": "Un asistente de biblioteca puede consultar horarios. El modelo propone una herramienta y sus argumentos. Python busca el horario actual y devuelve una observación. Las propuestas de modelo grabadas te permiten practicar localmente."
+      "readingEn": "Follow the diagram from a question to a tool and back. The model requests an operation. The tool supplies information the model could not verify on its own.",
+      "readingEs": "Sigue en el diagrama el camino de la pregunta a la herramienta y de vuelta. El modelo pide una operación. La herramienta aporta información que el modelo no podría verificar por sí solo."
     },
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/building-effective-agents",
-          "en": "Anthropic · The augmented LLM and its tools",
-          "es": "Anthropic · El modelo y sus herramientas"
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Building%20block%3A%20The%20augmented%20LLM",
+          "en": "Anthropic · Building block: The augmented LLM",
+          "es": "Anthropic · El modelo y sus herramientas",
+          "focusEn": "Follow the diagram from a question to a tool and back. The model requests an operation. The tool supplies information the model could not verify on its own.",
+          "focusEs": "Sigue en el diagrama el camino de la pregunta a la herramienta y de vuelta. El modelo pide una operación. La herramienta aporta información que el modelo no podría verificar por sí solo."
         },
         {
-          "url": "https://www.skills.google/course_templates/1563",
-          "en": "Google Skills · Build Your First Agent with ADK",
-          "es": "Google Skills · Construye tu primer agente con ADK"
+          "url": "https://google.github.io/adk-docs/agents/llm-agents/#equip-the-agent-with-tools",
+          "en": "Google ADK · Equip the agent with tools",
+          "es": "Google ADK · Cómo equipar al agente con herramientas",
+          "focusEn": "Read the explanation above the code example. Identify which capability the tool provides, what the agent must supply and how its instructions govern use.",
+          "focusEs": "Lee la explicación que precede al ejemplo técnico. Identifica qué capacidad aporta la herramienta, qué necesita recibir y qué instrucciones guían su uso."
         }
       ],
       "day": "1-3"
-    }
+    },
+    "mode": "decisions",
+    "legacyCount": 3
   },
   {
     "url": "case:virbloc-agent-loop",
     "title": "Run a bounded agent loop",
-    "intro": "Decide when a tool-using assistant should act, finish or stop.",
+    "intro": "What should it do with its remaining attempt?",
     "notes": [
-      "A final message ends the run.",
-      "A call budget bounds work even if the model repeats itself."
+      "The tool result provides information for the next step. The attempt limit still applies.",
+      "The agreed stopping condition applies even when the next attempt looks promising.",
+      "State the question and the two-search budget. → Inspect the first result and refine the second search. → Answer with current evidence or stop and request help."
     ],
     "tasks": [
       {
-        "starter": "events = [\"tool_call\",\"tool_call\",\"final\"]\nfor event in events:\n    pass  # TODO",
-        "solution": "events = [\"tool_call\",\"tool_call\",\"final\"]\nfor event in events:\n    print(\"reply\" if event == \"final\" else \"act\")",
-        "expected": "act\nact\nreply",
-        "name": "Recognize final messages",
-        "story": "The booking desk records proposed actions and replies.",
-        "prompt": "Print act for tool_call and reply for final.",
-        "hint": "Compare the current event with final.",
-        "why": "Treating a reply as a call would repeat work after the answer is ready."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "An assistant can search a handbook twice. Its first search finds an outdated chapter.",
+        "prompt": "What should it do with its remaining attempt?",
+        "options": [
+          "Use the edition and topic to look for the current chapter.",
+          "Treat the old chapter as current to finish early.",
+          "Repeat the identical search indefinitely."
+        ],
+        "why": "The tool result provides information for the next step. The attempt limit still applies.",
+        "prep": "Find the stopping condition. Think about whether another attempt could produce new evidence.",
+        "answer": 0
       },
       {
-        "starter": "requests = [\"A\",\"B\",\"C\",\"D\"]\nbudget = 2\npass  # TODO",
-        "solution": "requests = [\"A\",\"B\",\"C\",\"D\"]\nbudget = 2\nfor room in requests[:budget]:\n    print(room)",
-        "expected": "A\nB",
-        "name": "Cap repeated requests",
-        "story": "A recorded run keeps asking for availability.",
-        "prompt": "Print only the first two requests from this run. Use the budget variable.",
-        "hint": "A slice can select the allowed prefix.",
-        "why": "Sizing the slice with the budget makes changing the limit independent of the data."
+        "kind": "sequence",
+        "source": 1,
+        "name": "Design the workflow",
+        "story": "An assistant can search a handbook twice. Its first search finds an outdated chapter.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Answer with current evidence or stop and request help.",
+          "State the question and the two-search budget.",
+          "Inspect the first result and refine the second search."
+        ],
+        "why": "The order matters. State the question and the two-search budget. → Inspect the first result and refine the second search. → Answer with current evidence or stop and request help. The tool result provides information for the next step. The attempt limit still applies.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          1,
+          2,
+          0
+        ]
       },
       {
-        "starter": "seats = {\"Oak\":6, \"Pine\":12}\nturns = [(\"tool\",\"Oak\"),(\"final\",\"done\"),(\"tool\",\"Pine\")]\nfor kind, value in turns:\n    pass  # TODO",
-        "solution": "seats = {\"Oak\":6, \"Pine\":12}\nturns = [(\"tool\",\"Oak\"),(\"final\",\"done\"),(\"tool\",\"Pine\")]\nfor kind, value in turns:\n    if kind == \"final\":\n        print(value)\n        break\n    print(seats[value])",
-        "expected": "6\ndone",
-        "name": "Stop at the first reply",
-        "story": "A replay includes a stale call after the conversation ended.",
-        "prompt": "Look up each tool request in seats. At final print its message and leave the loop.",
-        "hint": "Use break after printing the final message.",
-        "why": "The terminal event takes precedence over any later events in the replay."
+        "kind": "choice",
+        "source": 2,
+        "name": "Test the AI’s proposal",
+        "story": "After two unsuccessful searches the assistant proposes a third without asking.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Continue because the assistant is close to an answer.",
+          "Stop, report the gap and request a decision."
+        ],
+        "why": "The agreed stopping condition applies even when the next attempt looks promising.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 1
       }
     ],
     "group": "Agent design lab",
     "es": {
       "url": "case:virbloc-agent-loop",
       "title": "Ejecuta un ciclo de agente con límite",
-      "intro": "Decide cuándo un asistente debe actuar, terminar o detenerse.",
+      "intro": "¿Qué debe hacer con el intento restante?",
       "notes": [
-        "Un mensaje final termina la ejecución.",
-        "Un límite de llamadas acota el trabajo aunque el modelo se repita."
+        "El resultado aporta información para el siguiente paso. Sigue vigente el límite de intentos.",
+        "La condición de parada acordada se aplica aunque el siguiente intento parezca prometedor.",
+        "Definir la pregunta y el límite de dos búsquedas. → Examinar el primer resultado y afinar la segunda búsqueda. → Responder con evidencia vigente o detenerse y pedir ayuda."
       ],
       "tasks": [
         {
-          "starter": "events = [\"tool_call\",\"tool_call\",\"final\"]\nfor event in events:\n    pass  # TODO",
-          "solution": "events = [\"tool_call\",\"tool_call\",\"final\"]\nfor event in events:\n    print(\"reply\" if event == \"final\" else \"act\")",
-          "expected": "act\nact\nreply",
-          "name": "Reconoce el mensaje final",
-          "story": "La recepción registra acciones propuestas y respuestas.",
-          "prompt": "Imprime act para tool_call y reply para final.",
-          "hint": "Compara el evento actual con final.",
-          "why": "Tratar la respuesta como una llamada repetiría trabajo después de tener la respuesta."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Un asistente puede consultar dos veces un manual. La primera búsqueda encuentra un capítulo antiguo.",
+          "prompt": "¿Qué debe hacer con el intento restante?",
+          "options": [
+            "Buscar el capítulo vigente usando la edición y el tema.",
+            "Tratar el capítulo antiguo como vigente para terminar antes.",
+            "Repetir la misma búsqueda indefinidamente."
+          ],
+          "why": "El resultado aporta información para el siguiente paso. Sigue vigente el límite de intentos.",
+          "prep": "Localiza la condición de parada. Piensa si otro intento podría aportar evidencia nueva.",
+          "answer": 0
         },
         {
-          "starter": "requests = [\"A\",\"B\",\"C\",\"D\"]\nbudget = 2\npass  # TODO",
-          "solution": "requests = [\"A\",\"B\",\"C\",\"D\"]\nbudget = 2\nfor room in requests[:budget]:\n    print(room)",
-          "expected": "A\nB",
-          "name": "Limita las peticiones repetidas",
-          "story": "Una ejecución grabada pide disponibilidad una y otra vez.",
-          "prompt": "Imprime solo las dos primeras peticiones. Usa la variable budget.",
-          "hint": "Un segmento puede seleccionar el prefijo permitido.",
-          "why": "Usar el límite en el segmento permite cambiar la regla sin modificar los datos."
+          "kind": "sequence",
+          "source": 1,
+          "name": "Diseña el flujo",
+          "story": "Un asistente puede consultar dos veces un manual. La primera búsqueda encuentra un capítulo antiguo.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Responder con evidencia vigente o detenerse y pedir ayuda.",
+            "Definir la pregunta y el límite de dos búsquedas.",
+            "Examinar el primer resultado y afinar la segunda búsqueda."
+          ],
+          "why": "El orden importa. Definir la pregunta y el límite de dos búsquedas. → Examinar el primer resultado y afinar la segunda búsqueda. → Responder con evidencia vigente o detenerse y pedir ayuda. El resultado aporta información para el siguiente paso. Sigue vigente el límite de intentos.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            1,
+            2,
+            0
+          ]
         },
         {
-          "starter": "seats = {\"Oak\":6, \"Pine\":12}\nturns = [(\"tool\",\"Oak\"),(\"final\",\"done\"),(\"tool\",\"Pine\")]\nfor kind, value in turns:\n    pass  # TODO",
-          "solution": "seats = {\"Oak\":6, \"Pine\":12}\nturns = [(\"tool\",\"Oak\"),(\"final\",\"done\"),(\"tool\",\"Pine\")]\nfor kind, value in turns:\n    if kind == \"final\":\n        print(value)\n        break\n    print(seats[value])",
-          "expected": "6\ndone",
-          "name": "Detente en la primera respuesta",
-          "story": "Una reproducción incluye una llamada atrasada después del fin de la conversación.",
-          "prompt": "Consulta seats para cada petición tool. Al llegar a final imprime su mensaje y sal del bucle.",
-          "hint": "Usa break después de imprimir el mensaje final.",
-          "why": "El evento de cierre tiene prioridad sobre los eventos posteriores de la grabación."
+          "kind": "choice",
+          "source": 2,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "Después de dos búsquedas fallidas, el asistente propone una tercera sin consultar.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Continuar porque el asistente está cerca de una respuesta.",
+            "Detenerse, informar de lo que falta y pedir una decisión."
+          ],
+          "why": "La condición de parada acordada se aplica aunque el siguiente intento parezca prometedor.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 1
         }
       ],
-      "readingEn": "A room-booking assistant receives a sequence of model decisions. Replay the decisions to see how Python controls each turn and limits repeated calls.",
-      "readingEs": "Un asistente de reservas recibe una secuencia de decisiones del modelo. Reprodúcelas para ver cómo Python controla cada turno y limita las llamadas repetidas."
+      "readingEn": "Find the description of feedback from the environment and stopping conditions. A tool result can change the next action. Decide in advance when the agent should stop.",
+      "readingEs": "Localiza la explicación sobre la respuesta del entorno y las condiciones de parada. El resultado de una herramienta puede cambiar el siguiente paso. Decide de antemano cuándo debe parar el agente."
     },
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/building-effective-agents",
-          "en": "Anthropic · The augmented LLM and its tools",
-          "es": "Anthropic · El modelo y sus herramientas"
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Agents",
+          "en": "Anthropic · Agents",
+          "es": "Anthropic · El ciclo del agente",
+          "focusEn": "Find the description of feedback from the environment and stopping conditions. A tool result can change the next action. Decide in advance when the agent should stop.",
+          "focusEs": "Localiza la explicación sobre la respuesta del entorno y las condiciones de parada. El resultado de una herramienta puede cambiar el siguiente paso. Decide de antemano cuándo debe parar el agente."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Building%20block%3A%20The%20augmented%20LLM",
+          "en": "Anthropic · Building block: The augmented LLM",
+          "es": "Anthropic · El modelo y sus herramientas",
+          "focusEn": "Follow the diagram from a question to a tool and back. The model requests an operation. The tool supplies information the model could not verify on its own.",
+          "focusEs": "Sigue en el diagrama el camino de la pregunta a la herramienta y de vuelta. El modelo pide una operación. La herramienta aporta información que el modelo no podría verificar por sí solo."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "1-3"
-    }
+    },
+    "mode": "decisions",
+    "legacyCount": 3
   },
   {
     "url": "case:virbloc-handoffs",
     "title": "Hand a task to a specialist",
-    "intro": "Route requests while preserving the context the next agent needs.",
+    "intro": "How should the coordinator delegate?",
     "notes": [
-      "Give an unknown request a real fallback destination."
+      "Each specialist needs the information and authority for its particular job.",
+      "Completion follows the requested outcomes, one of which is still missing.",
+      "Identify the request and its category. → Hand the necessary details to the selected specialist. → Check that the returned result answers the original request."
     ],
     "tasks": [
       {
-        "starter": "routes = {\"seat\":\"tickets\",\"ramp\":\"access\"}\ntopics = [\"ramp\",\"coat\",\"seat\"]\nfor topic in topics:\n    pass  # TODO",
-        "solution": "routes = {\"seat\":\"tickets\",\"ramp\":\"access\"}\ntopics = [\"ramp\",\"coat\",\"seat\"]\nfor topic in topics:\n    print(routes.get(topic, \"reception\"))",
-        "expected": "access\nreception\ntickets",
-        "name": "Choose the desk",
-        "story": "Three requests arrive before a concert.",
-        "prompt": "Use routes to print a desk for each topic. Send unknown topics to reception.",
-        "hint": "Pass a default to get().",
-        "why": "A default gives unfamiliar requests an owner."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "One inbox contains a broken sign-in link and a request to translate a lesson. Different specialists own these tasks.",
+        "prompt": "How should the coordinator delegate?",
+        "options": [
+          "Let the translation specialist reset accounts.",
+          "Classify the request by need and send the relevant context to its specialist.",
+          "Send the entire inbox to both specialists."
+        ],
+        "why": "Each specialist needs the information and authority for its particular job.",
+        "prep": "Look for the signal that selects a specialist and what that specialist needs to receive.",
+        "answer": 1
       },
       {
-        "starter": "request = {\"event\":\"Jazz\", \"language\":\"es\", \"scratch\":\"old guess\"}\npass  # TODO\nprint(packet[\"event\"], packet[\"language\"])",
-        "solution": "request = {\"event\":\"Jazz\", \"language\":\"es\", \"scratch\":\"old guess\"}\npacket = {\"event\":request[\"event\"], \"language\":request[\"language\"]}\nprint(packet[\"event\"], packet[\"language\"])",
-        "expected": "Jazz es",
-        "name": "Package a handoff",
-        "story": "The next assistant needs the event and language.",
-        "prompt": "Build packet with event and language from request. Print its values in that order.",
-        "hint": "Create a dictionary with two named entries.",
-        "why": "A small explicit payload carries the useful fields without propagating an old guess."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "One inbox contains a broken sign-in link and a request to translate a lesson. Different specialists own these tasks.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Check that the returned result answers the original request.",
+          "Hand the necessary details to the selected specialist.",
+          "Identify the request and its category."
+        ],
+        "why": "The order matters. Identify the request and its category. → Hand the necessary details to the selected specialist. → Check that the returned result answers the original request. Each specialist needs the information and authority for its particular job.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          2,
+          1,
+          0
+        ]
       },
       {
-        "starter": "path = [\"tickets\",\"access\",\"tickets\",\"access\"]\nvisited = set()\nfor desk in path:\n    pass  # TODO",
-        "solution": "path = [\"tickets\",\"access\",\"tickets\",\"access\"]\nvisited = set()\nfor desk in path:\n    if desk in visited:\n        print(\"escalate\")\n        break\n    visited.add(desk)\n    print(desk)",
-        "expected": "tickets\naccess\nescalate",
-        "name": "Detect a routing cycle",
-        "story": "Two specialists keep handing a question back.",
-        "prompt": "Print each first visit. On a repeated desk print escalate and stop.",
-        "hint": "Check membership before adding the desk.",
-        "why": "A visited set exposes cycles even when the route has several desks."
+        "kind": "choice",
+        "source": 1,
+        "name": "Test the AI’s proposal",
+        "story": "A request combines a translation error and an access problem. The coordinator closes both after receiving the translation.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Accept the first response as completion of both tasks.",
+          "Keep the access problem open with its own owner."
+        ],
+        "why": "Completion follows the requested outcomes, one of which is still missing.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 1
       }
     ],
     "group": "Agent design lab",
     "es": {
       "url": "case:virbloc-handoffs",
       "title": "Delega una tarea a un especialista",
-      "intro": "Deriva solicitudes y conserva el contexto que necesita el siguiente agente.",
+      "intro": "¿Cómo debe delegar el coordinador?",
       "notes": [
-        "Asigna un destino alternativo a las peticiones desconocidas."
+        "Cada especialista necesita la información y la autoridad propias de su tarea.",
+        "La finalización depende de los resultados pedidos y todavía falta uno.",
+        "Identificar la solicitud y su categoría. → Entregar los datos necesarios al especialista elegido. → Comprobar que el resultado responde a la solicitud original."
       ],
       "tasks": [
         {
-          "starter": "routes = {\"seat\":\"tickets\",\"ramp\":\"access\"}\ntopics = [\"ramp\",\"coat\",\"seat\"]\nfor topic in topics:\n    pass  # TODO",
-          "solution": "routes = {\"seat\":\"tickets\",\"ramp\":\"access\"}\ntopics = [\"ramp\",\"coat\",\"seat\"]\nfor topic in topics:\n    print(routes.get(topic, \"reception\"))",
-          "expected": "access\nreception\ntickets",
-          "name": "Elige el equipo",
-          "story": "Llegan tres consultas antes de un concierto.",
-          "prompt": "Usa routes para imprimir un equipo por tema. Envía los temas desconocidos a reception.",
-          "hint": "Pasa un valor por defecto a get().",
-          "why": "Un valor por defecto asigna un responsable incluso con un tema desconocido."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Una bandeja contiene un enlace de acceso roto y una solicitud de traducción. Se encargan especialistas distintos.",
+          "prompt": "¿Cómo debe delegar el coordinador?",
+          "options": [
+            "Dejar que el especialista de traducción restablezca cuentas.",
+            "Clasificar la necesidad y entregar el contexto pertinente al especialista.",
+            "Enviar toda la bandeja a ambos especialistas."
+          ],
+          "why": "Cada especialista necesita la información y la autoridad propias de su tarea.",
+          "prep": "Busca la señal que permite elegir a un especialista y lo que esa persona o agente necesita recibir.",
+          "answer": 1
         },
         {
-          "starter": "request = {\"event\":\"Jazz\", \"language\":\"es\", \"scratch\":\"old guess\"}\npass  # TODO\nprint(packet[\"event\"], packet[\"language\"])",
-          "solution": "request = {\"event\":\"Jazz\", \"language\":\"es\", \"scratch\":\"old guess\"}\npacket = {\"event\":request[\"event\"], \"language\":request[\"language\"]}\nprint(packet[\"event\"], packet[\"language\"])",
-          "expected": "Jazz es",
-          "name": "Prepara el traspaso",
-          "story": "El siguiente asistente necesita el evento y el idioma.",
-          "prompt": "Construye packet con event y language de request. Imprime sus valores en ese orden.",
-          "hint": "Crea un diccionario con dos claves.",
-          "why": "Un paquete explícito conserva los datos útiles y evita arrastrar una conjetura anterior."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "Una bandeja contiene un enlace de acceso roto y una solicitud de traducción. Se encargan especialistas distintos.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Comprobar que el resultado responde a la solicitud original.",
+            "Entregar los datos necesarios al especialista elegido.",
+            "Identificar la solicitud y su categoría."
+          ],
+          "why": "El orden importa. Identificar la solicitud y su categoría. → Entregar los datos necesarios al especialista elegido. → Comprobar que el resultado responde a la solicitud original. Cada especialista necesita la información y la autoridad propias de su tarea.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            2,
+            1,
+            0
+          ]
         },
         {
-          "starter": "path = [\"tickets\",\"access\",\"tickets\",\"access\"]\nvisited = set()\nfor desk in path:\n    pass  # TODO",
-          "solution": "path = [\"tickets\",\"access\",\"tickets\",\"access\"]\nvisited = set()\nfor desk in path:\n    if desk in visited:\n        print(\"escalate\")\n        break\n    visited.add(desk)\n    print(desk)",
-          "expected": "tickets\naccess\nescalate",
-          "name": "Detecta una delegación circular",
-          "story": "Dos especialistas se devuelven la misma consulta.",
-          "prompt": "Imprime cada primera visita. Si se repite un equipo imprime escalate y termina.",
-          "hint": "Comprueba si ya está en el conjunto antes de añadirlo.",
-          "why": "El conjunto revela los ciclos incluso cuando intervienen varios equipos."
+          "kind": "choice",
+          "source": 1,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "Una solicitud combina traducción y acceso. El coordinador cierra ambas tareas cuando llega la traducción.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Dar ambas tareas por terminadas con la primera respuesta.",
+            "Mantener abierto el problema de acceso con su responsable."
+          ],
+          "why": "La finalización depende de los resultados pedidos y todavía falta uno.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 1
         }
       ],
-      "readingEn": "An arts center has separate desks for tickets and accessibility. A handoff contains a destination and a payload. Choose which details the recipient needs to continue.",
-      "readingEs": "Un centro cultural tiene equipos de entradas y accesibilidad. Una delegación contiene un destino y datos de trabajo. Elige qué detalles necesita quien recibe la solicitud."
+      "readingEn": "Follow how a request is classified and handed to a specialized workflow. Specify a destination and an exception path when its category is uncertain.",
+      "readingEs": "Observa cómo se clasifica una solicitud y se entrega a un flujo especializado. Define el destino y qué hacer cuando la categoría sea dudosa."
     },
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/building-effective-agents",
-          "en": "Anthropic · Routing and parallelization",
-          "es": "Anthropic · Enrutamiento y tareas paralelas"
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Workflow%3A%20Routing",
+          "en": "Anthropic · Workflow: Routing",
+          "es": "Anthropic · Derivar una solicitud",
+          "focusEn": "Follow how a request is classified and handed to a specialized workflow. Specify a destination and an exception path when its category is uncertain.",
+          "focusEs": "Observa cómo se clasifica una solicitud y se entrega a un flujo especializado. Define el destino y qué hacer cuando la categoría sea dudosa."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "4-2"
-    }
+    },
+    "mode": "decisions",
+    "legacyCount": 3
   },
   {
     "url": "case:virbloc-retrieval",
     "title": "Ground an answer in evidence",
-    "intro": "Select a relevant passage and keep its source identifier.",
+    "intro": "Which material should support the answer?",
     "notes": [
-      "A retrieval score ranks candidates. It does not verify a claim."
+      "Retrieval should bring the relevant authoritative passage into the answer.",
+      "A trustworthy source still needs to apply to the person’s situation.",
+      "Identify the policy and the fact requested. → Find the applicable paragraph and its version. → Answer with the date and a reference to that paragraph."
     ],
     "tasks": [
       {
-        "starter": "guides = {\"G1\":[\"rose\"],\"G2\":[\"bike\",\"gate\"],\"G3\":[\"bike\"]}\nfor doc, tags in guides.items():\n    pass  # TODO",
-        "solution": "guides = {\"G1\":[\"rose\"],\"G2\":[\"bike\",\"gate\"],\"G3\":[\"bike\"]}\nfor doc, tags in guides.items():\n    if \"bike\" in tags:\n        print(doc)",
-        "expected": "G2\nG3",
-        "name": "Find matching guides",
-        "story": "A visitor needs bicycle parking.",
-        "prompt": "Print the IDs of documents whose tags contain bike.",
-        "hint": "Test membership in tags.",
-        "why": "Selecting by a tag narrows the passages passed to a model."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A learner asks for the deadline in a two-page policy. The approved policy says Friday; a chat recollection says Monday.",
+        "prompt": "Which material should support the answer?",
+        "options": [
+          "Retrieve the deadline paragraph in the approved policy.",
+          "Cite the chat because its wording is conversational.",
+          "Average the two dates."
+        ],
+        "why": "Retrieval should bring the relevant authoritative passage into the answer.",
+        "prep": "Ask how an assistant would find a passage that backs its answer and recognize an unsupported claim.",
+        "answer": 0
       },
       {
-        "starter": "query = {\"bike\",\"gate\"}\nguides = {\"G2\":{\"gate\",\"bike\",\"hours\"},\"G3\":{\"bike\"}}\nfor doc, tags in guides.items():\n    pass  # TODO",
-        "solution": "query = {\"bike\",\"gate\"}\nguides = {\"G2\":{\"gate\",\"bike\",\"hours\"},\"G3\":{\"bike\"}}\nfor doc, tags in guides.items():\n    print(doc, len(query & tags))",
-        "expected": "G2 2\nG3 1",
-        "name": "Rank the passages",
-        "story": "Several passages mention bikes, but only one mentions the gate too.",
-        "prompt": "For each document print its ID and number of distinct query terms it shares.",
-        "hint": "Set intersection keeps shared terms.",
-        "why": "Counting distinct matches prevents a repeated word from inflating the score."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "A learner asks for the deadline in a two-page policy. The approved policy says Friday; a chat recollection says Monday.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Identify the policy and the fact requested.",
+          "Answer with the date and a reference to that paragraph.",
+          "Find the applicable paragraph and its version."
+        ],
+        "why": "The order matters. Identify the policy and the fact requested. → Find the applicable paragraph and its version. → Answer with the date and a reference to that paragraph. Retrieval should bring the relevant authoritative passage into the answer.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          0,
+          2,
+          1
+        ]
       },
       {
-        "starter": "editions = [{\"id\":\"G2\",\"rev\":4,\"rack\":\"north\"}, {\"id\":\"G2\",\"rev\":3,\"rack\":\"west\"}]\npass  # TODO",
-        "solution": "editions = [{\"id\":\"G2\",\"rev\":4,\"rack\":\"north\"}, {\"id\":\"G2\",\"rev\":3,\"rack\":\"west\"}]\nsource = max(editions, key=lambda item: item[\"rev\"])\nprint(source[\"rack\"], source[\"id\"], source[\"rev\"])",
-        "expected": "north G2 4",
-        "name": "Use the current source",
-        "story": "The visitor guide moved the bike rack this season.",
-        "prompt": "Select the entry with the largest revision. Print its location, document ID and revision.",
-        "hint": "Compare revisions rather than list positions.",
-        "why": "The revision explains which edition supported the answer."
+        "kind": "choice",
+        "source": 1,
+        "name": "Test the AI’s proposal",
+        "story": "The approved paragraph covers returning learners only. The question comes from a new learner.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Look for the rule for new learners and flag the gap meanwhile.",
+          "Apply Friday to everyone."
+        ],
+        "why": "A trustworthy source still needs to apply to the person’s situation.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 0
       }
     ],
     "group": "Agent design lab",
     "es": {
       "url": "case:virbloc-retrieval",
       "title": "Fundamenta una respuesta en fuentes",
-      "intro": "Selecciona un fragmento pertinente y conserva el identificador de la fuente.",
+      "intro": "¿Qué material debe respaldar la respuesta?",
       "notes": [
-        "Una puntuación ordena candidatos. La veracidad de la afirmación requiere comprobar el texto."
+        "La recuperación debe aportar el pasaje pertinente de la fuente autorizada.",
+        "Una fuente fiable también debe aplicarse a la situación de la persona.",
+        "Identificar la norma y el dato solicitado. → Encontrar el párrafo aplicable y su versión. → Dar la fecha y la referencia al párrafo."
       ],
       "tasks": [
         {
-          "starter": "guides = {\"G1\":[\"rose\"],\"G2\":[\"bike\",\"gate\"],\"G3\":[\"bike\"]}\nfor doc, tags in guides.items():\n    pass  # TODO",
-          "solution": "guides = {\"G1\":[\"rose\"],\"G2\":[\"bike\",\"gate\"],\"G3\":[\"bike\"]}\nfor doc, tags in guides.items():\n    if \"bike\" in tags:\n        print(doc)",
-          "expected": "G2\nG3",
-          "name": "Busca guías pertinentes",
-          "story": "Una visitante necesita estacionar su bicicleta.",
-          "prompt": "Imprime los ID de documentos cuyas etiquetas incluyan bike.",
-          "hint": "Comprueba si la etiqueta pertenece a tags.",
-          "why": "La etiqueta reduce los fragmentos que se pasan al modelo."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Un alumno pregunta por el plazo de una norma de dos páginas. La norma aprobada dice viernes y alguien recuerda lunes en el chat.",
+          "prompt": "¿Qué material debe respaldar la respuesta?",
+          "options": [
+            "Recuperar el párrafo del plazo en la norma aprobada.",
+            "Citar el chat porque su redacción es cercana.",
+            "Promediar las dos fechas."
+          ],
+          "why": "La recuperación debe aportar el pasaje pertinente de la fuente autorizada.",
+          "prep": "Piensa cómo encontraría el asistente un pasaje que respalde su respuesta y cómo reconocería una afirmación sin sustento.",
+          "answer": 0
         },
         {
-          "starter": "query = {\"bike\",\"gate\"}\nguides = {\"G2\":{\"gate\",\"bike\",\"hours\"},\"G3\":{\"bike\"}}\nfor doc, tags in guides.items():\n    pass  # TODO",
-          "solution": "query = {\"bike\",\"gate\"}\nguides = {\"G2\":{\"gate\",\"bike\",\"hours\"},\"G3\":{\"bike\"}}\nfor doc, tags in guides.items():\n    print(doc, len(query & tags))",
-          "expected": "G2 2\nG3 1",
-          "name": "Ordena los fragmentos",
-          "story": "Varios fragmentos mencionan bicicletas; solo uno menciona también la puerta.",
-          "prompt": "Imprime cada ID y cuántos términos distintos comparte con la consulta.",
-          "hint": "La intersección conserva los términos comunes.",
-          "why": "Contar términos distintos evita que una palabra repetida infle la puntuación."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "Un alumno pregunta por el plazo de una norma de dos páginas. La norma aprobada dice viernes y alguien recuerda lunes en el chat.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Identificar la norma y el dato solicitado.",
+            "Dar la fecha y la referencia al párrafo.",
+            "Encontrar el párrafo aplicable y su versión."
+          ],
+          "why": "El orden importa. Identificar la norma y el dato solicitado. → Encontrar el párrafo aplicable y su versión. → Dar la fecha y la referencia al párrafo. La recuperación debe aportar el pasaje pertinente de la fuente autorizada.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            0,
+            2,
+            1
+          ]
         },
         {
-          "starter": "editions = [{\"id\":\"G2\",\"rev\":4,\"rack\":\"north\"}, {\"id\":\"G2\",\"rev\":3,\"rack\":\"west\"}]\npass  # TODO",
-          "solution": "editions = [{\"id\":\"G2\",\"rev\":4,\"rack\":\"north\"}, {\"id\":\"G2\",\"rev\":3,\"rack\":\"west\"}]\nsource = max(editions, key=lambda item: item[\"rev\"])\nprint(source[\"rack\"], source[\"id\"], source[\"rev\"])",
-          "expected": "north G2 4",
-          "name": "Usa la fuente vigente",
-          "story": "La guía cambió el sitio del aparcabicicletas esta temporada.",
-          "prompt": "Selecciona la entrada con mayor revisión. Imprime ubicación, ID y revisión.",
-          "hint": "Compara revisiones en vez de posiciones de la lista.",
-          "why": "La revisión identifica qué edición respalda la respuesta."
+          "kind": "choice",
+          "source": 1,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "El párrafo aprobado solo cubre a quienes regresan. Pregunta un alumno nuevo.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Buscar la regla de alumnos nuevos e indicar mientras tanto lo que falta.",
+            "Aplicar el viernes a todos."
+          ],
+          "why": "Una fuente fiable también debe aplicarse a la situación de la persona.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 0
         }
       ],
-      "readingEn": "An assistant answers questions about a public garden. A simple tag search makes the retrieval step inspectable before you try semantic search.",
-      "readingEs": "Un asistente atiende preguntas sobre un jardín público. Una búsqueda por etiquetas permite inspeccionar la recuperación antes de probar una búsqueda semántica."
+      "readingEn": "Read how an agent gets relevant details when it needs them. Check the source, scope and date of a fact before using it in an answer.",
+      "readingEs": "Lee cómo el agente recupera los detalles pertinentes cuando los necesita. Para este caso, contrasta fuente, alcance y fecha antes de usar un dato en una respuesta."
     },
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
-          "en": "Anthropic · Context retrieval and memory",
-          "es": "Anthropic · Recuperación de contexto y memoria"
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents#:~:text=Context%20retrieval%20and%20agentic%20search",
+          "en": "Anthropic · Context retrieval and agentic search",
+          "es": "Anthropic · Recuperación de contexto",
+          "focusEn": "Read how an agent gets relevant details when it needs them. Check the source, scope and date of a fact before using it in an answer.",
+          "focusEs": "Lee cómo el agente recupera los detalles pertinentes cuando los necesita. Para este caso, contrasta fuente, alcance y fecha antes de usar un dato en una respuesta."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "1-5"
-    }
+    },
+    "mode": "decisions",
+    "legacyCount": 3
   },
   {
     "url": "case:virbloc-session-memory",
@@ -387,508 +589,872 @@
       656
     ],
     "title": "Remember the right details",
-    "intro": "Separate conversation preferences from live observations.",
+    "intro": "Which detail belongs in reusable memory?",
     "notes": [
-      "Different conversations need different keys.",
-      "Measure freshness using the observation time."
+      "Memory can carry a stable preference across turns while a tool fetches changing facts.",
+      "Remembered preferences must be revisable by their owner.",
+      "Read the saved language preference. → Fetch the latest session availability. → Answer in the preferred language using the latest result."
     ],
     "tasks": [
       {
-        "starter": "memory = {\"station\":\"Central\"}\nfollow_up = {}\npass  # TODO",
-        "solution": "memory = {\"station\":\"Central\"}\nfollow_up = {}\nprint(follow_up.get(\"station\", memory[\"station\"]))",
-        "expected": "Central",
-        "name": "Keep the station",
-        "story": "A follow-up asks for the next train without repeating the station.",
-        "prompt": "Use the new station if provided; otherwise print the station from memory.",
-        "hint": "Use the stored station as the default value.",
-        "why": "This keeps a follow-up grounded in the same conversation."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A learner prefers Spanish and asks about today's open sessions. Language is stable, availability changes.",
+        "prompt": "Which detail belongs in reusable memory?",
+        "options": [
+          "Save today’s availability as a permanent preference.",
+          "Save the language preference and query availability on each request.",
+          "Forget the language after every message."
+        ],
+        "why": "Memory can carry a stable preference across turns while a tool fetches changing facts.",
+        "prep": "Distinguish information worth preserving across turns from information that could change before the next answer.",
+        "answer": 1
       },
       {
-        "starter": "updates = [(\"A\",\"North\"),(\"B\",\"Lake\"),(\"A\",\"Hill\")]\nsessions = {}\nfor sid, station in updates:\n    pass  # TODO\nprint(sessions[\"A\"],sessions[\"B\"])",
-        "solution": "updates = [(\"A\",\"North\"),(\"B\",\"Lake\"),(\"A\",\"Hill\")]\nsessions = {}\nfor sid, station in updates:\n    sessions[sid] = station\nprint(sessions[\"A\"],sessions[\"B\"])",
-        "expected": "Hill Lake",
-        "name": "Isolate two travelers",
-        "story": "Messages from two travelers arrive in alternating order.",
-        "prompt": "Update each session with its most recent station. Print the stations for A and B.",
-        "hint": "Index sessions by sid.",
-        "why": "A session key prevents one traveler from inheriting the other traveler’s station."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "A learner prefers Spanish and asks about today's open sessions. Language is stable, availability changes.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Answer in the preferred language using the latest result.",
+          "Fetch the latest session availability.",
+          "Read the saved language preference."
+        ],
+        "why": "The order matters. Read the saved language preference. → Fetch the latest session availability. → Answer in the preferred language using the latest result. Memory can carry a stable preference across turns while a tool fetches changing facts.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          2,
+          1,
+          0
+        ]
       },
       {
-        "starter": "now = 42\nobserved_at = [40,37,30]\nfor minute in observed_at:\n    pass  # TODO",
-        "solution": "now = 42\nobserved_at = [40,37,30]\nfor minute in observed_at:\n    print(\"reuse\" if now - minute < 5 else \"refresh\")",
-        "expected": "reuse\nrefresh\nrefresh",
-        "name": "Expire old observations",
-        "story": "Train predictions are usable for less than five minutes.",
-        "prompt": "For each observation print reuse if its age is below five minutes or refresh otherwise.",
-        "hint": "At exactly five minutes the observation has expired.",
-        "why": "Age distinguishes fresh evidence from remembered preferences."
+        "kind": "choice",
+        "source": 1,
+        "name": "Test the AI’s proposal",
+        "story": "The learner now explicitly asks for English. The assistant updates the preference.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Accept the change and use English for subsequent replies.",
+          "Keep Spanish forever because it was saved first."
+        ],
+        "why": "Remembered preferences must be revisable by their owner.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 0
       }
     ],
     "group": "Agent design lab",
     "es": {
       "url": "case:virbloc-session-memory",
       "title": "Recuerda los datos adecuados",
-      "intro": "Distingue las preferencias de conversación de las observaciones actuales.",
+      "intro": "¿Qué dato conviene guardar en la memoria reutilizable?",
       "notes": [
-        "Cada conversación necesita su propia clave.",
-        "Calcula la vigencia a partir de la hora de observación."
+        "La memoria puede conservar una preferencia entre turnos y una herramienta obtiene los datos cambiantes.",
+        "La persona debe poder actualizar sus preferencias guardadas.",
+        "Leer la preferencia de idioma guardada. → Consultar la disponibilidad actual de las sesiones. → Responder en el idioma preferido usando el resultado más reciente."
       ],
       "tasks": [
         {
-          "starter": "memory = {\"station\":\"Central\"}\nfollow_up = {}\npass  # TODO",
-          "solution": "memory = {\"station\":\"Central\"}\nfollow_up = {}\nprint(follow_up.get(\"station\", memory[\"station\"]))",
-          "expected": "Central",
-          "name": "Conserva la estación",
-          "story": "Una segunda pregunta pide el próximo tren sin repetir la estación.",
-          "prompt": "Usa la estación nueva si está presente. En caso contrario imprime la guardada.",
-          "hint": "Usa la estación guardada como valor por defecto.",
-          "why": "Esto vincula la pregunta de seguimiento con la misma conversación."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Una alumna prefiere español y pregunta por las sesiones abiertas hoy. El idioma es estable y la disponibilidad cambia.",
+          "prompt": "¿Qué dato conviene guardar en la memoria reutilizable?",
+          "options": [
+            "Guardar la disponibilidad de hoy como preferencia permanente.",
+            "Guardar el idioma preferido y consultar la disponibilidad en cada petición.",
+            "Olvidar el idioma después de cada mensaje."
+          ],
+          "why": "La memoria puede conservar una preferencia entre turnos y una herramienta obtiene los datos cambiantes.",
+          "prep": "Distingue qué información conviene conservar entre turnos y cuál podría cambiar antes de la siguiente respuesta.",
+          "answer": 1
         },
         {
-          "starter": "updates = [(\"A\",\"North\"),(\"B\",\"Lake\"),(\"A\",\"Hill\")]\nsessions = {}\nfor sid, station in updates:\n    pass  # TODO\nprint(sessions[\"A\"],sessions[\"B\"])",
-          "solution": "updates = [(\"A\",\"North\"),(\"B\",\"Lake\"),(\"A\",\"Hill\")]\nsessions = {}\nfor sid, station in updates:\n    sessions[sid] = station\nprint(sessions[\"A\"],sessions[\"B\"])",
-          "expected": "Hill Lake",
-          "name": "Separa dos conversaciones",
-          "story": "Llegan mensajes alternos de dos viajeros.",
-          "prompt": "Actualiza cada sesión con su estación más reciente. Imprime las de A y B.",
-          "hint": "Usa sid como clave en sessions.",
-          "why": "Una clave por sesión impide mezclar las estaciones de los viajeros."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "Una alumna prefiere español y pregunta por las sesiones abiertas hoy. El idioma es estable y la disponibilidad cambia.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Responder en el idioma preferido usando el resultado más reciente.",
+            "Consultar la disponibilidad actual de las sesiones.",
+            "Leer la preferencia de idioma guardada."
+          ],
+          "why": "El orden importa. Leer la preferencia de idioma guardada. → Consultar la disponibilidad actual de las sesiones. → Responder en el idioma preferido usando el resultado más reciente. La memoria puede conservar una preferencia entre turnos y una herramienta obtiene los datos cambiantes.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            2,
+            1,
+            0
+          ]
         },
         {
-          "starter": "now = 42\nobserved_at = [40,37,30]\nfor minute in observed_at:\n    pass  # TODO",
-          "solution": "now = 42\nobserved_at = [40,37,30]\nfor minute in observed_at:\n    print(\"reuse\" if now - minute < 5 else \"refresh\")",
-          "expected": "reuse\nrefresh\nrefresh",
-          "name": "Haz caducar observaciones",
-          "story": "Las previsiones de trenes sirven durante menos de cinco minutos.",
-          "prompt": "Por observación imprime reuse si tiene menos de cinco minutos y refresh en caso contrario.",
-          "hint": "A los cinco minutos exactos la observación caducó.",
-          "why": "La antigüedad separa evidencia vigente de preferencias guardadas."
+          "kind": "choice",
+          "source": 1,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "La alumna pide expresamente inglés a partir de ahora. El asistente actualiza la preferencia.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Aceptar el cambio y usar inglés en las respuestas siguientes.",
+            "Mantener siempre el español porque se guardó primero."
+          ],
+          "why": "La persona debe poder actualizar sus preferencias guardadas.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 0
         }
       ],
-      "readingEn": "A transit assistant remembers the selected station but looks up current departures. Persist a preference by conversation and give observations an expiry time.",
-      "readingEs": "Un asistente de transporte recuerda la estación elegida, pero consulta las salidas actuales. Guarda una preferencia por conversación y da a las observaciones una caducidad."
+      "readingEn": "Study how notes carry information between turns. For this exercise separate a stable preference from a fact that must be looked up again.",
+      "readingEs": "Estudia cómo las notas llevan información de un turno al siguiente. En esta práctica, distingue una preferencia estable de un dato que debe consultarse de nuevo."
     },
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
-          "en": "Anthropic · Context retrieval and memory",
-          "es": "Anthropic · Recuperación de contexto y memoria"
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents#:~:text=Structured%20note-taking",
+          "en": "Anthropic · Structured note-taking",
+          "es": "Anthropic · Notas y memoria del agente",
+          "focusEn": "Study how notes carry information between turns. For this exercise separate a stable preference from a fact that must be looked up again.",
+          "focusEs": "Estudia cómo las notas llevan información de un turno al siguiente. En esta práctica, distingue una preferencia estable de un dato que debe consultarse de nuevo."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "1-4"
-    }
+    },
+    "mode": "decisions",
+    "legacyCount": 3
   },
   {
     "url": "case:virbloc-review-gates",
     "title": "Ask for approval before acting",
-    "intro": "Tie a human decision to the exact version of a proposed action.",
+    "intro": "Where should the flow pause?",
     "notes": [
-      "Review the action together with its target and revision."
+      "Review protects the action that changes the outside world.",
+      "Recipients are part of what the editor authorized.",
+      "Create and identify the draft version. → Present its content and recipients for approval. → Release only the approved version to those recipients."
     ],
     "tasks": [
       {
-        "starter": "policy = {\"publish\":\"review\",\"summarize\":\"draft\"}\nfor action in [\"summarize\",\"publish\",\"remove\"]:\n    pass  # TODO",
-        "solution": "policy = {\"publish\":\"review\",\"summarize\":\"draft\"}\nfor action in [\"summarize\",\"publish\",\"remove\"]:\n    print(policy.get(action,\"reject\"))",
-        "expected": "draft\nreview\nreject",
-        "name": "Separate drafting and release",
-        "story": "The assistant proposes three actions.",
-        "prompt": "Print review for publish, draft for summarize, and reject for an unknown action.",
-        "hint": "Look up each action in policy.",
-        "why": "An explicit action table makes review decisions predictable."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "An assistant can draft a bulletin freely. Publication requires the editor’s approval of that exact version.",
+        "prompt": "Where should the flow pause?",
+        "options": [
+          "Before retrieving any reference for the draft.",
+          "After the bulletin reaches readers.",
+          "After drafting and before the public send."
+        ],
+        "why": "Review protects the action that changes the outside world.",
+        "prep": "Follow the approval decision. Which part of the work can be prepared before approval, and which action must wait?",
+        "answer": 2
       },
       {
-        "starter": "approved = {(\"show\",2), (\"talk\",1)}\ndrafts = [(\"show\",3), (\"talk\",1)]\nfor draft in drafts:\n    pass  # TODO",
-        "solution": "approved = {(\"show\",2), (\"talk\",1)}\ndrafts = [(\"show\",3), (\"talk\",1)]\nfor draft in drafts:\n    print(\"ready\" if draft in approved else \"review\")",
-        "expected": "review\nready",
-        "name": "Match the reviewed draft",
-        "story": "A date changed after a flyer was reviewed.",
-        "prompt": "Print ready if the draft and revision were approved together, else review.",
-        "hint": "Check the entire tuple.",
-        "why": "Approving the old date does not authorize the edited flyer."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "An assistant can draft a bulletin freely. Publication requires the editor’s approval of that exact version.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Create and identify the draft version.",
+          "Release only the approved version to those recipients.",
+          "Present its content and recipients for approval."
+        ],
+        "why": "The order matters. Create and identify the draft version. → Present its content and recipients for approval. → Release only the approved version to those recipients. Review protects the action that changes the outside world.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          0,
+          2,
+          1
+        ]
       },
       {
-        "starter": "events = [\"E2\",\"E2\",\"E1\",\"E2\"]\nqueued = set()\nfor event in events:\n    pass  # TODO",
-        "solution": "events = [\"E2\",\"E2\",\"E1\",\"E2\"]\nqueued = set()\nfor event in events:\n    if event not in queued:\n        queued.add(event)\n        print(\"queue\",event)",
-        "expected": "queue E2\nqueue E1",
-        "name": "Queue a release only once",
-        "story": "A delivery service retries one approved event.",
-        "prompt": "Print one queue line for each unique event ID, in first-seen order.",
-        "hint": "Record an event when you enqueue it.",
-        "why": "This in-memory example suppresses duplicates during one run. A production queue needs a durable, atomic record to survive restarts."
+        "kind": "choice",
+        "source": 1,
+        "name": "Test the AI’s proposal",
+        "story": "After approval a new mailing list is added. The assistant pauses again.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Proceed because the text itself is identical.",
+          "Keep the pause and request approval for the expanded audience."
+        ],
+        "why": "Recipients are part of what the editor authorized.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 1
       }
     ],
     "group": "Agent design lab",
     "es": {
       "url": "case:virbloc-review-gates",
       "title": "Pide aprobación antes de actuar",
-      "intro": "Asocia una decisión humana con la versión exacta de una acción propuesta.",
+      "intro": "¿Dónde debe detenerse el flujo?",
       "notes": [
-        "Revisa la acción junto con su destino y su versión."
+        "La revisión protege la acción que afecta al mundo exterior.",
+        "Los destinatarios forman parte de lo que autorizó la editora.",
+        "Crear e identificar la versión del borrador. → Presentar el contenido y los destinatarios para aprobación. → Publicar únicamente la versión aprobada para esos destinatarios."
       ],
       "tasks": [
         {
-          "starter": "policy = {\"publish\":\"review\",\"summarize\":\"draft\"}\nfor action in [\"summarize\",\"publish\",\"remove\"]:\n    pass  # TODO",
-          "solution": "policy = {\"publish\":\"review\",\"summarize\":\"draft\"}\nfor action in [\"summarize\",\"publish\",\"remove\"]:\n    print(policy.get(action,\"reject\"))",
-          "expected": "draft\nreview\nreject",
-          "name": "Separa borrador y publicación",
-          "story": "El asistente propone tres acciones.",
-          "prompt": "Imprime review para publish, draft para summarize y reject si la acción es desconocida.",
-          "hint": "Busca cada acción en policy.",
-          "why": "Una tabla explícita permite predecir las decisiones de revisión."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Un asistente puede preparar un boletín. Publicarlo exige la aprobación de esa versión por la editora.",
+          "prompt": "¿Dónde debe detenerse el flujo?",
+          "options": [
+            "Antes de consultar cualquier fuente para el borrador.",
+            "Después de que el boletín llegue a los lectores.",
+            "Después del borrador y antes del envío público."
+          ],
+          "why": "La revisión protege la acción que afecta al mundo exterior.",
+          "prep": "Sigue la decisión de aprobación. ¿Qué trabajo se puede preparar de antemano y qué acción debe esperar?",
+          "answer": 2
         },
         {
-          "starter": "approved = {(\"show\",2), (\"talk\",1)}\ndrafts = [(\"show\",3), (\"talk\",1)]\nfor draft in drafts:\n    pass  # TODO",
-          "solution": "approved = {(\"show\",2), (\"talk\",1)}\ndrafts = [(\"show\",3), (\"talk\",1)]\nfor draft in drafts:\n    print(\"ready\" if draft in approved else \"review\")",
-          "expected": "review\nready",
-          "name": "Identifica el borrador aprobado",
-          "story": "La fecha cambió después de aprobar un volante.",
-          "prompt": "Imprime ready si se aprobaron juntos el borrador y su versión; en otro caso, review.",
-          "hint": "Comprueba la tupla completa.",
-          "why": "La aprobación de la fecha anterior no se transfiere al volante editado."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "Un asistente puede preparar un boletín. Publicarlo exige la aprobación de esa versión por la editora.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Crear e identificar la versión del borrador.",
+            "Publicar únicamente la versión aprobada para esos destinatarios.",
+            "Presentar el contenido y los destinatarios para aprobación."
+          ],
+          "why": "El orden importa. Crear e identificar la versión del borrador. → Presentar el contenido y los destinatarios para aprobación. → Publicar únicamente la versión aprobada para esos destinatarios. La revisión protege la acción que afecta al mundo exterior.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            0,
+            2,
+            1
+          ]
         },
         {
-          "starter": "events = [\"E2\",\"E2\",\"E1\",\"E2\"]\nqueued = set()\nfor event in events:\n    pass  # TODO",
-          "solution": "events = [\"E2\",\"E2\",\"E1\",\"E2\"]\nqueued = set()\nfor event in events:\n    if event not in queued:\n        queued.add(event)\n        print(\"queue\",event)",
-          "expected": "queue E2\nqueue E1",
-          "name": "Encola una publicación una vez",
-          "story": "Un servicio reintenta la entrega de un evento aprobado.",
-          "prompt": "Imprime una línea queue por cada ID único en el orden de su primera aparición.",
-          "hint": "Registra el evento al encolarlo.",
-          "why": "El conjunto elimina duplicados durante esta ejecución. En producción, una cola necesita un registro persistente y atómico para resistir reinicios."
+          "kind": "choice",
+          "source": 1,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "Después de la aprobación se añade una lista de correo. El asistente se detiene de nuevo.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Continuar porque el texto es idéntico.",
+            "Mantener la pausa y pedir aprobación para el público ampliado."
+          ],
+          "why": "Los destinatarios forman parte de lo que autorizó la editora.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 1
         }
       ],
-      "readingEn": "An events team uses a writing assistant. Drafting is automatic. The program should queue a public announcement only when the reviewed version matches the current draft.",
-      "readingEs": "Un equipo de eventos usa un asistente de redacción. La preparación del borrador es automática. El programa debe encolar un anuncio público solo si la revisión coincide con la versión actual."
+      "readingEn": "Find the difference between creating an approval and waiting for a decision. Decide which action must remain pending and what evidence authorizes continuation.",
+      "readingEs": "Localiza la diferencia entre crear una solicitud de aprobación y esperar su resolución. Decide qué acción queda pendiente y qué evidencia permite continuar."
     },
     "study": {
       "sources": [
         {
-          "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/",
-          "en": "OpenAI Agents SDK · Human approval and resuming a run",
-          "es": "OpenAI Agents SDK · Aprobación humana y reanudación"
+          "url": "https://learn.microsoft.com/en-us/power-automate/get-started-approvals#approvals-actions",
+          "en": "Microsoft Learn · Approvals actions",
+          "es": "Microsoft Learn · Acciones de aprobación",
+          "focusEn": "Find the difference between creating an approval and waiting for a decision. Decide which action must remain pending and what evidence authorizes continuation.",
+          "focusEs": "Localiza la diferencia entre crear una solicitud de aprobación y esperar su resolución. Decide qué acción queda pendiente y qué evidencia permite continuar."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "2-5"
-    }
+    },
+    "mode": "decisions",
+    "legacyCount": 3
   },
   {
     "url": "case:virbloc-agent-evals",
     "title": "Evaluate an assistant before release",
-    "intro": "Measure routing quality and identify mistakes that matter.",
+    "intro": "Which test would add evidence about readiness?",
     "notes": [
-      "Keep inputs fixed when comparing agents.",
-      "An overall score can hide costly errors."
+      "New cases test how well the behavior transfers beyond examples used for tuning.",
+      "A critical action can fail even when the overall score rises.",
+      "Specify the expected behavior before running the test. → Run the same held-out cases on both versions. → Inspect failures by type before making a release decision."
     ],
     "tasks": [
       {
-        "starter": "pairs = [(\"rooms\",\"rooms\"), (\"hours\",\"rooms\"), (\"hours\",\"hours\")]\nhits = 0\nfor expected, predicted in pairs:\n    pass  # TODO\nprint(hits)",
-        "solution": "pairs = [(\"rooms\",\"rooms\"), (\"hours\",\"rooms\"), (\"hours\",\"hours\")]\nhits = 0\nfor expected, predicted in pairs:\n    if expected == predicted:\n        hits += 1\nprint(hits)",
-        "expected": "2",
-        "name": "Count exact routes",
-        "story": "Three questions already have human labels.",
-        "prompt": "Count matching expected and predicted routes. Print the count.",
-        "hint": "Compare the two values in each pair.",
-        "why": "Each question contributes once to the tally."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A study assistant was tuned on five examples. The team wants to know whether it is ready for learners.",
+        "prompt": "Which test would add evidence about readiness?",
+        "options": [
+          "Ask the assistant whether it feels ready.",
+          "Run held-out cases with expected results, including an ambiguous request.",
+          "Repeat only the five training examples."
+        ],
+        "why": "New cases test how well the behavior transfers beyond examples used for tuning.",
+        "prep": "Identify a test case, an expected outcome and a pass criterion. Which would you need before releasing this assistant?",
+        "answer": 1
       },
       {
-        "starter": "rows = [(\"q1\",\"hours\",\"hours\"),(\"q2\",\"access\",\"hours\"),(\"q3\",\"hours\",\"rooms\")]\nfor qid, gold, got in rows:\n    pass  # TODO",
-        "solution": "rows = [(\"q1\",\"hours\",\"hours\"),(\"q2\",\"access\",\"hours\"),(\"q3\",\"hours\",\"rooms\")]\nfor qid, gold, got in rows:\n    if got != gold:\n        print(qid, got)",
-        "expected": "q2 hours\nq3 rooms",
-        "name": "Inspect the failures",
-        "story": "The reviewer asks which question regressed.",
-        "prompt": "Print the ID and predicted route for every mismatch.",
-        "hint": "Compare got with gold before printing.",
-        "why": "Question IDs connect the metric to cases that someone can inspect."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "A study assistant was tuned on five examples. The team wants to know whether it is ready for learners.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Specify the expected behavior before running the test.",
+          "Inspect failures by type before making a release decision.",
+          "Run the same held-out cases on both versions."
+        ],
+        "why": "The order matters. Specify the expected behavior before running the test. → Run the same held-out cases on both versions. → Inspect failures by type before making a release decision. New cases test how well the behavior transfers beyond examples used for tuning.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          0,
+          2,
+          1
+        ]
       },
       {
-        "starter": "runs = [(0.93,[True,False]),(0.90,[True,True]),(0.89,[True,True])]\nfor accuracy, critical in runs:\n    pass  # TODO",
-        "solution": "runs = [(0.93,[True,False]),(0.90,[True,True]),(0.89,[True,True])]\nfor accuracy, critical in runs:\n    print(\"release\" if accuracy >= 0.9 and all(critical) else \"hold\")",
-        "expected": "hold\nrelease\nhold",
-        "name": "Decide whether to release",
-        "story": "Accessibility cases must pass even with high overall accuracy.",
-        "prompt": "Print release only if accuracy is at least 0.9 and every critical case passed. Otherwise print hold.",
-        "hint": "all() checks the whole list of critical cases.",
-        "why": "Separate gates protect a small but important category from being averaged away."
+        "kind": "choice",
+        "source": 0,
+        "name": "Test the AI’s proposal",
+        "story": "The new version improves the average but begins sending unapproved messages in one case.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Hold release until the approval failure is resolved and retested.",
+          "Release because the average improved."
+        ],
+        "why": "A critical action can fail even when the overall score rises.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 0
       }
     ],
     "group": "Agent design lab",
     "es": {
       "url": "case:virbloc-agent-evals",
       "title": "Evalúa un asistente antes de publicarlo",
-      "intro": "Mide la calidad de las rutas e identifica los fallos importantes.",
+      "intro": "¿Qué prueba aportaría evidencia de que está preparado?",
       "notes": [
-        "Mantén fijas las entradas al comparar agentes.",
-        "Una puntuación global puede ocultar errores costosos."
+        "Los casos nuevos prueban cómo se transfiere lo aprendido a ejemplos distintos de los de ajuste.",
+        "Una acción crítica puede fallar aunque mejore la puntuación total.",
+        "Fijar el comportamiento esperado antes de probar. → Probar ambas versiones con los mismos casos reservados. → Examinar los fallos por tipo antes de decidir si se publica."
       ],
       "tasks": [
         {
-          "starter": "pairs = [(\"rooms\",\"rooms\"), (\"hours\",\"rooms\"), (\"hours\",\"hours\")]\nhits = 0\nfor expected, predicted in pairs:\n    pass  # TODO\nprint(hits)",
-          "solution": "pairs = [(\"rooms\",\"rooms\"), (\"hours\",\"rooms\"), (\"hours\",\"hours\")]\nhits = 0\nfor expected, predicted in pairs:\n    if expected == predicted:\n        hits += 1\nprint(hits)",
-          "expected": "2",
-          "name": "Cuenta las rutas correctas",
-          "story": "Tres preguntas ya tienen etiquetas humanas.",
-          "prompt": "Cuenta las rutas esperadas y predichas que coinciden. Imprime el total.",
-          "hint": "Compara ambos valores de cada par.",
-          "why": "Cada pregunta contribuye una vez al total."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Ajustaron un asistente de estudio con cinco ejemplos. El equipo quiere saber si está listo para los alumnos.",
+          "prompt": "¿Qué prueba aportaría evidencia de que está preparado?",
+          "options": [
+            "Preguntarle al asistente si se siente preparado.",
+            "Probar casos reservados con resultados esperados, incluida una petición ambigua.",
+            "Repetir solo los cinco ejemplos de ajuste."
+          ],
+          "why": "Los casos nuevos prueban cómo se transfiere lo aprendido a ejemplos distintos de los de ajuste.",
+          "prep": "Identifica un caso, un resultado esperado y un criterio de aceptación. ¿Qué necesitarías ver antes de publicar este asistente?",
+          "answer": 1
         },
         {
-          "starter": "rows = [(\"q1\",\"hours\",\"hours\"),(\"q2\",\"access\",\"hours\"),(\"q3\",\"hours\",\"rooms\")]\nfor qid, gold, got in rows:\n    pass  # TODO",
-          "solution": "rows = [(\"q1\",\"hours\",\"hours\"),(\"q2\",\"access\",\"hours\"),(\"q3\",\"hours\",\"rooms\")]\nfor qid, gold, got in rows:\n    if got != gold:\n        print(qid, got)",
-          "expected": "q2 hours\nq3 rooms",
-          "name": "Inspecciona los fallos",
-          "story": "La revisora quiere saber qué pregunta empeoró.",
-          "prompt": "Imprime el ID y la ruta predicha de cada discrepancia.",
-          "hint": "Compara got con gold antes de imprimir.",
-          "why": "Los ID conectan la métrica con casos que alguien puede inspeccionar."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "Ajustaron un asistente de estudio con cinco ejemplos. El equipo quiere saber si está listo para los alumnos.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Fijar el comportamiento esperado antes de probar.",
+            "Examinar los fallos por tipo antes de decidir si se publica.",
+            "Probar ambas versiones con los mismos casos reservados."
+          ],
+          "why": "El orden importa. Fijar el comportamiento esperado antes de probar. → Probar ambas versiones con los mismos casos reservados. → Examinar los fallos por tipo antes de decidir si se publica. Los casos nuevos prueban cómo se transfiere lo aprendido a ejemplos distintos de los de ajuste.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            0,
+            2,
+            1
+          ]
         },
         {
-          "starter": "runs = [(0.93,[True,False]),(0.90,[True,True]),(0.89,[True,True])]\nfor accuracy, critical in runs:\n    pass  # TODO",
-          "solution": "runs = [(0.93,[True,False]),(0.90,[True,True]),(0.89,[True,True])]\nfor accuracy, critical in runs:\n    print(\"release\" if accuracy >= 0.9 and all(critical) else \"hold\")",
-          "expected": "hold\nrelease\nhold",
-          "name": "Decide si se puede publicar",
-          "story": "Las consultas de accesibilidad deben pasar incluso con un buen promedio.",
-          "prompt": "Imprime release solo si la exactitud llega a 0.9 y pasan todos los casos críticos. En otro caso imprime hold.",
-          "hint": "all() comprueba la lista completa de casos críticos.",
-          "why": "Las condiciones independientes evitan que se pierda una categoría pequeña pero importante en el promedio."
+          "kind": "choice",
+          "source": 0,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "La nueva versión mejora la media pero empieza a enviar mensajes sin aprobación en un caso.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Aplazar la publicación hasta corregir y volver a probar el fallo de aprobación.",
+            "Publicar porque mejoró la media."
+          ],
+          "why": "Una acción crítica puede fallar aunque mejore la puntuación total.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 0
         }
       ],
-      "readingEn": "A study center compares two versions of a help-desk agent on the same labeled questions. Inspect specific misses alongside the total score.",
-      "readingEs": "Un centro de estudios compara dos versiones de un asistente de atención con las mismas preguntas etiquetadas. Inspecciona los errores concretos junto con la puntuación global."
+      "readingEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+      "readingEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
     },
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
           "en": "Anthropic · The structure of an evaluation",
-          "es": "Anthropic · Las partes de una evaluación"
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "3-5"
-    }
+    },
+    "mode": "decisions",
+    "legacyCount": 3
   },
   {
     "url": "case:virbloc-research-digest",
     "title": "Build a research digest",
-    "intro": "Collect source records and assemble a brief for editorial review.",
+    "intro": "How should an AI summary present their figures?",
     "notes": [
-      "Keep a stable document ID when titles change."
+      "A figure needs its scope to support the claim being made.",
+      "The number of links does not establish independence.",
+      "Extract each claim with its source and period. → Group claims that can be compared on the same basis. → Publish the digest with references and explicit gaps."
     ],
     "tasks": [
       {
-        "starter": "feed = [(\"m2\",\"Park plan\"),(\"m1\",\"Bus lane\"),(\"m2\",\"Park update\")]\nseen = set()\nfor doc, title in feed:\n    pass  # TODO",
-        "solution": "feed = [(\"m2\",\"Park plan\"),(\"m1\",\"Bus lane\"),(\"m2\",\"Park update\")]\nseen = set()\nfor doc, title in feed:\n    if doc not in seen:\n        seen.add(doc)\n        print(title)",
-        "expected": "Park plan\nBus lane",
-        "name": "Remove repeated sources",
-        "story": "Two feeds carry the same meeting minutes.",
-        "prompt": "Keep the first title for each document ID. Print each retained title in arrival order.",
-        "hint": "Store the ID rather than the title in seen.",
-        "why": "A revised headline still refers to the same meeting record."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "Two reports on the same project quote different periods. One measures January, one measures the whole year.",
+        "prompt": "How should an AI summary present their figures?",
+        "options": [
+          "Describe the difference as growth from one report to the other.",
+          "Use the larger number as the headline for January.",
+          "Attach each figure to its period and original source."
+        ],
+        "why": "A figure needs its scope to support the claim being made.",
+        "prep": "Find how retrieved context is checked. What would make two sources suitable for comparing figures?",
+        "answer": 2
       },
       {
-        "starter": "sources = {\"m1\":\"[Council 14]\",\"m2\":\"[Council 17]\"}\nclaims = [(\"Bike lane\",\"m1\"),(\"Pool extension\",\"m9\")]\nfor text, doc in claims:\n    pass  # TODO",
-        "solution": "sources = {\"m1\":\"[Council 14]\",\"m2\":\"[Council 17]\"}\nclaims = [(\"Bike lane\",\"m1\"),(\"Pool extension\",\"m9\")]\nfor text, doc in claims:\n    if doc in sources:\n        print(text, sources[doc])\n    else:\n        print(\"review\")",
-        "expected": "Bike lane [Council 14]\nreview",
-        "name": "Attach source references",
-        "story": "A model returns candidate claims for the digest.",
-        "prompt": "For each claim print its text and citation if the source is known; otherwise print review.",
-        "hint": "Check for the source before formatting its citation.",
-        "why": "A known source makes verification possible. A reviewer must still check that the source supports the claim."
+        "kind": "sequence",
+        "source": 1,
+        "name": "Design the workflow",
+        "story": "Two reports on the same project quote different periods. One measures January, one measures the whole year.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Publish the digest with references and explicit gaps.",
+          "Extract each claim with its source and period.",
+          "Group claims that can be compared on the same basis."
+        ],
+        "why": "The order matters. Extract each claim with its source and period. → Group claims that can be compared on the same basis. → Publish the digest with references and explicit gaps. A figure needs its scope to support the claim being made.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 2,
+        "name": "Test the AI’s proposal",
+        "story": "The draft cites two websites that both copy the same original report and calls them independent evidence.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Keep the claim of independent confirmation.",
+          "Trace both to the original and count them as one source."
+        ],
+        "why": "The number of links does not establish independence.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 1
       }
     ],
     "group": "Agent projects",
     "es": {
       "url": "case:virbloc-research-digest",
       "title": "Prepara un resumen de investigación",
-      "intro": "Reúne fuentes y prepara un informe para revisión editorial.",
+      "intro": "¿Cómo debe presentar sus cifras un resumen con IA?",
       "notes": [
-        "Conserva un ID de documento estable aunque cambie el título."
+        "Una cifra necesita su alcance para respaldar una afirmación.",
+        "La cantidad de enlaces no demuestra independencia.",
+        "Extraer cada afirmación con su fuente y periodo. → Agrupar afirmaciones que se puedan comparar en las mismas condiciones. → Entregar el resumen con referencias y vacíos explícitos."
       ],
       "tasks": [
         {
-          "starter": "feed = [(\"m2\",\"Park plan\"),(\"m1\",\"Bus lane\"),(\"m2\",\"Park update\")]\nseen = set()\nfor doc, title in feed:\n    pass  # TODO",
-          "solution": "feed = [(\"m2\",\"Park plan\"),(\"m1\",\"Bus lane\"),(\"m2\",\"Park update\")]\nseen = set()\nfor doc, title in feed:\n    if doc not in seen:\n        seen.add(doc)\n        print(title)",
-          "expected": "Park plan\nBus lane",
-          "name": "Elimina fuentes repetidas",
-          "story": "Dos canales incluyen el acta de la misma reunión.",
-          "prompt": "Conserva el primer título de cada ID. Imprime los títulos retenidos en orden de llegada.",
-          "hint": "Guarda el ID en seen.",
-          "why": "Un titular revisado sigue refiriéndose al acta de la misma reunión."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Dos informes del mismo proyecto cubren periodos distintos. Uno mide enero y otro el año entero.",
+          "prompt": "¿Cómo debe presentar sus cifras un resumen con IA?",
+          "options": [
+            "Describir la diferencia como crecimiento entre los informes.",
+            "Usar la cifra mayor como titular de enero.",
+            "Asociar cada cifra con su periodo y fuente original."
+          ],
+          "why": "Una cifra necesita su alcance para respaldar una afirmación.",
+          "prep": "Fíjate en cómo se comprueba el contexto recuperado. ¿Qué haría falta para poder comparar cifras de dos fuentes?",
+          "answer": 2
         },
         {
-          "starter": "sources = {\"m1\":\"[Council 14]\",\"m2\":\"[Council 17]\"}\nclaims = [(\"Bike lane\",\"m1\"),(\"Pool extension\",\"m9\")]\nfor text, doc in claims:\n    pass  # TODO",
-          "solution": "sources = {\"m1\":\"[Council 14]\",\"m2\":\"[Council 17]\"}\nclaims = [(\"Bike lane\",\"m1\"),(\"Pool extension\",\"m9\")]\nfor text, doc in claims:\n    if doc in sources:\n        print(text, sources[doc])\n    else:\n        print(\"review\")",
-          "expected": "Bike lane [Council 14]\nreview",
-          "name": "Adjunta referencias",
-          "story": "Un modelo propone afirmaciones para el resumen.",
-          "prompt": "Por afirmación imprime texto y cita si la fuente es conocida; en otro caso imprime review.",
-          "hint": "Comprueba la fuente antes de preparar la cita.",
-          "why": "Conocer la fuente permite verificarla. Una persona aún debe comprobar si su contenido respalda la afirmación."
+          "kind": "sequence",
+          "source": 1,
+          "name": "Diseña el flujo",
+          "story": "Dos informes del mismo proyecto cubren periodos distintos. Uno mide enero y otro el año entero.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Entregar el resumen con referencias y vacíos explícitos.",
+            "Extraer cada afirmación con su fuente y periodo.",
+            "Agrupar afirmaciones que se puedan comparar en las mismas condiciones."
+          ],
+          "why": "El orden importa. Extraer cada afirmación con su fuente y periodo. → Agrupar afirmaciones que se puedan comparar en las mismas condiciones. → Entregar el resumen con referencias y vacíos explícitos. Una cifra necesita su alcance para respaldar una afirmación.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 2,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "El borrador cita dos sitios que copian el mismo informe y los llama evidencia independiente.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Mantener la afirmación de confirmación independiente.",
+            "Rastrearlos hasta el original y contarlos como una sola fuente."
+          ],
+          "why": "La cantidad de enlaces no demuestra independencia.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 1
         }
       ],
-      "readingEn": "A neighborhood council wants one weekly digest of public meeting reports. The collection agent supplies documents; the writing agent needs unique, attributable facts.",
-      "readingEs": "Un consejo vecinal quiere un resumen semanal de actas públicas. El agente recolector aporta documentos; el redactor necesita hechos únicos con fuentes identificables."
+      "readingEn": "Read how an agent gets relevant details when it needs them. Check the source, scope and date of a fact before using it in an answer.",
+      "readingEs": "Lee cómo el agente recupera los detalles pertinentes cuando los necesita. Para este caso, contrasta fuente, alcance y fecha antes de usar un dato en una respuesta."
     },
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
-          "en": "Anthropic · Context retrieval and memory",
-          "es": "Anthropic · Recuperación de contexto y memoria"
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents#:~:text=Context%20retrieval%20and%20agentic%20search",
+          "en": "Anthropic · Context retrieval and agentic search",
+          "es": "Anthropic · Recuperación de contexto",
+          "focusEn": "Read how an agent gets relevant details when it needs them. Check the source, scope and date of a fact before using it in an answer.",
+          "focusEs": "Lee cómo el agente recupera los detalles pertinentes cuando los necesita. Para este caso, contrasta fuente, alcance y fecha antes de usar un dato en una respuesta."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Workflow%3A%20Prompt%20chaining",
+          "en": "Anthropic · Workflow: Prompt chaining",
+          "es": "Anthropic · Tareas encadenadas",
+          "focusEn": "Trace the handoff between consecutive stages. Identify which result is needed before the next stage can start and where to check it.",
+          "focusEs": "Sigue la entrega entre etapas. Identifica qué resultado necesita la siguiente etapa antes de empezar y en qué punto comprobarlo."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "4-3"
-    }
+    },
+    "mode": "decisions",
+    "legacyCount": 2
   },
   {
     "url": "case:virbloc-workshop-followup",
     "title": "Coordinate workshop follow-up",
-    "intro": "Turn extracted action items into a reviewable schedule.",
+    "intro": "Which tasks can proceed independently?",
     "notes": [
-      "Validate the owner and deadline separately."
+      "The two preparations are independent. Delivery depends on having both outputs.",
+      "A test must use the recipient’s access conditions.",
+      "Confirm the audience and the two required items. → Prepare the resource list and the form independently. → Check links and recipients before requesting permission to send."
     ],
     "tasks": [
       {
-        "starter": "actions = [(\"T1\",[\"Noor\"],\"Friday\"),(\"T2\",[\"Noor\",\"Rae\"],\"Friday\"),(\"T3\",[\"Rae\"],\"\")]\nfor task, owners, due in actions:\n    pass  # TODO",
-        "solution": "actions = [(\"T1\",[\"Noor\"],\"Friday\"),(\"T2\",[\"Noor\",\"Rae\"],\"Friday\"),(\"T3\",[\"Rae\"],\"\")]\nfor task, owners, due in actions:\n    print(task, \"ready\" if len(owners) == 1 and due else \"clarify\")",
-        "expected": "T1 ready\nT2 clarify\nT3 clarify",
-        "name": "Find incomplete actions",
-        "story": "The coordinator needs a named owner and a due date.",
-        "prompt": "Print each task and ready when it has exactly one owner and a nonempty date. Otherwise print clarify.",
-        "hint": "Check len(owners) as well as due.",
-        "why": "This prevents a model guess from silently becoming a commitment."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "After a workshop, one teammate prepares a resource list and another prepares a feedback form. Both go in one email.",
+        "prompt": "Which tasks can proceed independently?",
+        "options": [
+          "Send two incomplete emails while each item is made.",
+          "Wait for survey responses before creating the form.",
+          "Prepare both items in parallel, then assemble one draft."
+        ],
+        "why": "The two preparations are independent. Delivery depends on having both outputs.",
+        "prep": "Trace the parallel branches in the reading. Which follow-up handoffs can advance independently?",
+        "answer": 2
       },
       {
-        "starter": "confirmed = [(\"Rae\",\"T2\"),(\"Noor\",\"T1\"),(\"Rae\",\"T3\")]\nreminders = {}\npass  # TODO",
-        "solution": "confirmed = [(\"Rae\",\"T2\"),(\"Noor\",\"T1\"),(\"Rae\",\"T3\")]\nreminders = {}\nfor owner, task in confirmed:\n    reminders.setdefault(owner, []).append(task)\nfor owner, tasks in reminders.items():\n    print(owner, \",\".join(tasks))",
-        "expected": "Rae T2,T3\nNoor T1",
-        "name": "Prepare personal reminders",
-        "story": "One volunteer owns several confirmed tasks.",
-        "prompt": "Group task IDs by owner, preserving input order. Print each owner and their IDs joined by commas.",
-        "hint": "Associate each owner with a list of task IDs.",
-        "why": "A single packet per owner avoids sending separate reminders for the same meeting."
+        "kind": "sequence",
+        "source": 1,
+        "name": "Design the workflow",
+        "story": "After a workshop, one teammate prepares a resource list and another prepares a feedback form. Both go in one email.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Prepare the resource list and the form independently.",
+          "Check links and recipients before requesting permission to send.",
+          "Confirm the audience and the two required items."
+        ],
+        "why": "The order matters. Confirm the audience and the two required items. → Prepare the resource list and the form independently. → Check links and recipients before requesting permission to send. The two preparations are independent. Delivery depends on having both outputs.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          2,
+          0,
+          1
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 2,
+        "name": "Test the AI’s proposal",
+        "story": "The survey link is private to organizers. The assistant schedules the email anyway.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Approve it because the organizer can open the link.",
+          "Hold the email until the link works for an attendee."
+        ],
+        "why": "A test must use the recipient’s access conditions.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 1
       }
     ],
     "group": "Agent projects",
     "es": {
       "url": "case:virbloc-workshop-followup",
       "title": "Coordina el seguimiento de un taller",
-      "intro": "Convierte las tareas extraídas en un calendario que se pueda revisar.",
+      "intro": "¿Qué tareas pueden avanzar por separado?",
       "notes": [
-        "Valida por separado quién se encarga y para cuándo."
+        "Las dos preparaciones son independientes. La entrega depende de tener ambos resultados.",
+        "La prueba debe usar las condiciones de acceso del destinatario.",
+        "Confirmar el público y los dos elementos requeridos. → Preparar por separado la lista de recursos y el formulario. → Verificar enlaces y destinatarios antes de pedir permiso para enviar."
       ],
       "tasks": [
         {
-          "starter": "actions = [(\"T1\",[\"Noor\"],\"Friday\"),(\"T2\",[\"Noor\",\"Rae\"],\"Friday\"),(\"T3\",[\"Rae\"],\"\")]\nfor task, owners, due in actions:\n    pass  # TODO",
-          "solution": "actions = [(\"T1\",[\"Noor\"],\"Friday\"),(\"T2\",[\"Noor\",\"Rae\"],\"Friday\"),(\"T3\",[\"Rae\"],\"\")]\nfor task, owners, due in actions:\n    print(task, \"ready\" if len(owners) == 1 and due else \"clarify\")",
-          "expected": "T1 ready\nT2 clarify\nT3 clarify",
-          "name": "Detecta tareas incompletas",
-          "story": "La coordinadora necesita una persona responsable y una fecha.",
-          "prompt": "Imprime por tarea su ID y ready si hay exactamente un responsable y una fecha. En otro caso imprime clarify.",
-          "hint": "Comprueba len(owners) y también due.",
-          "why": "Así evitas que una suposición del modelo se convierta en un compromiso."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Tras un taller, una persona prepara recursos y otra un formulario. Ambos van en un correo.",
+          "prompt": "¿Qué tareas pueden avanzar por separado?",
+          "options": [
+            "Enviar dos correos incompletos mientras se preparan los elementos.",
+            "Esperar respuestas de la encuesta antes de crear el formulario.",
+            "Preparar ambos elementos en paralelo y reunirlos en un borrador."
+          ],
+          "why": "Las dos preparaciones son independientes. La entrega depende de tener ambos resultados.",
+          "prep": "Sigue las ramas paralelas de la lectura. ¿Qué encargos del seguimiento pueden avanzar por separado?",
+          "answer": 2
         },
         {
-          "starter": "confirmed = [(\"Rae\",\"T2\"),(\"Noor\",\"T1\"),(\"Rae\",\"T3\")]\nreminders = {}\npass  # TODO",
-          "solution": "confirmed = [(\"Rae\",\"T2\"),(\"Noor\",\"T1\"),(\"Rae\",\"T3\")]\nreminders = {}\nfor owner, task in confirmed:\n    reminders.setdefault(owner, []).append(task)\nfor owner, tasks in reminders.items():\n    print(owner, \",\".join(tasks))",
-          "expected": "Rae T2,T3\nNoor T1",
-          "name": "Prepara recordatorios personales",
-          "story": "Una voluntaria está encargada de varias tareas confirmadas.",
-          "prompt": "Agrupa los ID de tareas por responsable conservando el orden de entrada. Imprime cada nombre y sus ID unidos por comas.",
-          "hint": "Asocia cada persona con una lista de ID.",
-          "why": "Un paquete por persona evita enviar recordatorios independientes sobre la misma reunión."
+          "kind": "sequence",
+          "source": 1,
+          "name": "Diseña el flujo",
+          "story": "Tras un taller, una persona prepara recursos y otra un formulario. Ambos van en un correo.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Preparar por separado la lista de recursos y el formulario.",
+            "Verificar enlaces y destinatarios antes de pedir permiso para enviar.",
+            "Confirmar el público y los dos elementos requeridos."
+          ],
+          "why": "El orden importa. Confirmar el público y los dos elementos requeridos. → Preparar por separado la lista de recursos y el formulario. → Verificar enlaces y destinatarios antes de pedir permiso para enviar. Las dos preparaciones son independientes. La entrega depende de tener ambos resultados.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 2,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "Solo la organización puede abrir la encuesta. Aun así, el asistente programa el envío.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Aprobarlo porque la organización puede abrir el enlace.",
+            "Retener el correo hasta que un asistente al taller pueda abrir el enlace."
+          ],
+          "why": "La prueba debe usar las condiciones de acceso del destinatario.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 1
         }
       ],
-      "readingEn": "A model extracts action items from a volunteer workshop. Its output may omit a deadline or name two owners. Python checks the record before handing it to the scheduling team.",
-      "readingEs": "Un modelo extrae tareas de un taller de voluntariado. Puede omitir una fecha o asignar a dos personas. Python verifica cada registro antes de enviarlo al equipo de planificación."
+      "readingEn": "Look for independent subtasks and the point where the outputs are combined. Identify shared inputs before splitting the work.",
+      "readingEs": "Busca tareas independientes y el punto donde se reúnen sus resultados. Identifica los datos comunes antes de repartir el trabajo."
     },
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/building-effective-agents",
-          "en": "Anthropic · Routing and parallelization",
-          "es": "Anthropic · Enrutamiento y tareas paralelas"
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Workflow%3A%20Parallelization",
+          "en": "Anthropic · Workflow: Parallelization",
+          "es": "Anthropic · Trabajo en paralelo",
+          "focusEn": "Look for independent subtasks and the point where the outputs are combined. Identify shared inputs before splitting the work.",
+          "focusEs": "Busca tareas independientes y el punto donde se reúnen sus resultados. Identifica los datos comunes antes de repartir el trabajo."
+        },
+        {
+          "url": "https://learn.microsoft.com/en-us/power-automate/get-started-approvals#approvals-actions",
+          "en": "Microsoft Learn · Approvals actions",
+          "es": "Microsoft Learn · Acciones de aprobación",
+          "focusEn": "Find the difference between creating an approval and waiting for a decision. Decide which action must remain pending and what evidence authorizes continuation.",
+          "focusEs": "Localiza la diferencia entre crear una solicitud de aprobación y esperar su resolución. Decide qué acción queda pendiente y qué evidencia permite continuar."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "4-2"
-    }
+    },
+    "mode": "decisions",
+    "legacyCount": 2
   },
   {
     "url": "case:virbloc-trace-pipeline",
     "title": "Trace a slow workflow",
-    "intro": "Use timing records to find where an assistant spends its time.",
+    "intro": "Where should the team investigate first?",
     "notes": [
-      "An event trace connects a duration to a stage and run."
+      "The trace localizes the wait. More observations can establish whether it recurs.",
+      "A time saving must be evaluated alongside the outcome the system exists to provide.",
+      "Record times for each step on a representative request. → Compare the slow stage across repeat runs. → Test a change while checking latency and answer quality."
     ],
     "tasks": [
       {
-        "starter": "events = [(\"search\",10,50),(\"write\",50,260),(\"layout\",260,300)]\nfor stage, start, end in events:\n    pass  # TODO",
-        "solution": "events = [(\"search\",10,50),(\"write\",50,260),(\"layout\",260,300)]\nfor stage, start, end in events:\n    print(stage, end-start)",
-        "expected": "search 40\nwrite 210\nlayout 40",
-        "name": "Measure elapsed time",
-        "story": "The trace logs start and finish milliseconds.",
-        "prompt": "Print each stage and its elapsed milliseconds.",
-        "hint": "Subtract the start from the end.",
-        "why": "A late finish time can belong to a fast stage that started late."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A trace shows retrieval took one second and checking references took nine. An assistant blames retrieval for the delay.",
+        "prompt": "Where should the team investigate first?",
+        "options": [
+          "Reference checking, using comparable traces.",
+          "Remove retrieval immediately.",
+          "Eliminate all checking to improve speed."
+        ],
+        "why": "The trace localizes the wait. More observations can establish whether it recurs.",
+        "prep": "Identify what a trace records. Which observation would tell you where the request spent its time?",
+        "answer": 0
       },
       {
-        "starter": "durations = [(\"search\",80),(\"write\",120),(\"search\",70),(\"layout\",25)]\ntotals = {}\npass  # TODO",
-        "solution": "durations = [(\"search\",80),(\"write\",120),(\"search\",70),(\"layout\",25)]\ntotals = {}\nfor stage, ms in durations:\n    totals[stage] = totals.get(stage, 0) + ms\nslowest = max(totals, key=totals.get)\nprint(slowest, totals[slowest])",
-        "expected": "search 150",
-        "name": "Find the bottleneck",
-        "story": "A trace includes two retrieval calls.",
-        "prompt": "Sum durations by stage and print the stage with the largest total and its milliseconds.",
-        "hint": "Compare totals only after adding all calls.",
-        "why": "Several inexpensive calls can cost more time than one larger call."
+        "kind": "sequence",
+        "source": 1,
+        "name": "Design the workflow",
+        "story": "A trace shows retrieval took one second and checking references took nine. An assistant blames retrieval for the delay.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Compare the slow stage across repeat runs.",
+          "Record times for each step on a representative request.",
+          "Test a change while checking latency and answer quality."
+        ],
+        "why": "The order matters. Record times for each step on a representative request. → Compare the slow stage across repeat runs. → Test a change while checking latency and answer quality. The trace localizes the wait. More observations can establish whether it recurs.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 0,
+        "name": "Test the AI’s proposal",
+        "story": "Removing checks saves eight seconds but makes two citations point to the wrong documents.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Reject the change until reference accuracy meets the agreed criterion.",
+          "Accept the change solely because it is faster."
+        ],
+        "why": "A time saving must be evaluated alongside the outcome the system exists to provide.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 0
       }
     ],
     "group": "Agent projects",
     "es": {
       "url": "case:virbloc-trace-pipeline",
       "title": "Rastrea un flujo lento",
-      "intro": "Usa registros de tiempo para identificar dónde se demora un asistente.",
+      "intro": "¿Qué etapa debe investigar primero el equipo?",
       "notes": [
-        "Una traza relaciona la duración con la etapa y la ejecución."
+        "La traza ubica la espera. Más observaciones permiten saber si se repite.",
+        "El ahorro de tiempo debe evaluarse junto al resultado que el sistema debe ofrecer.",
+        "Registrar los tiempos por etapa en una solicitud representativa. → Comparar la etapa lenta en varias ejecuciones. → Probar un cambio vigilando la demora y la calidad de la respuesta."
       ],
       "tasks": [
         {
-          "starter": "events = [(\"search\",10,50),(\"write\",50,260),(\"layout\",260,300)]\nfor stage, start, end in events:\n    pass  # TODO",
-          "solution": "events = [(\"search\",10,50),(\"write\",50,260),(\"layout\",260,300)]\nfor stage, start, end in events:\n    print(stage, end-start)",
-          "expected": "search 40\nwrite 210\nlayout 40",
-          "name": "Mide el tiempo transcurrido",
-          "story": "La traza registra inicio y fin en milisegundos.",
-          "prompt": "Imprime cada etapa y los milisegundos transcurridos.",
-          "hint": "Resta el inicio al fin.",
-          "why": "Una etapa que termina tarde puede haber sido rápida si comenzó tarde."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Una traza muestra un segundo de búsqueda y nueve de comprobación de referencias. El asistente culpa a la búsqueda.",
+          "prompt": "¿Qué etapa debe investigar primero el equipo?",
+          "options": [
+            "La comprobación de referencias, usando trazas comparables.",
+            "Retirar la búsqueda de inmediato.",
+            "Eliminar toda comprobación para ganar velocidad."
+          ],
+          "why": "La traza ubica la espera. Más observaciones permiten saber si se repite.",
+          "prep": "Identifica qué guarda una traza. ¿Qué observación permitiría saber en qué etapa se fue el tiempo?",
+          "answer": 0
         },
         {
-          "starter": "durations = [(\"search\",80),(\"write\",120),(\"search\",70),(\"layout\",25)]\ntotals = {}\npass  # TODO",
-          "solution": "durations = [(\"search\",80),(\"write\",120),(\"search\",70),(\"layout\",25)]\ntotals = {}\nfor stage, ms in durations:\n    totals[stage] = totals.get(stage, 0) + ms\nslowest = max(totals, key=totals.get)\nprint(slowest, totals[slowest])",
-          "expected": "search 150",
-          "name": "Encuentra el cuello de botella",
-          "story": "Una traza contiene dos llamadas de búsqueda.",
-          "prompt": "Suma las duraciones por etapa e imprime la etapa con el total mayor y sus milisegundos.",
-          "hint": "Compara los totales después de sumar todas las llamadas.",
-          "why": "Varias llamadas breves pueden tardar juntas más que una llamada larga."
+          "kind": "sequence",
+          "source": 1,
+          "name": "Diseña el flujo",
+          "story": "Una traza muestra un segundo de búsqueda y nueve de comprobación de referencias. El asistente culpa a la búsqueda.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Comparar la etapa lenta en varias ejecuciones.",
+            "Registrar los tiempos por etapa en una solicitud representativa.",
+            "Probar un cambio vigilando la demora y la calidad de la respuesta."
+          ],
+          "why": "El orden importa. Registrar los tiempos por etapa en una solicitud representativa. → Comparar la etapa lenta en varias ejecuciones. → Probar un cambio vigilando la demora y la calidad de la respuesta. La traza ubica la espera. Más observaciones permiten saber si se repite.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 0,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "Retirar controles ahorra ocho segundos, pero dos citas pasan a apuntar a documentos equivocados.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Rechazar el cambio hasta cumplir el criterio de exactitud acordado.",
+            "Aceptar el cambio únicamente porque es más rápido."
+          ],
+          "why": "El ahorro de tiempo debe evaluarse junto al resultado que el sistema debe ofrecer.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 0
         }
       ],
-      "readingEn": "Travelers wait too long for a museum itinerary. The logs separate retrieval, model generation and layout. Measure each stage before deciding what to optimize.",
-      "readingEs": "Los viajeros esperan demasiado por un itinerario de museos. El registro separa búsqueda, generación y diseño. Mide cada etapa antes de decidir qué optimizar."
+      "readingEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+      "readingEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
     },
     "study": {
       "sources": [
         {
-          "url": "https://docs.python.org/3/library/time.html#time.perf_counter",
-          "en": "Python · Measure elapsed time",
-          "es": "Python · Medir tiempo transcurrido"
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         },
         {
-          "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
-          "en": "Anthropic · The structure of an evaluation",
-          "es": "Anthropic · Las partes de una evaluación"
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Workflow%3A%20Prompt%20chaining",
+          "en": "Anthropic · Workflow: Prompt chaining",
+          "es": "Anthropic · Tareas encadenadas",
+          "focusEn": "Trace the handoff between consecutive stages. Identify which result is needed before the next stage can start and where to check it.",
+          "focusEs": "Sigue la entrega entre etapas. Identifica qué resultado necesita la siguiente etapa antes de empezar y en qué punto comprobarlo."
         }
       ],
       "day": "3-2"
-    }
+    },
+    "mode": "decisions",
+    "legacyCount": 2
   }
 ]

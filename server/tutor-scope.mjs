@@ -10,14 +10,23 @@ export function lessonQuestion(input, course) {
   const history = Array.isArray(input.history) ? input.history.slice(-4)
     .filter((turn) => turn && ["user", "assistant"].includes(turn.role))
     .map((turn) => ({ role: turn.role, text: limit(turn.text, 480) })) : [];
-  return {
+  const base = {
     question: input.question.trim(),
     language: ["en", "es", "both"].includes(input.language) ? input.language : "es",
     lesson: unit.en, lesson_es: unit.es, exercise_number: index + 1,
     exercise: promptFor(task), exercise_es: promptFor(es), expected: task.expected,
     hint: task.hint, options: task.options, workplace_scenario: task.story,
-    code: limit(input.code, 2600), visible_output: limit(input.visible_output, 800), history,
+    history,
   };
+  if (unit.mode !== "decisions") return { ...base, code: limit(input.code, 2600), visible_output: limit(input.visible_output, 800) };
+  const source = unit.sources[task.source];
+  const selected = Array.isArray(input.selectedSteps) ? input.selectedSteps : [];
+  const indices = [...new Set(selected.filter(i => Number.isInteger(i) && i >= 0 && i < task.options.length))]
+    .slice(0, task.kind === "sequence" ? task.options.length : 1);
+  return { ...base, practice_mode: "decisions", options_es: es.options, workplace_scenario_es: es.story,
+    reading: source.en + " — " + source.focusEn, reading_es: source.es + " — " + source.focusEs, reading_url: source.url,
+    hint: "Coach the learner to choose or order actions in ordinary language. Ask which evidence supports a choice. This activity requires no code. " + task.prep,
+    selected: indices.map(i => task.options[i]), reasoning: limit(input.reasoning, 1200) };
 }
 
 const classification = [
@@ -52,7 +61,7 @@ export async function sponsoredTutor({ scope, account, invites, learner, answer,
     const question = limit(verdict.question, 1400).trim();
     if (!question) throw Error("Missing educational question");
     if (!(await invites.sponsored(learner))) return reply(403, { error: "La invitación ya no está activa." });
-    const { code, visible_output, history, ...lesson } = scope;
+    const { code, visible_output, history, reasoning, ...lesson } = scope;
     const response = await answer({ ...lesson, question });
     answered = response.ok;
     return response;

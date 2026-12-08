@@ -14,6 +14,9 @@ export function indexCourse(lessons) {
         translated: l.es.tasks || [l.es.quiz, l.es.extraQuiz],
         es: l.es.title,
         count: l.tasks?.length ?? 2,
+        mode: l.mode,
+        sources: l.study?.sources,
+        progressId: l.mode === "decisions" ? l.url + "@design" : l.url,
       },
     ]),
   );
@@ -21,7 +24,16 @@ export function indexCourse(lessons) {
     (sum, unit) => sum + unit.count,
     0,
   );
-  return { units, total };
+  // Earlier versions stored programming attempts under the lesson URL.
+  const progressUnits = new Map();
+  for (const lesson of lessons) {
+    const unit = units.get(lesson.url);
+    if (lesson.mode === "decisions") {
+      progressUnits.set(lesson.url, { ...unit, count: lesson.legacyCount, historical: true });
+    }
+    progressUnits.set(unit.progressId, unit);
+  }
+  return { units, progressUnits, total };
 }
 
 export const publicCourse = indexCourse([

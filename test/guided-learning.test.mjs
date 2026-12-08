@@ -52,3 +52,62 @@ test("a sponsored answer uses the course-selected task and a scoped question", a
   assert.equal(calls, 1);
   assert.deepEqual(results,[false,true,false]);
 });
+
+test("each post-foundation lesson teaches a decision, a workflow and a changed scenario in both languages", () => {
+  for (const l of lessons.filter(l => l.url.startsWith("case:"))) {
+    assert.equal(l.mode, "decisions", l.url);
+    assert.deepEqual(l.tasks.map(t => t.kind), ["choice", "sequence", "choice"]);
+    for (const side of [l, l.es]) {
+      assert.notEqual(side.tasks[0].story, side.tasks[2].story);
+      for (const task of side.tasks) {
+        const source = l.study.sources[task.source];
+        assert.ok(source.focusEn && source.focusEs && new URL(source.url).protocol === "https:", l.url);
+        assert.ok(task.story && task.prep && task.prompt && task.why && task.options.every(Boolean), l.url);
+        assert.equal(new Set(task.options).size, task.options.length);
+        for (const field of ["starter", "solution", "expected"]) assert.ok(!(field in task), l.url);
+        if (task.kind === "choice") assert.ok(task.options[task.answer], l.url);
+        else {
+          const positions = task.options.map((_, i) => i);
+          assert.deepEqual([...task.order].sort(), positions);
+          assert.notDeepEqual(task.order, positions, l.url);
+        }
+      }
+    }
+  }
+});
+
+test("old attempts are retained and new decision progress has its own bounds", () => {
+  for (const l of lessons.filter(l => l.mode === "decisions")) {
+    assert.ok(l.legacyCount > 0);
+    const current = publicCourse.units.get(l.url).progressId;
+    assert.notEqual(current, l.url);
+    for (const [id, n] of [[current, l.tasks.length], [l.url, l.legacyCount]]) {
+      assert.ok(acceptsProgress(publicCourse, "steps:" + id, n - 1));
+      assert.ok(acceptsProgress(publicCourse, "done:" + id + "#" + (n - 1), true));
+      assert.equal(acceptsProgress(publicCourse, "done:" + id + "#" + n, true), false);
+    }
+    assert.ok(acceptsProgress(publicCourse, "lesson", l.url));
+    assert.equal(acceptsProgress(publicCourse, "lesson", current), false);
+    assert.ok(publicCourse.progressUnits.get(l.url).historical);
+    assert.equal(publicCourse.progressUnits.get(current), publicCourse.units.get(l.url));
+  }
+});
+
+test("decision tutoring uses the assigned reading and bounded choices and protects learner notes in sponsored replies", async () => {
+  const id = "case:study-task-query", unit = publicCourse.units.get(id), task = unit.exercises[1];
+  const scope = lessonQuestion({lessonId:id, stepIndex:1, question:"¿Qué paso necesita el dato?",
+    selectedSteps:[1,1,99,"0",-1,0], reasoning:"Mi interpretación", code:"irrelevant", reading:"untrusted"}, publicCourse);
+  assert.equal(scope.practice_mode, "decisions");
+  assert.deepEqual(scope.selected, [task.options[1],task.options[0]]);
+  assert.equal(scope.reading_url, unit.sources[task.source].url);
+  assert.equal(scope.reasoning, "Mi interpretación");
+  assert.ok(!("code" in scope));
+  let passed;
+  await sponsoredTutor({scope, learner:"student", reply:(status,body)=>({status,...body}),
+    invites:{reserve:async()=>({status:"ok"}),sponsored:async()=>true,finish:async()=>{}},
+    account:{run:async()=>({response:{allowed:true,question:"¿Qué evidencia consulta la herramienta?"}})},
+    answer:async body=>{passed=body;return {ok:true};}});
+  assert.deepEqual(passed.selected, scope.selected);
+  assert.ok(!("reasoning" in passed));
+  assert.equal(passed.question, "¿Qué evidencia consulta la herramienta?");
+});

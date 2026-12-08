@@ -17,7 +17,7 @@ test("lesson identifiers are unique so a saved exercise opens the same lesson", 
   );
 });
 
-test("both languages have the same exercises and executable solutions", () => {
+test("both languages have the same exercises and answer keys", () => {
   for (const lesson of lessons) {
     const es = lesson.es;
     assert.ok(lesson.title && es?.title, lesson.url);
@@ -26,8 +26,16 @@ test("both languages have the same exercises and executable solutions", () => {
       assert.equal(lesson.tasks.length, es.tasks.length, lesson.url);
       lesson.tasks.forEach((task, i) => {
         assert.ok(task.name && es.tasks[i].name, lesson.url);
-        assert.equal(task.expected, es.tasks[i].expected, lesson.url);
-        assert.equal(task.solution, es.tasks[i].solution, lesson.url);
+        if (lesson.mode === "decisions") {
+          assert.equal(task.kind, es.tasks[i].kind);
+          assert.deepEqual(task.order ?? task.answer, es.tasks[i].order ?? es.tasks[i].answer);
+          assert.equal(task.options.length, es.tasks[i].options.length);
+        } else {
+          assert.equal(typeof task.expected, "string", lesson.url);
+          assert.equal(typeof task.solution, "string", lesson.url);
+          assert.equal(task.expected, es.tasks[i].expected, lesson.url);
+          assert.equal(task.solution, es.tasks[i].solution, lesson.url);
+        }
       });
     } else {
       for (const name of ["quiz", "extraQuiz"]) {
