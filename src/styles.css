@@ -3885,3 +3885,56 @@ body:not([data-screen="lesson"]) #side {
   .study-guide a { padding-block: .2rem; }
 }
 .study-focus strong { display: block; margin-bottom: .16rem; }
+
+#decisionOptions {
+  display: grid;
+  gap: .55rem;
+}
+#decisionOptions button, #undoStep {
+  min-height: 44px;
+  padding: .65rem .85rem;
+  border: 1px solid #b5baca;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.45;
+  text-align: start;
+}
+#decisionOptions button:hover:not(:disabled), #undoStep:hover:not(:disabled) {
+  border-color: var(--green);
+}
+#decisionOptions [aria-pressed="true"] {
+  background: #eef0ff;
+  border-color: var(--green);
+  box-shadow: inset 3px 0 var(--green);
+}
+#decisionOptions button:disabled, #undoStep:disabled {
+  color: var(--muted);
+  background: var(--paper);
+  border-style: dashed;
+}
+.decision-card button:focus-visible, .decision-card textarea:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+}
+#workflow, .reasoning {
+  margin-top: 1rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--line);
+}
+#workflow h3, .decision-card .quizmsg p { margin: .25rem 0; }
+#decisionOrder { padding-inline-start: 1.55rem; }
+#decisionOrder li { padding: .2rem .25rem; }
+.decision-card .quizcheck { min-height: 44px; }
+.reasoning summary { color: var(--green); font-weight: 600; cursor: pointer; }
+.reasoning label { display: block; margin: .75rem 0 .35rem; }
+.reasoning textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: .6rem;
+  border: 1px solid #aab0c2;
+  border-radius: 6px;
+  color: var(--ink);
+  font: inherit;
+}

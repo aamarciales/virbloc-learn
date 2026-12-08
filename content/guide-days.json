@@ -1,22 +1,82 @@
 {
-  "1-1": ["study-task-query", 0],
-  "1-2": ["study-task-query", 0],
-  "1-3": ["virbloc-tool-calls", 2],
-  "1-4": ["virbloc-session-memory", 0],
-  "1-5": ["study-task-query", 1],
-  "2-1": ["team-timebox", 1],
-  "2-2": ["study-evals", 0],
-  "2-3": ["virbloc-tool-calls", 1],
-  "2-4": ["virbloc-museum-concierge", 1],
-  "2-5": ["team-release", 1],
-  "3-1": ["study-evals", 0],
-  "3-2": ["virbloc-trace-pipeline", 0],
-  "3-3": ["virbloc-session-memory", 1],
-  "3-4": ["virbloc-agent-loop", 1],
-  "3-5": ["virbloc-agent-evals", 1],
-  "4-1": ["study-assistant-final", 1],
-  "4-2": ["team-handover", 0],
-  "4-3": ["virbloc-research-digest", 1],
-  "4-4": ["virbloc-agent-evals", 1],
-  "4-5": ["study-assistant-final", 2]
+  "1-1": [
+    "study-task-query",
+    0
+  ],
+  "1-2": [
+    "study-task-query",
+    1
+  ],
+  "1-3": [
+    "virbloc-tool-calls",
+    1
+  ],
+  "1-4": [
+    "virbloc-session-memory",
+    0
+  ],
+  "1-5": [
+    "study-task-query",
+    2
+  ],
+  "2-1": [
+    "team-timebox",
+    1
+  ],
+  "2-2": [
+    "study-evals",
+    2
+  ],
+  "2-3": [
+    "virbloc-museum-concierge",
+    0
+  ],
+  "2-4": [
+    "virbloc-museum-concierge",
+    1
+  ],
+  "2-5": [
+    "team-release",
+    1
+  ],
+  "3-1": [
+    "study-evals",
+    0
+  ],
+  "3-2": [
+    "virbloc-trace-pipeline",
+    0
+  ],
+  "3-3": [
+    "virbloc-session-memory",
+    2
+  ],
+  "3-4": [
+    "virbloc-agent-loop",
+    2
+  ],
+  "3-5": [
+    "virbloc-agent-evals",
+    2
+  ],
+  "4-1": [
+    "study-assistant-final",
+    0
+  ],
+  "4-2": [
+    "virbloc-workshop-followup",
+    0
+  ],
+  "4-3": [
+    "virbloc-research-digest",
+    1
+  ],
+  "4-4": [
+    "virbloc-agent-evals",
+    0
+  ],
+  "4-5": [
+    "study-assistant-final",
+    2
+  ]
 }

@@ -15,7 +15,7 @@ Select **Contribute** next to **Practice** and sign in with your Virbloc Learn e
 
 ## Where to edit
 
-- **Lessons and translations.** Each file in `content/courses/` represents a track. English content is paired with its translation in `es`. Preserve lesson identifiers and the order of existing exercises so saved progress stays valid. Append new exercises at the end. In the Python track, `video` holds the start and end of the segment in seconds.
+- **Lessons and translations.** Each file in `content/courses/` represents a track. English content is paired with its translation in `es`. Preserve lesson identifiers and the order of existing exercises so saved progress stays valid. Append new exercises at the end. In the Python track, `video` holds the start and end of the segment in seconds. For post-foundation cases, connect each decision, workflow and changed scenario to a specific reading section. Include a rationale in both languages.
 - **Interface.** The course player, styles, credits and browser Python worker are in `src/`. Test navigation on desktop and mobile.
 - **Tutor and sync.** The account, progress and tutor logic lives in `server/`. Use fictional records and your own test instance for account changes.
 - **Sources.** Credit the author and link to the relevant page or timestamp. Use original material or material that can be redistributed. [Dictionary credits](src/credits.html)
@@ -43,7 +43,7 @@ Selecciona **Contribuir** junto a **Práctica** e inicia sesión con tu correo d
 
 ### Dónde editar
 
-- **Lecciones y traducciones.** Los archivos de `content/courses/` agrupan las lecciones por ruta. Cada lección incluye el texto en inglés y su versión en `es`. Conserva los identificadores de las lecciones y el orden de los ejercicios existentes para que las personas mantengan su avance. Añade ejercicios al final de la lección. En la ruta de Python, `video` contiene el inicio y el final del tramo de YouTube en segundos.
+- **Lecciones y traducciones.** Los archivos de `content/courses/` agrupan las lecciones por ruta. Cada lección incluye el texto en inglés y su versión en `es`. Conserva los identificadores de las lecciones y el orden de los ejercicios existentes para que las personas mantengan su avance. Añade ejercicios al final de la lección. En la ruta de Python, `video` contiene el inicio y el final del tramo de YouTube en segundos. En los casos posteriores a Fundamentos, vincula cada decisión, flujo y cambio de escenario con una sección de lectura. Explica el criterio en ambos idiomas.
 - **Interfaz.** En `src/` están el reproductor, los estilos, los créditos y el proceso que ejecuta Python en el navegador. Prueba los cambios de navegación tanto en escritorio como en móvil.
 - **Tutor y sincronización.** En `server/` están la verificación de la sesión, el almacén de progreso y los ajustes del tutor. Usa datos ficticios y una instancia propia para las pruebas de cuenta.
 - **Fuentes.** Al incorporar otro recurso, enlaza al autor y a la página o al minuto pertinente. Usa ejemplos propios o material que permita su redistribución. La atribución del diccionario está en los [créditos](src/credits.html).

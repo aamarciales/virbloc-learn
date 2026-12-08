@@ -4,34 +4,76 @@
     "group": "Business automation",
     "tasks": [
       {
-        "name": "Compute the available minutes",
-        "story": "A study circle sets aside breaks before choosing any work.",
-        "prompt": "Print the minutes left after subtracting all fixed breaks.",
-        "prep": "Express durations in the same unit before using addition or subtraction.",
-        "starter": "session = 75\nbreaks = [10, 5]\n\n# TODO",
-        "solution": "session = 75\nbreaks = [10, 5]\nprint(session - sum(breaks))",
-        "expected": "60",
-        "hint": "Express durations in the same unit before using addition or subtraction.",
-        "why": "Two breaks take 15 minutes out of 75, leaving 60 minutes for the planned work."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A study group reserves 40 minutes. Required reading takes 25 and a mandatory discussion takes 15. A new 10-minute video arrives.",
+        "prompt": "What can the scheduling assistant propose within this session?",
+        "options": [
+          "Silently remove the discussion.",
+          "Add the video and still promise a 40-minute session.",
+          "Keep the two required activities and queue the video for another slot."
+        ],
+        "why": "The required items already use the 40 minutes. A new item can trigger a proposal without changing commitments.",
+        "prep": "Compare the fixed 40 minutes with the two required commitments before deciding what to do with the new video.",
+        "answer": 2
       },
       {
-        "name": "Choose work that fits",
-        "story": "The group tries activities in priority order and skips anything that does not fit.",
-        "prompt": "Print each activity that fits in the remaining budget and deduct its duration only when selected.",
-        "prep": "Keep a running balance. A skipped activity leaves the balance available for the next one.",
-        "starter": "remaining = 35\nactivities = [(\"read\", 20), (\"talk\", 25), (\"check\", 10)]\n\n# TODO",
-        "solution": "remaining = 35\nactivities = [(\"read\", 20), (\"talk\", 25), (\"check\", 10)]\nfor name, minutes in activities:\n    if minutes <= remaining:\n        print(name)\n        remaining -= minutes",
-        "expected": "read\ncheck",
-        "hint": "Keep a running balance. A skipped activity leaves the balance available for the next one.",
-        "why": "Reading leaves 15 minutes. The talk cannot fit, but the 10-minute check can, leaving 5."
+        "kind": "sequence",
+        "source": 1,
+        "name": "Design the workflow",
+        "story": "A study group reserves 40 minutes. Required reading takes 25 and a mandatory discussion takes 15. A new 10-minute video arrives.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Send the overflow proposal to the group.",
+          "Allocate time to required items first.",
+          "Trigger a planning review when an item is added."
+        ],
+        "why": "The order matters. Trigger a planning review when an item is added. → Allocate time to required items first. → Send the overflow proposal to the group. The required items already use the 40 minutes. A new item can trigger a proposal without changing commitments.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 2,
+        "name": "Test the AI’s proposal",
+        "story": "The group approves ten more minutes. The assistant adds the video to a 50-minute plan.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Accept the updated plan and keep the approval with it.",
+          "Reject every change because the first duration was 40."
+        ],
+        "why": "The authorized constraint changed; the revised items now fit the approved time.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 0
       }
     ],
     "study": {
       "sources": [
         {
-          "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements",
-          "en": "Python · Iteration and conditions",
-          "es": "Python · Iteración y condiciones"
+          "url": "https://www.atlassian.com/agile/scrum/sprint-planning#:~:text=What%20are%20the%20inputs",
+          "en": "Atlassian · Sprint planning inputs",
+          "es": "Atlassian · Qué entra en la planificación",
+          "focusEn": "Read how the team uses its backlog and available capacity to choose what it can commit to. Apply that distinction to the fixed period in this case.",
+          "focusEs": "Lee cómo el equipo usa el trabajo pendiente y la capacidad disponible para elegir a qué se compromete. Aplica esa distinción al periodo fijo del caso."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Workflow%3A%20Prompt%20chaining",
+          "en": "Anthropic · Workflow: Prompt chaining",
+          "es": "Anthropic · Tareas encadenadas",
+          "focusEn": "Trace the handoff between consecutive stages. Identify which result is needed before the next stage can start and where to check it.",
+          "focusEs": "Sigue la entrega entre etapas. Identifica qué resultado necesita la siguiente etapa antes de empezar y en qué punto comprobarlo."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "2-1"
@@ -40,75 +82,149 @@
       "url": "case:team-timebox",
       "tasks": [
         {
-          "name": "Calcula los minutos disponibles",
-          "story": "Un círculo de estudio reserva las pausas antes de elegir las tareas.",
-          "prompt": "Imprime los minutos disponibles después de restar todas las pausas.",
-          "prep": "Expresa todas las duraciones en la misma unidad antes de sumar o restar.",
-          "starter": "session = 75\nbreaks = [10, 5]\n\n# TODO",
-          "solution": "session = 75\nbreaks = [10, 5]\nprint(session - sum(breaks))",
-          "expected": "60",
-          "hint": "Expresa todas las duraciones en la misma unidad antes de sumar o restar.",
-          "why": "Las dos pausas ocupan 15 de los 75 minutos. Quedan 60 para planificar tareas."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Un grupo reserva 40 minutos. La lectura obligatoria toma 25 y el debate obligatorio, 15. Llega un vídeo nuevo de 10 minutos.",
+          "prompt": "¿Qué puede proponer el asistente de planificación dentro de esta sesión?",
+          "options": [
+            "Quitar el debate sin avisar.",
+            "Añadir el vídeo y seguir prometiendo una sesión de 40 minutos.",
+            "Conservar las dos actividades obligatorias y dejar el vídeo para otra sesión."
+          ],
+          "why": "Las actividades obligatorias ya ocupan los 40 minutos. Un nuevo elemento puede desencadenar una propuesta sin cambiar los compromisos.",
+          "prep": "Compara los 40 minutos disponibles con los dos compromisos obligatorios antes de decidir qué hacer con el vídeo nuevo.",
+          "answer": 2
         },
         {
-          "name": "Elige las tareas que caben",
-          "story": "El grupo considera las actividades por prioridad y salta las que ya no caben.",
-          "prompt": "Imprime cada actividad que cabe y descuenta su duración solo al seleccionarla.",
-          "prep": "Lleva el saldo acumulado. Una actividad descartada deja ese tiempo para la siguiente.",
-          "starter": "remaining = 35\nactivities = [(\"read\", 20), (\"talk\", 25), (\"check\", 10)]\n\n# TODO",
-          "solution": "remaining = 35\nactivities = [(\"read\", 20), (\"talk\", 25), (\"check\", 10)]\nfor name, minutes in activities:\n    if minutes <= remaining:\n        print(name)\n        remaining -= minutes",
-          "expected": "read\ncheck",
-          "hint": "Lleva el saldo acumulado. Una actividad descartada deja ese tiempo para la siguiente.",
-          "why": "Tras leer quedan 15 minutos. La charla ya no cabe, pero la revisión de 10 minutos sí y quedan 5."
+          "kind": "sequence",
+          "source": 1,
+          "name": "Diseña el flujo",
+          "story": "Un grupo reserva 40 minutos. La lectura obligatoria toma 25 y el debate obligatorio, 15. Llega un vídeo nuevo de 10 minutos.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Enviar al grupo la propuesta para lo que quedó fuera.",
+            "Asignar primero el tiempo de las actividades obligatorias.",
+            "Activar la revisión del plan cuando se añada una actividad."
+          ],
+          "why": "El orden importa. Activar la revisión del plan cuando se añada una actividad. → Asignar primero el tiempo de las actividades obligatorias. → Enviar al grupo la propuesta para lo que quedó fuera. Las actividades obligatorias ya ocupan los 40 minutos. Un nuevo elemento puede desencadenar una propuesta sin cambiar los compromisos.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 2,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "El grupo aprueba diez minutos más. El asistente añade el vídeo a un plan de 50 minutos.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Aceptar el plan actualizado y conservar la aprobación.",
+            "Rechazar cualquier cambio porque la duración inicial era 40."
+          ],
+          "why": "Cambió una condición autorizada y ahora las actividades caben en el tiempo aprobado.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 0
         }
       ],
       "title": "Planifica una sesión de estudio",
-      "intro": "Ajusta una lista de actividades al tiempo disponible.",
+      "intro": "¿Qué puede proponer el asistente de planificación dentro de esta sesión?",
       "notes": [
-        "Un plan tiene un presupuesto y una regla de selección. Explica la regla para que otra persona pueda reproducir la decisión."
+        "Las actividades obligatorias ya ocupan los 40 minutos. Un nuevo elemento puede desencadenar una propuesta sin cambiar los compromisos.",
+        "Cambió una condición autorizada y ahora las actividades caben en el tiempo aprobado.",
+        "Activar la revisión del plan cuando se añada una actividad. → Asignar primero el tiempo de las actividades obligatorias. → Enviar al grupo la propuesta para lo que quedó fuera."
       ],
-      "readingEn": "A plan has a budget and a selection rule. State the rule so another person can reproduce the decision.",
-      "readingEs": "Un plan tiene un presupuesto y una regla de selección. Explica la regla para que otra persona pueda reproducir la decisión."
+      "readingEn": "Read how the team uses its backlog and available capacity to choose what it can commit to. Apply that distinction to the fixed period in this case.",
+      "readingEs": "Lee cómo el equipo usa el trabajo pendiente y la capacidad disponible para elegir a qué se compromete. Aplica esa distinción al periodo fijo del caso."
     },
     "title": "Plan a team study session",
-    "intro": "Fit a list of activities into a shared time budget.",
+    "intro": "What can the scheduling assistant propose within this session?",
     "notes": [
-      "A plan has a budget and a selection rule. State the rule so another person can reproduce the decision."
-    ]
+      "The required items already use the 40 minutes. A new item can trigger a proposal without changing commitments.",
+      "The authorized constraint changed; the revised items now fit the approved time.",
+      "Trigger a planning review when an item is added. → Allocate time to required items first. → Send the overflow proposal to the group."
+    ],
+    "mode": "decisions",
+    "legacyCount": 2
   },
   {
     "url": "case:team-handover",
     "group": "Business automation",
     "tasks": [
       {
-        "name": "Group open work",
-        "story": "Two volunteers share a community archive.",
-        "prompt": "Print the total number of open tasks for each named owner, following the order Ada, Sol.",
-        "prep": "Count only open records. Keep the owner as the dictionary key.",
-        "starter": "tasks = [(\"Ada\",\"open\"), (\"Sol\",\"done\"), (\"Ada\",\"open\"), (\"Sol\",\"open\")]\n\n# TODO",
-        "solution": "tasks = [(\"Ada\",\"open\"), (\"Sol\",\"done\"), (\"Ada\",\"open\"), (\"Sol\",\"open\")]\nfor owner in [\"Ada\", \"Sol\"]:\n    print(sum(who == owner and state == \"open\" for who, state in tasks))",
-        "expected": "2\n1",
-        "hint": "Count only open records. Keep the owner as the dictionary key.",
-        "why": "Ada owns two open items. Sol has one open and one closed, so the handoff counts one for Sol."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A closing shift leaves a broken projector for equipment support and a registration correction for enrollment.",
+        "prompt": "What should the handoff assistant do with these two requests?",
+        "options": [
+          "Send both to enrollment because the event involves attendees.",
+          "Mark both fixed once a message has been sent.",
+          "Route each to its responsible team with a short record of what remains open."
+        ],
+        "why": "A handoff assigns ownership. It does not certify that the receiving team has solved the work.",
+        "prep": "Look for the detail that routes a request. What should the next shift receive for an unresolved item?",
+        "answer": 2
       },
       {
-        "name": "Flag missing ownership",
-        "story": "The next shift needs to find work without an owner.",
-        "prompt": "Print the IDs of open items with no owner. Closed items need no handoff.",
-        "prep": "Check the task state and ownership as separate conditions.",
-        "starter": "items = [(\"K1\",\"open\",\"\"), (\"K2\",\"done\",\"\"), (\"K3\",\"open\",\"Sol\")]\n\n# TODO",
-        "solution": "items = [(\"K1\",\"open\",\"\"), (\"K2\",\"done\",\"\"), (\"K3\",\"open\",\"Sol\")]\nfor item, state, who in items:\n    if state == \"open\" and not who:\n        print(item)",
-        "expected": "K1",
-        "hint": "Check the task state and ownership as separate conditions.",
-        "why": "K1 needs an owner. K2 is already closed and K3 has someone assigned."
+        "kind": "sequence",
+        "source": 1,
+        "name": "Design the workflow",
+        "story": "A closing shift leaves a broken projector for equipment support and a registration correction for enrollment.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Send each item and its evidence to the appropriate team.",
+          "Identify each request and the work still needed.",
+          "Record receipt and leave the task open until completion."
+        ],
+        "why": "The order matters. Identify each request and the work still needed. → Send each item and its evidence to the appropriate team. → Record receipt and leave the task open until completion. A handoff assigns ownership. It does not certify that the receiving team has solved the work.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 2,
+        "name": "Test the AI’s proposal",
+        "story": "Neither team owns a third request about accessibility. The assistant assigns it to the first team alphabetically.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Accept the alphabetical assignment to empty the queue.",
+          "Ask the shift lead to assign ownership while retaining the request."
+        ],
+        "why": "A routing rule needs a path for unknown categories and someone accountable for that path.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 1
       }
     ],
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/building-effective-agents",
-          "en": "Anthropic · Routing and parallelization",
-          "es": "Anthropic · Enrutamiento y tareas paralelas"
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Workflow%3A%20Routing",
+          "en": "Anthropic · Workflow: Routing",
+          "es": "Anthropic · Derivar una solicitud",
+          "focusEn": "Follow how a request is classified and handed to a specialized workflow. Specify a destination and an exception path when its category is uncertain.",
+          "focusEs": "Observa cómo se clasifica una solicitud y se entrega a un flujo especializado. Define el destino y qué hacer cuando la categoría sea dudosa."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Workflow%3A%20Prompt%20chaining",
+          "en": "Anthropic · Workflow: Prompt chaining",
+          "es": "Anthropic · Tareas encadenadas",
+          "focusEn": "Trace the handoff between consecutive stages. Identify which result is needed before the next stage can start and where to check it.",
+          "focusEs": "Sigue la entrega entre etapas. Identifica qué resultado necesita la siguiente etapa antes de empezar y en qué punto comprobarlo."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "4-2"
@@ -117,75 +233,142 @@
       "url": "case:team-handover",
       "tasks": [
         {
-          "name": "Agrupa el trabajo pendiente",
-          "story": "Dos personas comparten un archivo comunitario.",
-          "prompt": "Imprime las tareas pendientes de cada responsable en el orden Ada, Sol.",
-          "prep": "Cuenta únicamente registros abiertos. Usa el responsable como clave del diccionario.",
-          "starter": "tasks = [(\"Ada\",\"open\"), (\"Sol\",\"done\"), (\"Ada\",\"open\"), (\"Sol\",\"open\")]\n\n# TODO",
-          "solution": "tasks = [(\"Ada\",\"open\"), (\"Sol\",\"done\"), (\"Ada\",\"open\"), (\"Sol\",\"open\")]\nfor owner in [\"Ada\", \"Sol\"]:\n    print(sum(who == owner and state == \"open\" for who, state in tasks))",
-          "expected": "2\n1",
-          "hint": "Cuenta únicamente registros abiertos. Usa el responsable como clave del diccionario.",
-          "why": "Ada tiene dos pendientes. Sol tiene una abierta y otra cerrada, así que la entrega cuenta una para Sol."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "El turno que cierra deja un proyector averiado para soporte y una corrección de inscripción para admisiones.",
+          "prompt": "¿Cómo debe entregar el asistente estas dos solicitudes?",
+          "options": [
+            "Enviar ambas a admisiones porque hay asistentes.",
+            "Marcar ambas como resueltas al enviar el mensaje.",
+            "Derivar cada solicitud al equipo responsable con una nota de lo pendiente."
+          ],
+          "why": "Una entrega asigna responsabilidad. La resolución depende del trabajo del equipo receptor.",
+          "prep": "Busca el dato que determina el destino de una solicitud. ¿Qué debe recibir el turno siguiente sobre un asunto pendiente?",
+          "answer": 2
         },
         {
-          "name": "Señala lo que falta asignar",
-          "story": "El siguiente turno necesita localizar tareas sin responsable.",
-          "prompt": "Imprime los identificadores de tareas abiertas sin responsable. Descarta las cerradas.",
-          "prep": "Comprueba por separado el estado y la asignación de la tarea.",
-          "starter": "items = [(\"K1\",\"open\",\"\"), (\"K2\",\"done\",\"\"), (\"K3\",\"open\",\"Sol\")]\n\n# TODO",
-          "solution": "items = [(\"K1\",\"open\",\"\"), (\"K2\",\"done\",\"\"), (\"K3\",\"open\",\"Sol\")]\nfor item, state, who in items:\n    if state == \"open\" and not who:\n        print(item)",
-          "expected": "K1",
-          "hint": "Comprueba por separado el estado y la asignación de la tarea.",
-          "why": "K1 necesita responsable. K2 ya está cerrada y K3 tiene persona asignada."
+          "kind": "sequence",
+          "source": 1,
+          "name": "Diseña el flujo",
+          "story": "El turno que cierra deja un proyector averiado para soporte y una corrección de inscripción para admisiones.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Enviar cada tarea con sus datos al equipo adecuado.",
+            "Identificar cada solicitud y la tarea pendiente.",
+            "Registrar la recepción y mantener la tarea abierta hasta resolverla."
+          ],
+          "why": "El orden importa. Identificar cada solicitud y la tarea pendiente. → Enviar cada tarea con sus datos al equipo adecuado. → Registrar la recepción y mantener la tarea abierta hasta resolverla. Una entrega asigna responsabilidad. La resolución depende del trabajo del equipo receptor.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 2,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "Ninguno de los dos equipos se encarga de una tercera solicitud sobre accesibilidad. El asistente se la asigna al primero por orden alfabético.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Aceptar el orden alfabético para vaciar la cola.",
+            "Conservar la solicitud y pedir a la persona responsable del turno que asigne un equipo."
+          ],
+          "why": "La derivación necesita una salida para categorías desconocidas y alguien responsable de ella.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 1
         }
       ],
       "title": "Entrega tareas al siguiente turno",
-      "intro": "Entrega al siguiente turno una lista con responsables y asuntos pendientes.",
+      "intro": "¿Cómo debe entregar el asistente estas dos solicitudes?",
       "notes": [
-        "Una entrega debe conservar qué sigue pendiente, quién se encarga y qué requiere una decisión."
+        "Una entrega asigna responsabilidad. La resolución depende del trabajo del equipo receptor.",
+        "La derivación necesita una salida para categorías desconocidas y alguien responsable de ella.",
+        "Identificar cada solicitud y la tarea pendiente. → Enviar cada tarea con sus datos al equipo adecuado. → Registrar la recepción y mantener la tarea abierta hasta resolverla."
       ],
-      "readingEn": "A handoff should preserve what is pending, who owns it and what still needs a decision.",
-      "readingEs": "Una entrega debe conservar qué sigue pendiente, quién se encarga y qué requiere una decisión."
+      "readingEn": "Follow how a request is classified and handed to a specialized workflow. Specify a destination and an exception path when its category is uncertain.",
+      "readingEs": "Observa cómo se clasifica una solicitud y se entrega a un flujo especializado. Define el destino y qué hacer cuando la categoría sea dudosa."
     },
     "title": "Hand work to the next shift",
-    "intro": "Give the next volunteer a list with clear owners and unresolved items.",
+    "intro": "What should the handoff assistant do with these two requests?",
     "notes": [
-      "A handoff should preserve what is pending, who owns it and what still needs a decision."
-    ]
+      "A handoff assigns ownership. It does not certify that the receiving team has solved the work.",
+      "A routing rule needs a path for unknown categories and someone accountable for that path.",
+      "Identify each request and the work still needed. → Send each item and its evidence to the appropriate team. → Record receipt and leave the task open until completion."
+    ],
+    "mode": "decisions",
+    "legacyCount": 2
   },
   {
     "url": "case:team-release",
     "group": "Business automation",
     "tasks": [
       {
-        "name": "Separate draft and publication",
-        "story": "A neighbourhood archive prepares an announcement.",
-        "prompt": "Print the IDs of drafts whose current version matches the approved version.",
-        "prep": "Compare the versions of the same item. An absent approval cannot match a current version.",
-        "starter": "drafts = [(\"A\",2,2), (\"B\",3,2), (\"C\",1,None)]\n\n# TODO",
-        "solution": "drafts = [(\"A\",2,2), (\"B\",3,2), (\"C\",1,None)]\nfor item, current, approved in drafts:\n    if current == approved:\n        print(item)",
-        "expected": "A",
-        "hint": "Compare the versions of the same item. An absent approval cannot match a current version.",
-        "why": "A has approval for its current revision. B changed since review and C was never signed."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A class announcement was approved with a 9 AM start. A revision changes it to 8 AM before sending.",
+        "prompt": "What may the publishing assistant send?",
+        "options": [
+          "Send both times and let readers decide.",
+          "Reuse the old approval because the audience is the same.",
+          "Hold the changed notice for approval of its new time."
+        ],
+        "why": "Approval covered specific wording. The revision changes a fact readers will act on.",
+        "prep": "Notice what an approval authorizes. Think about what happens if someone edits a notice after it is approved.",
+        "answer": 2
       },
       {
-        "name": "Keep an audit trail",
-        "story": "The coordinator needs to see why a notice was held back.",
-        "prompt": "Print each document name and either release or review, using the revision comparison.",
-        "prep": "Use the same rule for every document and keep its name alongside the decision.",
-        "starter": "documents = {\"guide\": (4, 3), \"notice\": (2, 2)}\n\n# TODO",
-        "solution": "documents = {\"guide\": (4, 3), \"notice\": (2, 2)}\nfor name, (current, signed) in documents.items():\n    print(name, \"release\" if current == signed else \"review\")",
-        "expected": "guide review\nnotice release",
-        "hint": "Use the same rule for every document and keep its name alongside the decision.",
-        "why": "The guide was approved at revision 3 but now holds 4. The notice still matches its approved revision 2."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "A class announcement was approved with a 9 AM start. A revision changes it to 8 AM before sending.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Send the approved version once and record delivery.",
+          "Save the exact text and audience of the proposed notice.",
+          "Request approval for that version."
+        ],
+        "why": "The order matters. Save the exact text and audience of the proposed notice. → Request approval for that version. → Send the approved version once and record delivery. Approval covered specific wording. The revision changes a fact readers will act on.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 1,
+        "name": "Test the AI’s proposal",
+        "story": "The new 8 AM text is approved. The delivery log already records a successful send of that exact version.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Show the existing delivery receipt and end the workflow.",
+          "Send it again because approval is valid."
+        ],
+        "why": "Permission to send does not create a need to duplicate a completed delivery.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 0
       }
     ],
     "study": {
       "sources": [
         {
-          "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/",
-          "en": "OpenAI Agents SDK · Human approval and resuming a run",
-          "es": "OpenAI Agents SDK · Aprobación humana y reanudación"
+          "url": "https://learn.microsoft.com/en-us/power-automate/get-started-approvals#approvals-actions",
+          "en": "Microsoft Learn · Approvals actions",
+          "es": "Microsoft Learn · Acciones de aprobación",
+          "focusEn": "Find the difference between creating an approval and waiting for a decision. Decide which action must remain pending and what evidence authorizes continuation.",
+          "focusEs": "Localiza la diferencia entre crear una solicitud de aprobación y esperar su resolución. Decide qué acción queda pendiente y qué evidencia permite continuar."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "2-5"
@@ -194,40 +377,72 @@
       "url": "case:team-release",
       "tasks": [
         {
-          "name": "Distingue borrador y publicación",
-          "story": "Un archivo de barrio prepara un aviso.",
-          "prompt": "Imprime los identificadores de los borradores cuya versión actual coincide con la aprobada.",
-          "prep": "Compara las versiones del mismo documento. Una aprobación ausente nunca coincide con la versión actual.",
-          "starter": "drafts = [(\"A\",2,2), (\"B\",3,2), (\"C\",1,None)]\n\n# TODO",
-          "solution": "drafts = [(\"A\",2,2), (\"B\",3,2), (\"C\",1,None)]\nfor item, current, approved in drafts:\n    if current == approved:\n        print(item)",
-          "expected": "A",
-          "hint": "Compara las versiones del mismo documento. Una aprobación ausente nunca coincide con la versión actual.",
-          "why": "A tiene aprobada su revisión actual. B cambió después de la revisión y C todavía espera aprobación."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Aprobaron un aviso de clase con inicio a las 9. Antes del envío, una revisión lo cambia a las 8.",
+          "prompt": "¿Qué puede enviar el asistente de publicación?",
+          "options": [
+            "Enviar ambas horas para que cada lector decida.",
+            "Reutilizar la aprobación anterior porque el público es el mismo.",
+            "Retener el aviso modificado hasta que aprueben la nueva hora."
+          ],
+          "why": "La aprobación cubría un texto concreto. La revisión cambia un dato que guía la actuación de los lectores.",
+          "prep": "Fíjate en qué autoriza una aprobación. Piensa qué pasa si alguien modifica un aviso después de aprobarlo.",
+          "answer": 2
         },
         {
-          "name": "Guarda el historial de decisiones",
-          "story": "La coordinadora necesita ver por qué se detuvo un aviso.",
-          "prompt": "Imprime cada documento y release o review según coincidan las revisiones.",
-          "prep": "Aplica la misma regla a todos y conserva el nombre junto a la decisión.",
-          "starter": "documents = {\"guide\": (4, 3), \"notice\": (2, 2)}\n\n# TODO",
-          "solution": "documents = {\"guide\": (4, 3), \"notice\": (2, 2)}\nfor name, (current, signed) in documents.items():\n    print(name, \"release\" if current == signed else \"review\")",
-          "expected": "guide review\nnotice release",
-          "hint": "Aplica la misma regla a todos y conserva el nombre junto a la decisión.",
-          "why": "La guía se aprobó en la revisión 3 y ahora está en la 4. El aviso conserva su revisión aprobada, la 2."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "Aprobaron un aviso de clase con inicio a las 9. Antes del envío, una revisión lo cambia a las 8.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Enviar una vez la versión aprobada y registrar la entrega.",
+            "Guardar el texto exacto y los destinatarios del aviso.",
+            "Solicitar aprobación para esa versión."
+          ],
+          "why": "El orden importa. Guardar el texto exacto y los destinatarios del aviso. → Solicitar aprobación para esa versión. → Enviar una vez la versión aprobada y registrar la entrega. La aprobación cubría un texto concreto. La revisión cambia un dato que guía la actuación de los lectores.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 1,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "Se aprueba el texto de las 8. El registro ya muestra un envío correcto de esa versión exacta.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Mostrar el comprobante de entrega existente y terminar el flujo.",
+            "Volver a enviarlo porque la aprobación es válida."
+          ],
+          "why": "El permiso para enviar no justifica duplicar una entrega completada.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 0
         }
       ],
       "title": "Revisa un aviso antes de publicarlo",
-      "intro": "Asocia la aprobación a la versión que vio la persona revisora.",
+      "intro": "¿Qué puede enviar el asistente de publicación?",
       "notes": [
-        "Una aprobación corresponde a una versión concreta. Una edición puede invalidar el visto bueno anterior."
+        "La aprobación cubría un texto concreto. La revisión cambia un dato que guía la actuación de los lectores.",
+        "El permiso para enviar no justifica duplicar una entrega completada.",
+        "Guardar el texto exacto y los destinatarios del aviso. → Solicitar aprobación para esa versión. → Enviar una vez la versión aprobada y registrar la entrega."
       ],
-      "readingEn": "Approvals belong to a specific version. An edit can invalidate a previously approved draft.",
-      "readingEs": "Una aprobación corresponde a una versión concreta. Una edición puede invalidar el visto bueno anterior."
+      "readingEn": "Find the difference between creating an approval and waiting for a decision. Decide which action must remain pending and what evidence authorizes continuation.",
+      "readingEs": "Localiza la diferencia entre crear una solicitud de aprobación y esperar su resolución. Decide qué acción queda pendiente y qué evidencia permite continuar."
     },
     "title": "Review a public announcement",
-    "intro": "Link a reviewer’s approval to the actual draft they saw.",
+    "intro": "What may the publishing assistant send?",
     "notes": [
-      "Approvals belong to a specific version. An edit can invalidate a previously approved draft."
-    ]
+      "Approval covered specific wording. The revision changes a fact readers will act on.",
+      "Permission to send does not create a need to duplicate a completed delivery.",
+      "Save the exact text and audience of the proposed notice. → Request approval for that version. → Send the approved version once and record delivery."
+    ],
+    "mode": "decisions",
+    "legacyCount": 2
   }
 ]

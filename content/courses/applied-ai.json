@@ -4,34 +4,76 @@
     "group": "Applied AI cases",
     "tasks": [
       {
-        "name": "Find the pending minutes",
-        "story": "Your study group keeps estimated minutes and status for each task.",
-        "prompt": "Print the total minutes for pending study tasks. Ignore tasks in other projects or statuses.",
-        "prep": "Inspect each tuple in order. Two conditions must hold before its minutes enter the sum.",
-        "starter": "tasks = [(\"study\", \"pending\", 30), (\"study\", \"done\", 10), (\"art\", \"pending\", 20)]\n\n# TODO",
-        "solution": "tasks = [(\"study\", \"pending\", 30), (\"study\", \"done\", 10), (\"art\", \"pending\", 20)]\nprint(sum(minutes for project, state, minutes in tasks if project == \"study\" and state == \"pending\"))",
-        "expected": "30",
-        "hint": "Inspect each tuple in order. Two conditions must hold before its minutes enter the sum.",
-        "why": "Only the first row meets both conditions, so 30 is traceable to one pending task."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "The task list shows study, pending, 30 minutes; study, done, 10; art, pending, 20.",
+        "prompt": "Which source should answer “How much study time is still pending?”",
+        "options": [
+          "Ask the model to estimate the duration from the names.",
+          "Ask a read-only tool for study tasks marked pending.",
+          "Add all unfinished tasks across projects."
+        ],
+        "why": "Only the first row meets both conditions. Its 30 minutes can be traced to the list.",
+        "prep": "As you read, decide who should identify the project and status and who can verify the time.",
+        "answer": 1
       },
       {
-        "name": "Check a changed record",
-        "story": "A teammate finished one task after the first query.",
-        "prompt": "Write pending(rows). Print the total, update the first state to done, and print the new total.",
-        "prep": "Run the same filter on both versions. A stored answer describes yesterday’s list.",
-        "starter": "tasks = [{\"state\":\"pending\", \"min\":30}, {\"state\":\"pending\", \"min\":15}]\n\n# TODO",
-        "solution": "tasks = [{\"state\":\"pending\", \"min\":30}, {\"state\":\"pending\", \"min\":15}]\ndef pending(rows):\n    return sum(r[\"min\"] for r in rows if r[\"state\"] == \"pending\")\nprint(pending(tasks))\ntasks[0][\"state\"] = \"done\"\nprint(pending(tasks))",
-        "expected": "45\n15",
-        "hint": "Run the same filter on both versions. A stored answer describes yesterday’s list.",
-        "why": "Both rows start pending (45). Completing the first leaves 15 and the same function reads the change."
+        "kind": "sequence",
+        "source": 1,
+        "name": "Design the workflow",
+        "story": "The task list shows study, pending, 30 minutes; study, done, 10; art, pending, 20.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Report the minutes and identify the row counted.",
+          "Consult the current list with both filters.",
+          "Identify the project and the required status."
+        ],
+        "why": "The order matters. Identify the project and the required status. → Consult the current list with both filters. → Report the minutes and identify the row counted. Only the first row meets both conditions. Its 30 minutes can be traced to the list.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 2,
+        "name": "Test the AI’s proposal",
+        "story": "The first row now says 45 minutes. The assistant repeats yesterday’s answer of 30.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Ask it to read the current list and report 45.",
+          "Accept 30 because neither filter changed."
+        ],
+        "why": "The selection rule stayed the same, but the selected record changed.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 0
       }
     ],
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/building-effective-agents",
-          "en": "Anthropic · The augmented LLM and its tools",
-          "es": "Anthropic · El modelo y sus herramientas"
+          "url": "https://www.anthropic.com/engineering/building-effective-agents#:~:text=Building%20block%3A%20The%20augmented%20LLM",
+          "en": "Anthropic · Building block: The augmented LLM",
+          "es": "Anthropic · El modelo y sus herramientas",
+          "focusEn": "Follow the diagram from a question to a tool and back. The model requests an operation. The tool supplies information the model could not verify on its own.",
+          "focusEs": "Sigue en el diagrama el camino de la pregunta a la herramienta y de vuelta. El modelo pide una operación. La herramienta aporta información que el modelo no podría verificar por sí solo."
+        },
+        {
+          "url": "https://google.github.io/adk-docs/agents/llm-agents/#equip-the-agent-with-tools",
+          "en": "Google ADK · Equip the agent with tools",
+          "es": "Google ADK · Cómo equipar al agente con herramientas",
+          "focusEn": "Read the explanation above the code example. Identify which capability the tool provides, what the agent must supply and how its instructions govern use.",
+          "focusEs": "Lee la explicación que precede al ejemplo técnico. Identifica qué capacidad aporta la herramienta, qué necesita recibir y qué instrucciones guían su uso."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "1-1"
@@ -40,85 +82,142 @@
       "url": "case:study-task-query",
       "tasks": [
         {
-          "name": "Busca los minutos pendientes",
-          "story": "Tu grupo registra los minutos previstos y el estado de cada tarea.",
-          "prompt": "Imprime el total de minutos de estudio pendientes. Descarta los otros proyectos y estados.",
-          "prep": "Lee los campos de cada tupla en orden. Los minutos solo entran en la suma cuando se cumplen dos condiciones.",
-          "starter": "tasks = [(\"study\", \"pending\", 30), (\"study\", \"done\", 10), (\"art\", \"pending\", 20)]\n\n# TODO",
-          "solution": "tasks = [(\"study\", \"pending\", 30), (\"study\", \"done\", 10), (\"art\", \"pending\", 20)]\nprint(sum(minutes for project, state, minutes in tasks if project == \"study\" and state == \"pending\"))",
-          "expected": "30",
-          "hint": "Lee los campos de cada tupla en orden. Los minutos solo entran en la suma cuando se cumplen dos condiciones.",
-          "why": "Solo la primera fila cumple ambas condiciones. Los 30 minutos se pueden rastrear hasta una tarea pendiente."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "La lista contiene estudio pendiente, 30 minutos; estudio terminado, 10; arte pendiente, 20.",
+          "prompt": "¿Qué fuente debe responder «cuánto tiempo de estudio queda pendiente»?",
+          "options": [
+            "Pedir al modelo una estimación a partir de los nombres.",
+            "Pedir a una herramienta de consulta las tareas de estudio pendientes.",
+            "Sumar todas las tareas pendientes de todos los proyectos."
+          ],
+          "why": "Solo la primera fila cumple ambas condiciones. Sus 30 minutos se pueden comprobar en la lista.",
+          "prep": "Mientras lees, decide quién identifica el proyecto y el estado y quién puede comprobar los minutos.",
+          "answer": 1
         },
         {
-          "name": "Comprueba un cambio en los datos",
-          "story": "Una compañera terminó una tarea después de la primera consulta.",
-          "prompt": "Define pending(rows). Imprime el total, cambia el primer estado a done y vuelve a calcularlo.",
-          "prep": "Aplica el mismo filtro a las dos versiones. Una respuesta guardada describe la lista anterior.",
-          "starter": "tasks = [{\"state\":\"pending\", \"min\":30}, {\"state\":\"pending\", \"min\":15}]\n\n# TODO",
-          "solution": "tasks = [{\"state\":\"pending\", \"min\":30}, {\"state\":\"pending\", \"min\":15}]\ndef pending(rows):\n    return sum(r[\"min\"] for r in rows if r[\"state\"] == \"pending\")\nprint(pending(tasks))\ntasks[0][\"state\"] = \"done\"\nprint(pending(tasks))",
-          "expected": "45\n15",
-          "hint": "Aplica el mismo filtro a las dos versiones. Una respuesta guardada describe la lista anterior.",
-          "why": "Las dos filas suman 45 pendientes. Al completar la primera quedan 15 y la misma función lee el cambio."
+          "kind": "sequence",
+          "source": 1,
+          "name": "Diseña el flujo",
+          "story": "La lista contiene estudio pendiente, 30 minutos; estudio terminado, 10; arte pendiente, 20.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Dar los minutos e identificar la fila que se contó.",
+            "Consultar la lista actual aplicando ambos filtros.",
+            "Identificar el proyecto y el estado solicitado."
+          ],
+          "why": "El orden importa. Identificar el proyecto y el estado solicitado. → Consultar la lista actual aplicando ambos filtros. → Dar los minutos e identificar la fila que se contó. Solo la primera fila cumple ambas condiciones. Sus 30 minutos se pueden comprobar en la lista.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 2,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "La primera fila ahora dice 45 minutos. El asistente repite la respuesta de ayer, 30.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Pedir que consulte la lista actual e informe de los 45.",
+            "Aceptar 30 porque los filtros siguen siendo los mismos."
+          ],
+          "why": "La regla de selección sigue igual, pero cambió el registro seleccionado.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 0
         }
       ],
       "title": "Consulta una lista de tareas",
-      "intro": "Convierte una petición sobre tiempo de estudio en una consulta que puedas comprobar.",
+      "intro": "¿Qué fuente debe responder «cuánto tiempo de estudio queda pendiente»?",
       "notes": [
-        "Un modelo puede interpretar la pregunta. Una herramienta de consulta aplica filtros explícitos y devuelve los datos que respaldan la respuesta."
+        "Solo la primera fila cumple ambas condiciones. Sus 30 minutos se pueden comprobar en la lista.",
+        "La regla de selección sigue igual, pero cambió el registro seleccionado.",
+        "Identificar el proyecto y el estado solicitado. → Consultar la lista actual aplicando ambos filtros. → Dar los minutos e identificar la fila que se contó."
       ],
-      "readingEn": "A model can interpret a question. A lookup tool applies explicit filters and returns the underlying values.",
-      "readingEs": "Un modelo puede interpretar la pregunta. Una herramienta de consulta aplica filtros explícitos y devuelve los datos que respaldan la respuesta."
+      "readingEn": "Follow the diagram from a question to a tool and back. The model requests an operation. The tool supplies information the model could not verify on its own.",
+      "readingEs": "Sigue en el diagrama el camino de la pregunta a la herramienta y de vuelta. El modelo pide una operación. La herramienta aporta información que el modelo no podría verificar por sí solo."
     },
     "title": "Query a task list",
-    "intro": "Turn a request for study time into a lookup you can verify.",
+    "intro": "Which source should answer “How much study time is still pending?”",
     "notes": [
-      "A model can interpret a question. A lookup tool applies explicit filters and returns the underlying values."
-    ]
+      "Only the first row meets both conditions. Its 30 minutes can be traced to the list.",
+      "The selection rule stayed the same, but the selected record changed.",
+      "Identify the project and the required status. → Consult the current list with both filters. → Report the minutes and identify the row counted."
+    ],
+    "mode": "decisions",
+    "legacyCount": 2
   },
   {
     "url": "case:study-labels",
     "group": "Applied AI cases",
     "tasks": [
       {
-        "name": "Learn a word from each example",
-        "story": "A librarian marks a distinctive keyword and a shelf on each training card.",
-        "prompt": "Build a dictionary from the labelled pairs. Print the predicted shelf for orbit and review for the unseen word tide.",
-        "prep": "Separate the input word from its assigned label. A missing word needs an explicit default.",
-        "starter": "training = [(\"orbit\", \"science\"), (\"sonnet\", \"arts\")]\nnew_words = [\"orbit\", \"tide\"]\n\n# TODO",
-        "solution": "training = [(\"orbit\", \"science\"), (\"sonnet\", \"arts\")]\nnew_words = [\"orbit\", \"tide\"]\nshelves = dict(training)\nfor word in new_words:\n    print(shelves.get(word, \"review\"))",
-        "expected": "science\nreview",
-        "hint": "Separate the input word from its assigned label. A missing word needs an explicit default.",
-        "why": "Orbit was labelled science in training. An unseen word needs review because these examples give the lookup no evidence about it."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A tutor labels notes as “question” or “reminder”. All eight labelled examples are questions.",
+        "prompt": "What would make this training set useful for both labels?",
+        "options": [
+          "Copy the eight questions until there are eighty examples.",
+          "Include labelled reminders and hold back unseen examples of both types.",
+          "Test performance only on the examples used to teach it."
+        ],
+        "why": "A classifier needs examples of the distinctions it must learn. Repeats add no evidence about reminders.",
+        "prep": "Find what makes an example useful for learning a label. Look for that property in the sample notes.",
+        "answer": 1
       },
       {
-        "name": "Check held-out labels",
-        "story": "A reviewer gives the correct shelves for three new notes.",
-        "prompt": "Print how many predictions match the human labels, followed by the number evaluated on a new line.",
-        "prep": "Compare pairs for the same record. Training accuracy tells you little about unseen notes.",
-        "starter": "predicted = [\"arts\", \"science\", \"review\"]\nactual = [\"arts\", \"arts\", \"science\"]\n\n# TODO",
-        "solution": "predicted = [\"arts\", \"science\", \"review\"]\nactual = [\"arts\", \"arts\", \"science\"]\nprint(sum(a == b for a, b in zip(predicted, actual)))\nprint(len(actual))",
-        "expected": "1\n3",
-        "hint": "Compare pairs for the same record. Training accuracy tells you little about unseen notes.",
-        "why": "Only the arts prediction in the first position agrees with its reference. One match in three is the observed result for this small test set."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "A tutor labels notes as “question” or “reminder”. All eight labelled examples are questions.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Check predictions against labels on the reserved notes.",
+          "Define both labels with an example of each.",
+          "Teach with a labelled set that covers both labels."
+        ],
+        "why": "The order matters. Define both labels with an example of each. → Teach with a labelled set that covers both labels. → Check predictions against labels on the reserved notes. A classifier needs examples of the distinctions it must learn. Repeats add no evidence about reminders.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 1,
+        "name": "Test the AI’s proposal",
+        "story": "On ten unseen notes the model gets every question right and misses all three reminders.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Approve it because seven correct answers are a majority.",
+          "Investigate reminders before using the sorter for both labels."
+        ],
+        "why": "Seven out of ten hides zero out of three for a label the user needs.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 1
       }
     ],
     "study": {
       "sources": [
         {
-          "url": "https://www.ibm.com/think/topics/classification-machine-learning",
-          "en": "IBM · Classification and labelled examples",
-          "es": "IBM · Clasificación y ejemplos etiquetados"
+          "url": "https://www.ibm.com/think/topics/classification-machine-learning#:~:text=What%20are%20classification%20models%3F",
+          "en": "IBM · What are classification models?",
+          "es": "IBM · Cómo funciona un clasificador",
+          "focusEn": "Identify the observed features, the labels and the examples used to learn their relationship. Test it on a case whose correct label is already known.",
+          "focusEs": "Identifica los rasgos observados, las etiquetas y los ejemplos con que se aprende la relación. Compruébala con un caso cuya etiqueta correcta ya conozcas."
         },
         {
-          "url": "https://cognitiveclass.ai/courses/machine-learning-with-python",
-          "en": "Cognitive Class · Machine Learning with Python, classification module",
-          "es": "Cognitive Class · Machine Learning with Python, módulo de clasificación"
-        },
-        {
-          "url": "https://skillsbuild.org/learning-catalog/university-catalog?q=Artificial+Intelligence+Fundamentals",
-          "en": "IBM SkillsBuild · Artificial Intelligence Fundamentals",
-          "es": "IBM SkillsBuild · Fundamentos de inteligencia artificial"
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ]
     },
@@ -126,75 +225,142 @@
       "url": "case:study-labels",
       "tasks": [
         {
-          "name": "Aprende una palabra por ejemplo",
-          "story": "En cada ficha de entrenamiento se marca una palabra distintiva y su carpeta.",
-          "prompt": "Construye un diccionario con los pares etiquetados. Imprime la carpeta de orbit y review para la palabra nueva tide.",
-          "prep": "Distingue la palabra de entrada de su etiqueta. Elige un valor por defecto para una palabra desconocida.",
-          "starter": "training = [(\"orbit\", \"science\"), (\"sonnet\", \"arts\")]\nnew_words = [\"orbit\", \"tide\"]\n\n# TODO",
-          "solution": "training = [(\"orbit\", \"science\"), (\"sonnet\", \"arts\")]\nnew_words = [\"orbit\", \"tide\"]\nshelves = dict(training)\nfor word in new_words:\n    print(shelves.get(word, \"review\"))",
-          "expected": "science\nreview",
-          "hint": "Distingue la palabra de entrada de su etiqueta. Elige un valor por defecto para una palabra desconocida.",
-          "why": "Orbit recibió la etiqueta science en el entrenamiento. Una palabra nueva pasa a revisión porque los ejemplos no aportan evidencia sobre ella."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Un tutor etiqueta notas como «pregunta» o «recordatorio». Los ocho ejemplos etiquetados son preguntas.",
+          "prompt": "¿Qué haría que este conjunto sirviera para aprender las dos etiquetas?",
+          "options": [
+            "Copiar las ocho preguntas hasta tener ochenta ejemplos.",
+            "Añadir recordatorios etiquetados y reservar ejemplos nuevos de ambos tipos.",
+            "Evaluarlo solo con las notas usadas para enseñarle."
+          ],
+          "why": "Un clasificador necesita ejemplos de las diferencias que debe aprender. Repetir preguntas no aporta evidencia sobre los recordatorios.",
+          "prep": "Fíjate en qué hace que un ejemplo sirva para aprender una etiqueta. Busca ese rasgo en los apuntes del caso.",
+          "answer": 1
         },
         {
-          "name": "Comprueba etiquetas reservadas",
-          "story": "Una revisora indica la carpeta correcta de tres apuntes nuevos.",
-          "prompt": "Imprime cuántas predicciones coinciden con las etiquetas humanas y, en otra línea, cuántas se evaluaron.",
-          "prep": "Compara pares del mismo registro. El acierto en el entrenamiento dice poco sobre los apuntes nuevos.",
-          "starter": "predicted = [\"arts\", \"science\", \"review\"]\nactual = [\"arts\", \"arts\", \"science\"]\n\n# TODO",
-          "solution": "predicted = [\"arts\", \"science\", \"review\"]\nactual = [\"arts\", \"arts\", \"science\"]\nprint(sum(a == b for a, b in zip(predicted, actual)))\nprint(len(actual))",
-          "expected": "1\n3",
-          "hint": "Compara pares del mismo registro. El acierto en el entrenamiento dice poco sobre los apuntes nuevos.",
-          "why": "Solo arts en la primera posición coincide con su referencia. Un acierto de tres describe únicamente esta pequeña prueba."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "Un tutor etiqueta notas como «pregunta» o «recordatorio». Los ocho ejemplos etiquetados son preguntas.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Comparar las predicciones con las etiquetas de las notas reservadas.",
+            "Definir las dos etiquetas con un ejemplo de cada una.",
+            "Enseñar con un conjunto etiquetado que incluya ambas."
+          ],
+          "why": "El orden importa. Definir las dos etiquetas con un ejemplo de cada una. → Enseñar con un conjunto etiquetado que incluya ambas. → Comparar las predicciones con las etiquetas de las notas reservadas. Un clasificador necesita ejemplos de las diferencias que debe aprender. Repetir preguntas no aporta evidencia sobre los recordatorios.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 1,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "En diez notas nuevas el modelo acierta todas las preguntas y falla los tres recordatorios.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Aprobarlo porque siete aciertos son mayoría.",
+            "Investigar los recordatorios antes de usar el clasificador para ambas etiquetas."
+          ],
+          "why": "Siete de diez oculta que falla los tres casos de una etiqueta que el usuario necesita.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 1
         }
       ],
       "title": "Aprende etiquetas con ejemplos",
-      "intro": "Usa descripciones etiquetadas para sugerir una carpeta de apuntes.",
+      "intro": "¿Qué haría que este conjunto sirviera para aprender las dos etiquetas?",
       "notes": [
-        "Las características describen un ejemplo. Su etiqueta es la categoría asignada. Reserva ejemplos nuevos para comprobar qué aprendió la regla."
+        "Un clasificador necesita ejemplos de las diferencias que debe aprender. Repetir preguntas no aporta evidencia sobre los recordatorios.",
+        "Siete de diez oculta que falla los tres casos de una etiqueta que el usuario necesita.",
+        "Definir las dos etiquetas con un ejemplo de cada una. → Enseñar con un conjunto etiquetado que incluya ambas. → Comparar las predicciones con las etiquetas de las notas reservadas."
       ],
-      "readingEn": "Features describe an example. A label is the category assigned to it. Keep new examples aside to check what the rule learned.",
-      "readingEs": "Las características describen un ejemplo. Su etiqueta es la categoría asignada. Reserva ejemplos nuevos para comprobar qué aprendió la regla."
+      "readingEn": "Identify the observed features, the labels and the examples used to learn their relationship. Test it on a case whose correct label is already known.",
+      "readingEs": "Identifica los rasgos observados, las etiquetas y los ejemplos con que se aprende la relación. Compruébala con un caso cuya etiqueta correcta ya conozcas."
     },
     "title": "Learn labels from examples",
-    "intro": "Use labelled descriptions to suggest a shelf for a study note.",
+    "intro": "What would make this training set useful for both labels?",
     "notes": [
-      "Features describe an example. A label is the category assigned to it. Keep new examples aside to check what the rule learned."
-    ]
+      "A classifier needs examples of the distinctions it must learn. Repeats add no evidence about reminders.",
+      "Seven out of ten hides zero out of three for a label the user needs.",
+      "Define both labels with an example of each. → Teach with a labelled set that covers both labels. → Check predictions against labels on the reserved notes."
+    ],
+    "mode": "decisions",
+    "legacyCount": 2
   },
   {
     "url": "case:study-data-gaps",
     "group": "Applied AI cases",
     "tasks": [
       {
-        "name": "Count real measurements",
-        "story": "Some group members recorded zero minutes and others left the entry blank.",
-        "prompt": "Print the number of observed values, then their mean. Keep zero and exclude None.",
-        "prep": "Filter on identity with None. Filtering on truth would discard a real observation.",
-        "starter": "from statistics import mean\nminutes = [0, None, 12, 6, None]\n\n# TODO",
-        "solution": "from statistics import mean\nminutes = [0, None, 12, 6, None]\nobserved = [n for n in minutes if n is not None]\nprint(len(observed))\nprint(mean(observed))",
-        "expected": "3\n6",
-        "hint": "Filter on identity with None. Filtering on truth would discard a real observation.",
-        "why": "The observed entries are 0, 12 and 6. Their sum is 18 and their count is 3, giving a mean of 6 minutes."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A study log has one recorded zero, one blank and one 20-minute session. Its owner asks about average time over recorded sessions.",
+        "prompt": "How should the assistant interpret the blank?",
+        "options": [
+          "Convert the blank into another recorded zero.",
+          "Discard both the blank and the recorded zero.",
+          "Keep zero as an observation and mark the blank as missing."
+        ],
+        "why": "Zero records what happened. A blank provides no observation. The two recorded sessions average ten minutes.",
+        "prep": "Focus on completeness. What would it mean to treat an unrecorded duration as a real session of zero minutes?",
+        "answer": 2
       },
       {
-        "name": "Handle an empty week",
-        "story": "The weekly summary should still make sense if nobody reports time.",
-        "prompt": "For each week print its observed mean or the words no data when there are no observations.",
-        "prep": "Count observations before computing the mean. A missing estimate deserves a different message from zero minutes.",
-        "starter": "from statistics import mean\nweeks = [[None, None], [0, 8]]\n\n# TODO",
-        "solution": "from statistics import mean\nweeks = [[None, None], [0, 8]]\nfor week in weeks:\n    observed = [n for n in week if n is not None]\n    print(mean(observed) if observed else \"no data\")",
-        "expected": "no data\n4",
-        "hint": "Count observations before computing the mean. A missing estimate deserves a different message from zero minutes.",
-        "why": "An all-missing week has no denominator. In the other week 0 and 8 are both valid, giving 4."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "A study log has one recorded zero, one blank and one 20-minute session. Its owner asks about average time over recorded sessions.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Report ten minutes across two observations and identify the gap.",
+          "Agree what zero and blank mean with the log owner.",
+          "Separate recorded values from missing entries."
+        ],
+        "why": "The order matters. Agree what zero and blank mean with the log owner. → Separate recorded values from missing entries. → Report ten minutes across two observations and identify the gap. Zero records what happened. A blank provides no observation. The two recorded sessions average ten minutes.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 1,
+        "name": "Test the AI’s proposal",
+        "story": "A new group has only blank entries. The assistant reports an average of zero.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Keep zero as a convenient default for the chart.",
+          "Report that the average is unavailable and ask for observations."
+        ],
+        "why": "There is no recorded session in the new group from which to estimate a mean.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 1
       }
     ],
     "study": {
       "sources": [
         {
-          "url": "https://docs.python.org/3/library/statistics.html#statistics.mean",
-          "en": "Python · Arithmetic mean and empty datasets",
-          "es": "Python · Media aritmética y conjuntos vacíos"
+          "url": "https://www.ibm.com/think/topics/data-quality#:~:text=Dimensions%20of%20data%20quality",
+          "en": "IBM · Dimensions of data quality",
+          "es": "IBM · Dimensiones de la calidad de datos",
+          "focusEn": "Read about completeness, accuracy and uniqueness. Ask which dimension would change a decision if an observation were missing, incorrect or duplicated.",
+          "focusEs": "Lee sobre integridad, exactitud y unicidad. Determina qué decisión cambiaría si faltara una observación, fuera incorrecta o estuviera duplicada."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ]
     },
@@ -202,75 +368,142 @@
       "url": "case:study-data-gaps",
       "tasks": [
         {
-          "name": "Cuenta las medidas observadas",
-          "story": "Algunas personas registraron cero minutos y otras dejaron la entrada en blanco.",
-          "prompt": "Imprime la cantidad de valores observados y su media. Incluye cero y excluye None.",
-          "prep": "Comprueba la identidad con None. Filtrar por verdadero descartaría un dato observado.",
-          "starter": "from statistics import mean\nminutes = [0, None, 12, 6, None]\n\n# TODO",
-          "solution": "from statistics import mean\nminutes = [0, None, 12, 6, None]\nobserved = [n for n in minutes if n is not None]\nprint(len(observed))\nprint(mean(observed))",
-          "expected": "3\n6",
-          "hint": "Comprueba la identidad con None. Filtrar por verdadero descartaría un dato observado.",
-          "why": "Las observaciones son 0, 12 y 6. Suman 18 en tres registros, así que la media es de 6 minutos."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Un registro tiene un cero, una casilla vacía y una sesión de 20 minutos. Te piden la media de las sesiones registradas.",
+          "prompt": "¿Cómo debe interpretar el asistente la casilla vacía?",
+          "options": [
+            "Convertir el vacío en otro cero registrado.",
+            "Descartar tanto el vacío como el cero registrado.",
+            "Conservar el cero como observación y marcar la casilla vacía como dato ausente."
+          ],
+          "why": "El cero registra lo que ocurrió. Un vacío no aporta una observación. La media de las dos sesiones registradas es diez minutos.",
+          "prep": "Fíjate en la integridad de los datos. ¿Qué supondría tratar una duración sin registrar como una sesión real de cero minutos?",
+          "answer": 2
         },
         {
-          "name": "Resuelve una semana sin medidas",
-          "story": "El resumen semanal tiene que servir aunque nadie registre su tiempo.",
-          "prompt": "Para cada semana imprime la media observada o las palabras no data cuando falten todas las medidas.",
-          "prep": "Cuenta las observaciones antes de calcular la media. Una estimación ausente merece un mensaje distinto de cero minutos.",
-          "starter": "from statistics import mean\nweeks = [[None, None], [0, 8]]\n\n# TODO",
-          "solution": "from statistics import mean\nweeks = [[None, None], [0, 8]]\nfor week in weeks:\n    observed = [n for n in week if n is not None]\n    print(mean(observed) if observed else \"no data\")",
-          "expected": "no data\n4",
-          "hint": "Cuenta las observaciones antes de calcular la media. Una estimación ausente merece un mensaje distinto de cero minutos.",
-          "why": "En la semana sin observaciones falta el denominador. En la otra, 0 y 8 sí cuentan y dan una media de 4."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "Un registro tiene un cero, una casilla vacía y una sesión de 20 minutos. Te piden la media de las sesiones registradas.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Informar de diez minutos sobre dos observaciones e identificar la ausencia.",
+            "Acordar con quien lleva el registro qué significan el cero y el vacío.",
+            "Separar los valores registrados de las entradas ausentes."
+          ],
+          "why": "El orden importa. Acordar con quien lleva el registro qué significan el cero y el vacío. → Separar los valores registrados de las entradas ausentes. → Informar de diez minutos sobre dos observaciones e identificar la ausencia. El cero registra lo que ocurrió. Un vacío no aporta una observación. La media de las dos sesiones registradas es diez minutos.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 1,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "Un grupo nuevo solo tiene casillas vacías. El asistente informa de una media de cero.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Mantener el cero como valor por defecto para la gráfica.",
+            "Indicar que la media no está disponible y pedir observaciones."
+          ],
+          "why": "El grupo nuevo carece de sesiones registradas con las que calcular una media.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 1
         }
       ],
       "title": "Distingue un dato ausente de un cero",
-      "intro": "Prepara datos fiables para estimar tiempo de estudio.",
+      "intro": "¿Cómo debe interpretar el asistente la casilla vacía?",
       "notes": [
-        "Un cero observado cuenta como medida. Un dato ausente cambia qué valores entran en el denominador."
+        "El cero registra lo que ocurrió. Un vacío no aporta una observación. La media de las dos sesiones registradas es diez minutos.",
+        "El grupo nuevo carece de sesiones registradas con las que calcular una media.",
+        "Acordar con quien lleva el registro qué significan el cero y el vacío. → Separar los valores registrados de las entradas ausentes. → Informar de diez minutos sobre dos observaciones e identificar la ausencia."
       ],
-      "readingEn": "An observed zero counts as a measurement. An absent reading changes which values belong in the denominator.",
-      "readingEs": "Un cero observado cuenta como medida. Un dato ausente cambia qué valores entran en el denominador."
+      "readingEn": "Read about completeness, accuracy and uniqueness. Ask which dimension would change a decision if an observation were missing, incorrect or duplicated.",
+      "readingEs": "Lee sobre integridad, exactitud y unicidad. Determina qué decisión cambiaría si faltara una observación, fuera incorrecta o estuviera duplicada."
     },
     "title": "Distinguish missing data from zero",
-    "intro": "Prepare reliable inputs for a study-time estimate.",
+    "intro": "How should the assistant interpret the blank?",
     "notes": [
-      "An observed zero counts as a measurement. An absent reading changes which values belong in the denominator."
-    ]
+      "Zero records what happened. A blank provides no observation. The two recorded sessions average ten minutes.",
+      "There is no recorded session in the new group from which to estimate a mean.",
+      "Agree what zero and blank mean with the log owner. → Separate recorded values from missing entries. → Report ten minutes across two observations and identify the gap."
+    ],
+    "mode": "decisions",
+    "legacyCount": 2
   },
   {
     "url": "case:study-evidence",
     "group": "Applied AI cases",
     "tasks": [
       {
-        "name": "Look up a passage",
-        "story": "A summary refers to two notes by ID.",
-        "prompt": "Print the passage for each requested ID. Use missing when a passage is unavailable.",
-        "prep": "Keep the ID attached to the record. Retrieve the text at the time of the question.",
-        "starter": "notes = {\"N1\":\"Doors open at ten\", \"N2\":\"Bring a notebook\"}\nrequested = [\"N2\", \"N3\"]\n\n# TODO",
-        "solution": "notes = {\"N1\":\"Doors open at ten\", \"N2\":\"Bring a notebook\"}\nrequested = [\"N2\", \"N3\"]\nfor item in requested:\n    print(notes.get(item, \"missing\"))",
-        "expected": "Bring a notebook\nmissing",
-        "hint": "Keep the ID attached to the record. Retrieve the text at the time of the question.",
-        "why": "N2 selects the maintained passage. N3 has no associated text, so the program flags the gap."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A workshop PDF from May lists Room A. The organizer’s June notice moves the same session to Room B.",
+        "prompt": "What evidence belongs in the answer about the room?",
+        "options": [
+          "Cite the June notice and identify the session it updates.",
+          "Give both rooms as equally likely.",
+          "Count how many old copies mention Room A."
+        ],
+        "why": "The organizer’s later notice explicitly updates the same session.",
+        "prep": "Look for the role of retrieval. Decide which record you would want to see before promising someone a room.",
+        "answer": 0
       },
       {
-        "name": "Flag a changed quotation",
-        "story": "The group checks literal quotations before sending its summary.",
-        "prompt": "For each quote print verified if it occurs in the named passage, or review otherwise.",
-        "prep": "Check the named source first. A text match checks a literal quotation, not the meaning of a paraphrase.",
-        "starter": "notes = {\"N1\":\"The room opens at ten.\"}\nquotes = [(\"N1\",\"at ten\"), (\"N1\",\"at nine\"), (\"N8\",\"at ten\")]\n\n# TODO",
-        "solution": "notes = {\"N1\":\"The room opens at ten.\"}\nquotes = [(\"N1\",\"at ten\"), (\"N1\",\"at nine\"), (\"N8\",\"at ten\")]\nfor item, quote in quotes:\n    print(\"verified\" if item in notes and quote in notes[item] else \"review\")",
-        "expected": "verified\nreview\nreview",
-        "hint": "Check the named source first. A text match checks a literal quotation, not the meaning of a paraphrase.",
-        "why": "Only “at ten” appears in the named passage. A changed time and a missing source both need review."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "A workshop PDF from May lists Room A. The organizer’s June notice moves the same session to Room B.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Retrieve the dated notice from its organizer.",
+          "Identify the session and the fact being requested.",
+          "Answer with the room and the supporting notice."
+        ],
+        "why": "The order matters. Identify the session and the fact being requested. → Retrieve the dated notice from its organizer. → Answer with the room and the supporting notice. The organizer’s later notice explicitly updates the same session.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 1,
+        "name": "Test the AI’s proposal",
+        "story": "The June notice actually names a different workshop. The assistant still cites it for yours.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Remove the mismatched citation and verify the room for this session.",
+          "Keep Room B because June is more recent."
+        ],
+        "why": "Recency matters only after checking that the evidence concerns the same event.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 0
       }
     ],
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
-          "en": "Anthropic · Context retrieval and memory",
-          "es": "Anthropic · Recuperación de contexto y memoria"
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents#:~:text=Context%20retrieval%20and%20agentic%20search",
+          "en": "Anthropic · Context retrieval and agentic search",
+          "es": "Anthropic · Recuperación de contexto",
+          "focusEn": "Read how an agent gets relevant details when it needs them. Check the source, scope and date of a fact before using it in an answer.",
+          "focusEs": "Lee cómo el agente recupera los detalles pertinentes cuando los necesita. Para este caso, contrasta fuente, alcance y fecha antes de usar un dato en una respuesta."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "1-5"
@@ -279,75 +512,135 @@
       "url": "case:study-evidence",
       "tasks": [
         {
-          "name": "Localiza un pasaje",
-          "story": "Un resumen cita dos apuntes por su identificador.",
-          "prompt": "Imprime el pasaje para cada identificador. Escribe missing cuando falte el texto.",
-          "prep": "Conserva el identificador del registro y recupera el texto al recibir la pregunta.",
-          "starter": "notes = {\"N1\":\"Doors open at ten\", \"N2\":\"Bring a notebook\"}\nrequested = [\"N2\", \"N3\"]\n\n# TODO",
-          "solution": "notes = {\"N1\":\"Doors open at ten\", \"N2\":\"Bring a notebook\"}\nrequested = [\"N2\", \"N3\"]\nfor item in requested:\n    print(notes.get(item, \"missing\"))",
-          "expected": "Bring a notebook\nmissing",
-          "hint": "Conserva el identificador del registro y recupera el texto al recibir la pregunta.",
-          "why": "N2 recupera el pasaje registrado. N3 carece de texto asociado y el programa señala el vacío."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "Un PDF de mayo indica sala A. El aviso de junio de la organización traslada esa misma sesión a la sala B.",
+          "prompt": "¿Qué evidencia debe acompañar la respuesta sobre la sala?",
+          "options": [
+            "Citar el aviso de junio e identificar la sesión que actualiza.",
+            "Presentar las dos salas como igual de probables.",
+            "Contar cuántas copias antiguas mencionan la sala A."
+          ],
+          "why": "El aviso posterior de la organización actualiza explícitamente esa sesión.",
+          "prep": "Fíjate en cómo se recupera una fuente. Decide qué registro querrías ver antes de asegurarle a alguien cuál es la sala.",
+          "answer": 0
         },
         {
-          "name": "Detecta una cita alterada",
-          "story": "El grupo revisa las citas literales antes de enviar el resumen.",
-          "prompt": "Por cada cita imprime verified si aparece en el pasaje indicado o review en otro caso.",
-          "prep": "Busca primero la fuente indicada. Una coincidencia textual comprueba una cita literal, no el sentido de una paráfrasis.",
-          "starter": "notes = {\"N1\":\"The room opens at ten.\"}\nquotes = [(\"N1\",\"at ten\"), (\"N1\",\"at nine\"), (\"N8\",\"at ten\")]\n\n# TODO",
-          "solution": "notes = {\"N1\":\"The room opens at ten.\"}\nquotes = [(\"N1\",\"at ten\"), (\"N1\",\"at nine\"), (\"N8\",\"at ten\")]\nfor item, quote in quotes:\n    print(\"verified\" if item in notes and quote in notes[item] else \"review\")",
-          "expected": "verified\nreview\nreview",
-          "hint": "Busca primero la fuente indicada. Una coincidencia textual comprueba una cita literal, no el sentido de una paráfrasis.",
-          "why": "Solo «at ten» aparece en el pasaje indicado. La hora cambiada y la fuente ausente requieren revisión."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "Un PDF de mayo indica sala A. El aviso de junio de la organización traslada esa misma sesión a la sala B.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Recuperar el aviso fechado de la organización.",
+            "Identificar la sesión y el dato solicitado.",
+            "Responder con la sala y el aviso que la respalda."
+          ],
+          "why": "El orden importa. Identificar la sesión y el dato solicitado. → Recuperar el aviso fechado de la organización. → Responder con la sala y el aviso que la respalda. El aviso posterior de la organización actualiza explícitamente esa sesión.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            1,
+            0,
+            2
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 1,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "El aviso de junio resulta ser de otro taller. El asistente sigue citándolo para el tuyo.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Retirar esa cita y comprobar la sala de esta sesión.",
+            "Mantener la sala B porque junio es más reciente."
+          ],
+          "why": "La fecha importa después de comprobar que la fuente trata del mismo evento.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 0
         }
       ],
       "title": "Comprueba las fuentes de una respuesta",
-      "intro": "Relaciona una respuesta propuesta con un pasaje del cuaderno de lectura.",
+      "intro": "¿Qué evidencia debe acompañar la respuesta sobre la sala?",
       "notes": [
-        "Una referencia es útil cuando puedes recuperar su texto y cotejarlo con la afirmación."
+        "El aviso posterior de la organización actualiza explícitamente esa sesión.",
+        "La fecha importa después de comprobar que la fuente trata del mismo evento.",
+        "Identificar la sesión y el dato solicitado. → Recuperar el aviso fechado de la organización. → Responder con la sala y el aviso que la respalda."
       ],
-      "readingEn": "A reference is useful when you can retrieve its text and compare it with the claim.",
-      "readingEs": "Una referencia es útil cuando puedes recuperar su texto y cotejarlo con la afirmación."
+      "readingEn": "Read how an agent gets relevant details when it needs them. Check the source, scope and date of a fact before using it in an answer.",
+      "readingEs": "Lee cómo el agente recupera los detalles pertinentes cuando los necesita. Para este caso, contrasta fuente, alcance y fecha antes de usar un dato en una respuesta."
     },
     "title": "Check evidence for an answer",
-    "intro": "Connect a proposed answer to a passage in a reading notebook.",
+    "intro": "What evidence belongs in the answer about the room?",
     "notes": [
-      "A reference is useful when you can retrieve its text and compare it with the claim."
-    ]
+      "The organizer’s later notice explicitly updates the same session.",
+      "Recency matters only after checking that the evidence concerns the same event.",
+      "Identify the session and the fact being requested. → Retrieve the dated notice from its organizer. → Answer with the room and the supporting notice."
+    ],
+    "mode": "decisions",
+    "legacyCount": 2
   },
   {
     "url": "case:study-evals",
     "group": "Applied AI cases",
     "tasks": [
       {
-        "name": "Identify mismatches",
-        "story": "Three questions have known numeric answers.",
-        "prompt": "Print the IDs whose observed answer differs from the reference, one per line.",
-        "prep": "Compare each observed value with the expected value from that same case.",
-        "starter": "cases = [(\"A\",30,30), (\"B\",15,0), (\"C\",0,10)]\n\n# TODO",
-        "solution": "cases = [(\"A\",30,30), (\"B\",15,0), (\"C\",0,10)]\nfor name, expected, actual in cases:\n    if actual != expected:\n        print(name)",
-        "expected": "B\nC",
-        "hint": "Compare each observed value with the expected value from that same case.",
-        "why": "The recorded value differs from its reference in cases B and C. Keeping their IDs makes the failures reproducible."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "A saved answer key expects Tuesday at 10. One assistant says “10 on Tuesday”, another says “10 on Thursday”.",
+        "prompt": "What should the evaluator reward?",
+        "options": [
+          "Any answer that includes the number 10.",
+          "An exact character match with the reference phrase.",
+          "The correct day and time regardless of word order."
+        ],
+        "why": "The goal is an accurate appointment. Equivalent wording is acceptable, a different day changes the outcome.",
+        "prep": "Identify the reference answer. Think about two answers that sound equally confident but have different supporting evidence.",
+        "answer": 2
       },
       {
-        "name": "Measure an improvement",
-        "story": "Two versions answered the same four questions.",
-        "prompt": "Print the number of correct answers before and after the change. Each True is one pass.",
-        "prep": "Keep the test set fixed so the two counts are comparable.",
-        "starter": "before = [True, False, True, False]\nafter = [True, True, True, False]\n\n# TODO",
-        "solution": "before = [True, False, True, False]\nafter = [True, True, True, False]\nprint(sum(before))\nprint(sum(after))",
-        "expected": "2\n3",
-        "hint": "Keep the test set fixed so the two counts are comparable.",
-        "why": "The pass count moves from two to three on the same four questions. One question still fails."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "A saved answer key expects Tuesday at 10. One assistant says “10 on Tuesday”, another says “10 on Thursday”.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Compare both required facts and record which one failed.",
+          "Record the expected day and time before testing.",
+          "Ask the assistant using a held-out question."
+        ],
+        "why": "The order matters. Record the expected day and time before testing. → Ask the assistant using a held-out question. → Compare both required facts and record which one failed. The goal is an accurate appointment. Equivalent wording is acceptable, a different day changes the outcome.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 0,
+        "name": "Test the AI’s proposal",
+        "story": "The grader accepts “Tuesday” alone because the day matches.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Mark the response incomplete because the required time is missing.",
+          "Accept it as a concise paraphrase."
+        ],
+        "why": "A shorter answer can pass only when it preserves all required facts.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 0
       }
     ],
     "study": {
       "sources": [
         {
-          "url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
           "en": "Anthropic · The structure of an evaluation",
-          "es": "Anthropic · Las partes de una evaluación"
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ],
       "day": "3-1"
@@ -356,75 +649,142 @@
       "url": "case:study-evals",
       "tasks": [
         {
-          "name": "Identifica las diferencias",
-          "story": "Hay tres preguntas con respuestas numéricas conocidas.",
-          "prompt": "Imprime los identificadores cuya respuesta observada es distinta de la referencia, uno por línea.",
-          "prep": "Compara el valor observado con el valor esperado para ese mismo caso.",
-          "starter": "cases = [(\"A\",30,30), (\"B\",15,0), (\"C\",0,10)]\n\n# TODO",
-          "solution": "cases = [(\"A\",30,30), (\"B\",15,0), (\"C\",0,10)]\nfor name, expected, actual in cases:\n    if actual != expected:\n        print(name)",
-          "expected": "B\nC",
-          "hint": "Compara el valor observado con el valor esperado para ese mismo caso.",
-          "why": "El valor registrado se aparta de la referencia en B y C. Conservar sus identificadores permite repetir ambos fallos."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "La referencia indica el martes a las 10. Un asistente dice «a las 10 el martes» y otro dice «a las 10 el jueves».",
+          "prompt": "¿Qué debe premiar la evaluación?",
+          "options": [
+            "Cualquier respuesta que incluya el número 10.",
+            "La coincidencia exacta de caracteres con la frase de referencia.",
+            "El día y la hora correctos con independencia del orden de las palabras."
+          ],
+          "why": "El objetivo es acertar la cita. Otra redacción es válida, otro día cambia el resultado.",
+          "prep": "Identifica la respuesta de referencia. Piensa en dos respuestas que suenen igual de seguras pero tengan distinto respaldo.",
+          "answer": 2
         },
         {
-          "name": "Mide una mejora",
-          "story": "Dos versiones respondieron las mismas cuatro preguntas.",
-          "prompt": "Imprime los aciertos antes y después del cambio. Cada True representa un caso aprobado.",
-          "prep": "Usa el mismo conjunto de pruebas para poder comparar los dos recuentos.",
-          "starter": "before = [True, False, True, False]\nafter = [True, True, True, False]\n\n# TODO",
-          "solution": "before = [True, False, True, False]\nafter = [True, True, True, False]\nprint(sum(before))\nprint(sum(after))",
-          "expected": "2\n3",
-          "hint": "Usa el mismo conjunto de pruebas para poder comparar los dos recuentos.",
-          "why": "El recuento pasa de dos a tres aciertos sobre las mismas cuatro preguntas. Todavía falla una."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "La referencia indica el martes a las 10. Un asistente dice «a las 10 el martes» y otro dice «a las 10 el jueves».",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Comparar los dos datos exigidos y anotar cuál falló.",
+            "Registrar el día y la hora esperados antes de probar.",
+            "Consultar al asistente con una pregunta reservada."
+          ],
+          "why": "El orden importa. Registrar el día y la hora esperados antes de probar. → Consultar al asistente con una pregunta reservada. → Comparar los dos datos exigidos y anotar cuál falló. El objetivo es acertar la cita. Otra redacción es válida, otro día cambia el resultado.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            1,
+            2,
+            0
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 0,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "El evaluador acepta «martes» porque el día coincide.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Marcarla como incompleta porque falta la hora solicitada.",
+            "Aceptarla como una paráfrasis breve."
+          ],
+          "why": "Una respuesta más corta puede aprobarse si conserva todos los datos requeridos.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 0
         }
       ],
       "title": "Puntúa respuestas con una referencia",
-      "intro": "Construye una evaluación repetible de un asistente de estudio.",
+      "intro": "¿Qué debe premiar la evaluación?",
       "notes": [
-        "Una evaluación reúne una entrada, una respuesta de referencia y una regla de corrección. Conserva los fallos para comparar la siguiente versión."
+        "El objetivo es acertar la cita. Otra redacción es válida, otro día cambia el resultado.",
+        "Una respuesta más corta puede aprobarse si conserva todos los datos requeridos.",
+        "Registrar el día y la hora esperados antes de probar. → Consultar al asistente con una pregunta reservada. → Comparar los dos datos exigidos y anotar cuál falló."
       ],
-      "readingEn": "An evaluation joins an input, a reference answer and a rule for judging the run. Keep failures so a later change can be compared.",
-      "readingEs": "Una evaluación reúne una entrada, una respuesta de referencia y una regla de corrección. Conserva los fallos para comparar la siguiente versión."
+      "readingEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+      "readingEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
     },
     "title": "Score answers against a reference",
-    "intro": "Build a small repeatable evaluation of a study assistant.",
+    "intro": "What should the evaluator reward?",
     "notes": [
-      "An evaluation joins an input, a reference answer and a rule for judging the run. Keep failures so a later change can be compared."
-    ]
+      "The goal is an accurate appointment. Equivalent wording is acceptable, a different day changes the outcome.",
+      "A shorter answer can pass only when it preserves all required facts.",
+      "Record the expected day and time before testing. → Ask the assistant using a held-out question. → Compare both required facts and record which one failed."
+    ],
+    "mode": "decisions",
+    "legacyCount": 2
   },
   {
     "url": "case:study-estimates",
     "group": "Applied AI cases",
     "tasks": [
       {
-        "name": "Find absolute errors",
-        "story": "Three readings took a different amount of time than planned.",
-        "prompt": "Print the absolute error in minutes for each estimate in order.",
-        "prep": "Pair each estimate with its observation and take the size of the difference.",
-        "starter": "planned = [8, 15, 20]\nobserved = [10, 10, 22]\n\n# TODO",
-        "solution": "planned = [8, 15, 20]\nobserved = [10, 10, 22]\nfor p, o in zip(planned, observed):\n    print(abs(p - o))",
-        "expected": "2\n5\n2",
-        "hint": "Pair each estimate with its observation and take the size of the difference.",
-        "why": "The three gaps are 2, 5 and 2 minutes. Absolute values keep the overestimate from cancelling the underestimates."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "For two workshops an assistant underestimated duration by ten minutes and overestimated by ten.",
+        "prompt": "Which description tells the organizer how far estimates missed?",
+        "options": [
+          "The typical miss was zero because the signs cancel.",
+          "The assistant was right once and wrong once.",
+          "The typical absolute miss was ten minutes in these two cases."
+        ],
+        "why": "Absolute error uses distance in the original units. Neither estimate matched the observation.",
+        "prep": "Look for what an absolute error retains. Could errors in opposite directions hide how far the estimates missed?",
+        "answer": 2
       },
       {
-        "name": "Compare two baselines",
-        "story": "A coordinator compares two estimates on the same readings.",
-        "prompt": "Print the mean absolute error of each model. Use sum divided by count.",
-        "prep": "Both models must be measured against the same observations and unit.",
-        "starter": "actual = [10, 20]\nmodels = [[8, 22], [5, 21]]\n\n# TODO",
-        "solution": "actual = [10, 20]\nmodels = [[8, 22], [5, 21]]\nfor predictions in models:\n    print(sum(abs(p - a) for p, a in zip(predictions, actual)) / len(actual))",
-        "expected": "2.0\n3.0",
-        "hint": "Both models must be measured against the same observations and unit.",
-        "why": "The first baseline misses by 2 and 2, averaging 2. The second misses by 5 and 1, averaging 3."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "For two workshops an assistant underestimated duration by ten minutes and overestimated by ten.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "Pair each prediction with its observed duration.",
+          "Report the average distance and the number of pairs.",
+          "Measure the size of each difference in minutes."
+        ],
+        "why": "The order matters. Pair each prediction with its observed duration. → Measure the size of each difference in minutes. → Report the average distance and the number of pairs. Absolute error uses distance in the original units. Neither estimate matched the observation.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 1,
+        "name": "Test the AI’s proposal",
+        "story": "A summary says the next workshop will definitely finish within ten minutes of plan.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Replace the guarantee with the observed average and its sample size.",
+          "Accept the guarantee as the definition of average error."
+        ],
+        "why": "An average over two observations sets no upper bound on the next error.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 0
       }
     ],
     "study": {
       "sources": [
         {
-          "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_absolute_error.html",
-          "en": "scikit-learn · Mean absolute error and its examples",
-          "es": "scikit-learn · Error absoluto medio y ejemplos"
+          "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#mean-absolute-error",
+          "en": "scikit-learn · Mean absolute error",
+          "es": "scikit-learn · Error absoluto medio",
+          "focusEn": "Read the definition of absolute error. Compare distance from the observed value in the original unit and notice why errors in opposite directions do not cancel.",
+          "focusEs": "Lee la definición de error absoluto. Compara la distancia hasta el dato observado en su unidad original y fíjate en por qué los errores de signos opuestos no se anulan."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ]
     },
@@ -432,75 +792,142 @@
       "url": "case:study-estimates",
       "tasks": [
         {
-          "name": "Calcula errores absolutos",
-          "story": "Tres lecturas duraron un tiempo distinto del previsto.",
-          "prompt": "Imprime el error absoluto en minutos de cada estimación por orden.",
-          "prep": "Empareja cada estimación con su observación y calcula el tamaño de la diferencia.",
-          "starter": "planned = [8, 15, 20]\nobserved = [10, 10, 22]\n\n# TODO",
-          "solution": "planned = [8, 15, 20]\nobserved = [10, 10, 22]\nfor p, o in zip(planned, observed):\n    print(abs(p - o))",
-          "expected": "2\n5\n2",
-          "hint": "Empareja cada estimación con su observación y calcula el tamaño de la diferencia.",
-          "why": "Las diferencias absolutas son 2, 5 y 2 minutos. Tomar su magnitud evita que los errores en sentidos opuestos se cancelen."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "En dos talleres, el asistente se quedó corto por diez minutos en uno y se pasó por diez en el otro.",
+          "prompt": "¿Qué descripción muestra a la organización cuánto se desvió la estimación?",
+          "options": [
+            "El error típico fue cero porque los signos se cancelan.",
+            "El asistente acertó una vez y falló otra.",
+            "En estos dos casos, el error absoluto medio fue de diez minutos."
+          ],
+          "why": "El error absoluto mide distancia en la unidad original. Ninguna estimación coincidió con la observación.",
+          "prep": "Fíjate en qué conserva el error absoluto. ¿Podrían dos errores en sentidos opuestos ocultar lo que se desviaron las estimaciones?",
+          "answer": 2
         },
         {
-          "name": "Compara dos referencias",
-          "story": "Una coordinadora compara dos estimaciones con las mismas lecturas.",
-          "prompt": "Imprime el error absoluto medio de cada modelo. Divide la suma por la cantidad.",
-          "prep": "Mide ambos modelos con las mismas observaciones y en la misma unidad.",
-          "starter": "actual = [10, 20]\nmodels = [[8, 22], [5, 21]]\n\n# TODO",
-          "solution": "actual = [10, 20]\nmodels = [[8, 22], [5, 21]]\nfor predictions in models:\n    print(sum(abs(p - a) for p, a in zip(predictions, actual)) / len(actual))",
-          "expected": "2.0\n3.0",
-          "hint": "Mide ambos modelos con las mismas observaciones y en la misma unidad.",
-          "why": "La primera referencia se desvía 2 y 2, con media 2. La segunda se desvía 5 y 1, con media 3."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "En dos talleres, el asistente se quedó corto por diez minutos en uno y se pasó por diez en el otro.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Emparejar cada predicción con la duración observada.",
+            "Comunicar la distancia media y el número de pares.",
+            "Medir en minutos el tamaño de cada diferencia."
+          ],
+          "why": "El orden importa. Emparejar cada predicción con la duración observada. → Medir en minutos el tamaño de cada diferencia. → Comunicar la distancia media y el número de pares. El error absoluto mide distancia en la unidad original. Ninguna estimación coincidió con la observación.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 1,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "El resumen garantiza que el próximo taller terminará a menos de diez minutos de lo previsto.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Sustituir la garantía por la media observada y el tamaño de la muestra.",
+            "Aceptar la garantía como definición del error medio."
+          ],
+          "why": "Una media sobre dos observaciones no fija el máximo error de la siguiente estimación.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 0
         }
       ],
       "title": "Mide el error de una estimación",
-      "intro": "Comprueba cuánto se alejaron los tiempos previstos de los registrados.",
+      "intro": "¿Qué descripción muestra a la organización cuánto se desvió la estimación?",
       "notes": [
-        "El error tiene dirección. El error absoluto mide su magnitud, así que cuentan tanto los excesos como los defectos."
+        "El error absoluto mide distancia en la unidad original. Ninguna estimación coincidió con la observación.",
+        "Una media sobre dos observaciones no fija el máximo error de la siguiente estimación.",
+        "Emparejar cada predicción con la duración observada. → Medir en minutos el tamaño de cada diferencia. → Comunicar la distancia media y el número de pares."
       ],
-      "readingEn": "An error has direction. Absolute error measures its size, so overestimates and underestimates both count.",
-      "readingEs": "El error tiene dirección. El error absoluto mide su magnitud, así que cuentan tanto los excesos como los defectos."
+      "readingEn": "Read the definition of absolute error. Compare distance from the observed value in the original unit and notice why errors in opposite directions do not cancel.",
+      "readingEs": "Lee la definición de error absoluto. Compara la distancia hasta el dato observado en su unidad original y fíjate en por qué los errores de signos opuestos no se anulan."
     },
     "title": "Measure prediction error",
-    "intro": "Check how far predicted reading times were from recorded times.",
+    "intro": "Which description tells the organizer how far estimates missed?",
     "notes": [
-      "An error has direction. Absolute error measures its size, so overestimates and underestimates both count."
-    ]
+      "Absolute error uses distance in the original units. Neither estimate matched the observation.",
+      "An average over two observations sets no upper bound on the next error.",
+      "Pair each prediction with its observed duration. → Measure the size of each difference in minutes. → Report the average distance and the number of pairs."
+    ],
+    "mode": "decisions",
+    "legacyCount": 2
   },
   {
     "url": "case:study-review",
     "group": "Applied AI cases",
     "tasks": [
       {
-        "name": "Apply the review threshold",
-        "story": "A volunteer checks low-confidence tags on study notes.",
-        "prompt": "Print suggest for scores at least 0.8 and review for lower scores.",
-        "prep": "Trace both the threshold itself and a value slightly below it.",
-        "starter": "scores = [0.79, 0.80, 0.92]\n\n# TODO",
-        "solution": "scores = [0.79, 0.80, 0.92]\nfor score in scores:\n    print(\"suggest\" if score >= 0.8 else \"review\")",
-        "expected": "review\nsuggest\nsuggest",
-        "hint": "Trace both the threshold itself and a value slightly below it.",
-        "why": "0.79 goes to review. Equality counts at an inclusive cutoff, so both 0.80 and 0.92 are suggestions."
+        "kind": "choice",
+        "source": 0,
+        "name": "Make a decision",
+        "story": "The class flags scores of 0.80 or above for review. Two submissions score 0.79 and 0.80.",
+        "prompt": "Which handoff matches the published rule?",
+        "options": [
+          "Send both after rounding the scores to one decimal.",
+          "Send neither because the score must be above 0.80.",
+          "Send only the 0.80 submission for review."
+        ],
+        "why": "The team chose an inclusive boundary; rounding would change its meaning.",
+        "prep": "Find where a score becomes an action. Compare the written cutoff with a case that sits on it.",
+        "answer": 2
       },
       {
-        "name": "Keep unscored notes visible",
-        "story": "One note arrives without a score.",
-        "prompt": "Print the IDs requiring review for missing scores or scores below 0.8.",
-        "prep": "Check for an absent score before comparing numbers.",
-        "starter": "notes = [(\"A\", None), (\"B\", 0.88), (\"C\", 0.5)]\n\n# TODO",
-        "solution": "notes = [(\"A\", None), (\"B\", 0.88), (\"C\", 0.5)]\nfor item, score in notes:\n    if score is None or score < 0.8:\n        print(item)",
-        "expected": "A\nC",
-        "hint": "Check for an absent score before comparing numbers.",
-        "why": "A has no score and C falls below the cutoff. Keeping their IDs gives the reviewer an actionable queue."
+        "kind": "sequence",
+        "source": 0,
+        "name": "Design the workflow",
+        "story": "The class flags scores of 0.80 or above for review. Two submissions score 0.79 and 0.80.",
+        "prompt": "Build the workflow. Choose the actions in the order in which they should happen.",
+        "options": [
+          "State which scores go to review, including equality.",
+          "Use one score just below and one exactly at the boundary to check it.",
+          "Have the assistant apply the rule to the original scores."
+        ],
+        "why": "The order matters. State which scores go to review, including equality. → Have the assistant apply the rule to the original scores. → Use one score just below and one exactly at the boundary to check it. The team chose an inclusive boundary; rounding would change its meaning.",
+        "prep": "Identify the input, the action the assistant may take and the check needed to finish.",
+        "order": [
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "kind": "choice",
+        "source": 1,
+        "name": "Test the AI’s proposal",
+        "story": "The team lowers the boundary to 0.70. The assistant says this always reduces the number of reviews.",
+        "prompt": "Given the new evidence, what would you do with the AI’s proposal?",
+        "options": [
+          "Challenge the claim: additional scores can now qualify.",
+          "Approve the claim because the boundary number is smaller."
+        ],
+        "why": "For the same scores, lowering an inclusive high-score threshold can add reviews.",
+        "prep": "Decide whether the new fact changes the action or confirms it.",
+        "answer": 0
       }
     ],
     "study": {
       "sources": [
         {
-          "url": "https://developers.google.com/machine-learning/crash-course/classification/thresholding",
-          "en": "Google ML Crash Course · Thresholds and decisions",
-          "es": "Google ML Crash Course · Umbrales y decisiones"
+          "url": "https://developers.google.com/machine-learning/crash-course/classification/thresholding#:~:text=Thresholds%20and%20the%20confusion%20matrix",
+          "en": "Google ML · Thresholds and the confusion matrix",
+          "es": "Google ML · Umbrales y matriz de confusión",
+          "focusEn": "Look at how changing a threshold changes which scores are flagged. Specify what happens at the boundary and what an incorrect decision would cost.",
+          "focusEs": "Observa cómo cambiar el umbral modifica qué puntuaciones se señalan. Define qué ocurre en el límite y qué coste tendría una decisión equivocada."
+        },
+        {
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents#:~:text=The%20structure%20of%20an%20evaluation",
+          "en": "Anthropic · The structure of an evaluation",
+          "es": "Anthropic · Estructura de una evaluación",
+          "focusEn": "Distinguish a task, a trial and its grader. Decide what observable result would count as a pass before looking at the assistant’s answer.",
+          "focusEs": "Distingue la tarea, el intento y el criterio que lo evalúa. Decide qué resultado observable darías por válido antes de mirar la respuesta del asistente."
         }
       ]
     },
@@ -508,40 +935,72 @@
       "url": "case:study-review",
       "tasks": [
         {
-          "name": "Aplica el umbral de revisión",
-          "story": "Una voluntaria comprueba etiquetas de apuntes que tienen poca confianza.",
-          "prompt": "Imprime suggest con puntuaciones de al menos 0.8 y review con puntuaciones menores.",
-          "prep": "Sigue el recorrido del valor límite y de otro ligeramente inferior.",
-          "starter": "scores = [0.79, 0.80, 0.92]\n\n# TODO",
-          "solution": "scores = [0.79, 0.80, 0.92]\nfor score in scores:\n    print(\"suggest\" if score >= 0.8 else \"review\")",
-          "expected": "review\nsuggest\nsuggest",
-          "hint": "Sigue el recorrido del valor límite y de otro ligeramente inferior.",
-          "why": "0.79 va a revisión. El umbral incluye la igualdad, así que 0.80 y 0.92 producen sugerencias."
+          "kind": "choice",
+          "source": 0,
+          "name": "Toma una decisión",
+          "story": "La clase envía a revisión puntuaciones de 0,80 o más. Dos entregas reciben 0,79 y 0,80.",
+          "prompt": "¿Qué derivación aplica la regla publicada?",
+          "options": [
+            "Enviar ambas tras redondear a un decimal.",
+            "No enviar ninguna porque debería superar 0,80.",
+            "Enviar a revisión únicamente la entrega con 0,80."
+          ],
+          "why": "El equipo eligió un límite inclusivo. Redondear cambiaría su significado.",
+          "prep": "Localiza dónde una puntuación se convierte en una acción. Compara el límite escrito con un caso que caiga justo en él.",
+          "answer": 2
         },
         {
-          "name": "Conserva los apuntes sin puntuación",
-          "story": "Llega un apunte sin puntuación.",
-          "prompt": "Imprime los identificadores que requieren revisión por puntuación ausente o inferior a 0.8.",
-          "prep": "Comprueba si falta la puntuación antes de comparar números.",
-          "starter": "notes = [(\"A\", None), (\"B\", 0.88), (\"C\", 0.5)]\n\n# TODO",
-          "solution": "notes = [(\"A\", None), (\"B\", 0.88), (\"C\", 0.5)]\nfor item, score in notes:\n    if score is None or score < 0.8:\n        print(item)",
-          "expected": "A\nC",
-          "hint": "Comprueba si falta la puntuación antes de comparar números.",
-          "why": "A carece de puntuación y C cae por debajo del umbral. Sus identificadores permiten encontrar ambas notas."
+          "kind": "sequence",
+          "source": 0,
+          "name": "Diseña el flujo",
+          "story": "La clase envía a revisión puntuaciones de 0,80 o más. Dos entregas reciben 0,79 y 0,80.",
+          "prompt": "Diseña el flujo. Elige las acciones en el orden en que deberían ocurrir.",
+          "options": [
+            "Definir qué puntuaciones van a revisión, incluida la igualdad.",
+            "Comprobarlo con una puntuación justo por debajo y otra en el límite.",
+            "Pedir al asistente que aplique la regla a las puntuaciones originales."
+          ],
+          "why": "El orden importa. Definir qué puntuaciones van a revisión, incluida la igualdad. → Pedir al asistente que aplique la regla a las puntuaciones originales. → Comprobarlo con una puntuación justo por debajo y otra en el límite. El equipo eligió un límite inclusivo. Redondear cambiaría su significado.",
+          "prep": "Identifica la entrada, la acción que puede realizar el asistente y la comprobación que permite terminar.",
+          "order": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "kind": "choice",
+          "source": 1,
+          "name": "Evalúa la propuesta de la IA",
+          "story": "El equipo baja el límite a 0,70. El asistente dice que así siempre disminuyen las revisiones.",
+          "prompt": "Con la nueva evidencia, ¿qué harías con la propuesta de la IA?",
+          "options": [
+            "Cuestionar la afirmación porque ahora pueden entrar más puntuaciones.",
+            "Aprobarla porque el límite tiene un valor menor."
+          ],
+          "why": "Con las mismas puntuaciones, bajar un límite superior de derivación puede sumar revisiones.",
+          "prep": "Decide si el dato nuevo cambia la acción o la confirma.",
+          "answer": 0
         }
       ],
       "title": "Decide cuándo pedir revisión",
-      "intro": "Envía a revisión las sugerencias dudosas antes de usarlas.",
+      "intro": "¿Qué derivación aplica la regla publicada?",
       "notes": [
-        "Un umbral convierte una puntuación en una decisión. Prueba ambos lados y el límite, y define qué ocurre cuando falta la puntuación."
+        "El equipo eligió un límite inclusivo. Redondear cambiaría su significado.",
+        "Con las mismas puntuaciones, bajar un límite superior de derivación puede sumar revisiones.",
+        "Definir qué puntuaciones van a revisión, incluida la igualdad. → Pedir al asistente que aplique la regla a las puntuaciones originales. → Comprobarlo con una puntuación justo por debajo y otra en el límite."
       ],
-      "readingEn": "A threshold turns a score into a decision. Test both sides, including the boundary, and give an explicit outcome to missing scores.",
-      "readingEs": "Un umbral convierte una puntuación en una decisión. Prueba ambos lados y el límite, y define qué ocurre cuando falta la puntuación."
+      "readingEn": "Look at how changing a threshold changes which scores are flagged. Specify what happens at the boundary and what an incorrect decision would cost.",
+      "readingEs": "Observa cómo cambiar el umbral modifica qué puntuaciones se señalan. Define qué ocurre en el límite y qué coste tendría una decisión equivocada."
     },
     "title": "Decide when a person should review",
-    "intro": "Route uncertain suggestions to a reviewer before using them.",
+    "intro": "Which handoff matches the published rule?",
     "notes": [
-      "A threshold turns a score into a decision. Test both sides, including the boundary, and give an explicit outcome to missing scores."
-    ]
+      "The team chose an inclusive boundary; rounding would change its meaning.",
+      "For the same scores, lowering an inclusive high-score threshold can add reviews.",
+      "State which scores go to review, including equality. → Have the assistant apply the rule to the original scores. → Use one score just below and one exactly at the boundary to check it."
+    ],
+    "mode": "decisions",
+    "legacyCount": 2
   }
 ]

@@ -2,7 +2,7 @@
 
 [Read in Spanish · Leer en español](#español)
 
-Learn Python, applied AI and agent design with exercises in English and Spanish. Write code in your browser, check the output and put it into practice with quizzes and guided projects.
+Learn Python, applied AI and agent design in English and Spanish. Run Python in the foundations track. In the 22 cases that follow, use a reading to choose an action, arrange a workflow and assess an AI proposal when the evidence changes.
 
 **[Open Virbloc Learn](https://learn.virbloc.com)**. Choose **Sign in**, enter your email and use the code sent to your inbox. You can then pick up where you left off on another device. You can also practice as a guest.
 
@@ -12,7 +12,7 @@ Choose **Contribute** in a lesson to send a private report using your Virbloc Le
 
 ### What to study before each exercise
 
-Start with the 11 Python blocks, then work through four weeks on a task assistant. Each of the 20 sessions pairs a video segment with a reading, an activity and a way to check your result. The Spanish workbook includes a printable plan and a downloadable practice kit. The workbook’s checkmarks are local to the browser. Exercises completed in the app sync to your signed-in account. [Open the original workbook](https://learn.virbloc.com/guia.html)
+Start with the 11 Python blocks, then work through four weeks on a task assistant. Each of the 20 sessions pairs a video segment with a reading, an activity and a way to check your result. The Spanish workbook includes a printable plan. A downloadable Python kit is available for optional implementation. The workbook’s checkmarks are local to the browser. Exercises completed in the app sync to your signed-in account. [Open the course workbook](https://learn.virbloc.com/guia.html)
 
 In the applied path, learn about labels before classifying study notes, and about mean absolute error before assessing time estimates. In the agent path, study tool contracts, context and evaluations before using them in practice. [IBM classification](https://www.ibm.com/think/topics/classification-machine-learning) · [Machine Learning with Python](https://cognitiveclass.ai/courses/machine-learning-with-python) · [Claude Academy MCP course](https://academy.claude.com/courses/introduction-to-model-context-protocol)
 
@@ -60,7 +60,7 @@ Original code and exercises are available under the [MIT license](LICENSE). The 
 
 ## Español
 
-Aprende Python, IA aplicada y diseño de agentes con ejercicios en inglés y español. Puedes escribir código en el navegador, comprobar el resultado y practicar con preguntas de repaso y proyectos guiados.
+Aprende Python, IA aplicada y diseño de agentes en inglés y español. En Fundamentos ejecutas Python. En los 22 casos siguientes, aplicas una lectura para elegir una acción, ordenar un flujo de trabajo y evaluar la propuesta de una IA cuando cambian los datos.
 
 **[Entrar a Virbloc Learn](https://learn.virbloc.com)**. Selecciona **Iniciar sesión**, escribe tu correo y usa el código que recibas. Así puedes retomar tu avance en otro dispositivo. También puedes practicar como visitante.
 
@@ -70,7 +70,7 @@ Pulsa **Contribuir** en una lección para enviar un aviso privado con tu cuenta 
 
 ### Qué estudiar antes de cada ejercicio
 
-Empieza por los 11 bloques de Python y sigue cuatro semanas de trabajo con un asistente de tareas. Cada una de las 20 sesiones enlaza un fragmento de vídeo con una lectura, una actividad y una comprobación. El cuaderno original incluye el plan imprimible y un kit descargable. Sus casillas se guardan en ese navegador. Los ejercicios de la app se sincronizan al iniciar sesión. [Abrir el cuaderno original](https://learn.virbloc.com/guia.html)
+Empieza por los 11 bloques de Python y sigue cuatro semanas de trabajo con un asistente de tareas. Cada una de las 20 sesiones enlaza un fragmento de vídeo con una lectura, una actividad y una comprobación. El cuaderno incluye un plan imprimible y un kit opcional para quien quiera probar la implementación en Python. Sus casillas se guardan en ese navegador. Los ejercicios de la app se sincronizan al iniciar sesión. [Abrir la hoja de ruta](https://learn.virbloc.com/guia.html)
 
 En IA aplicada, estudias las etiquetas antes de clasificar apuntes y el error absoluto medio antes de evaluar estimaciones de tiempo. En agentes, estudias herramientas, contexto y evaluaciones antes de aplicarlos. [Clasificación en IBM](https://www.ibm.com/think/topics/classification-machine-learning) · [Machine Learning with Python](https://cognitiveclass.ai/courses/machine-learning-with-python) · [Curso de MCP de Claude Academy](https://academy.claude.com/courses/introduction-to-model-context-protocol)
 

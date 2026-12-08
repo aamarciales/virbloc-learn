@@ -4,13 +4,14 @@ export function acceptsProgress(course, key, value) {
   if (key === "lesson") return value === null || course.units.has(value);
   const separator = key.indexOf(":");
   const field = key.slice(0, separator), item = key.slice(separator + 1);
+  const progress = course.progressUnits ?? course.units;
   if (field === "steps") {
-    const lesson = course.units.get(item);
+    const lesson = progress.get(item);
     return !!lesson && (value === null || (Number.isSafeInteger(value) && value >= 0 && value < lesson.count));
   }
   const mark = item.lastIndexOf("#"), position = item.slice(mark + 1);
   if (mark < 0 || !/^(0|[1-9]\d*)$/.test(position)) return false;
-  const lesson = course.units.get(item.slice(0, mark));
+  const lesson = progress.get(item.slice(0, mark));
   if (!lesson || Number(position) >= lesson.count) return false;
   if (field === "done") return value === null || value === true;
   if (field === "drafts" || field === "inputs") return value === null || typeof value === "string";
