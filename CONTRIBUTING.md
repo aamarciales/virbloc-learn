@@ -1,8 +1,47 @@
-# Cómo contribuir
+# Contributing to Virbloc Learn
 
-Si detectaste un error en una lección, indica el título, el idioma y qué esperabas que ocurriera. Puedes incluir el enlace directo al ejercicio. [Abrir un issue](https://github.com/aamarciales/virbloc-learn/issues)
+[Leer en español](#español)
 
-Para proponer un cambio, haz un fork, crea una rama y abre un pull request hacia `main`. Describe qué cambiaste y cómo lo probaste.
+## Suggest an improvement
+
+Anyone with a GitHub account can open an issue. For example, if a quiz option has a typo, include the lesson link, the wording you saw and the wording you suggest. Ideas for new exercises are welcome too. [Open an issue](https://github.com/aamarciales/virbloc-learn/issues/new)
+
+## Submit a change
+
+1. Select **Fork** on the repository to create a copy in your GitHub account.
+2. Open the file in your copy, select the pencil to edit it, then choose **Commit changes** to save the edit on a branch.
+3. Open a **Pull request** from your branch to `aamarciales/virbloc-learn` on `main`. Describe the change, the lesson it affects and how you tested it.
+4. GitHub runs the project checks. The maintainer can discuss the proposal, request changes or merge it. Approved changes reach the course when the maintainer publishes the site.
+
+## Where to edit
+
+- **Lessons and translations.** Each file in `content/courses/` represents a track. English content is paired with its translation in `es`. Preserve lesson identifiers and the order of existing exercises so saved progress stays valid. Append new exercises at the end. In the Python track, `video` holds the start and end of the segment in seconds.
+- **Interface.** The course player, styles, credits and browser Python worker are in `src/`. Test navigation on desktop and mobile.
+- **Tutor and sync.** The account, progress and tutor logic lives in `server/`. Use fictional records and your own test instance for account changes.
+- **Sources.** Credit the author and link to the relevant page or timestamp. Use original material or material that can be redistributed. [Dictionary credits](src/credits.html)
+
+Run these commands from the project root to test changes locally.
+
+```sh
+npm ci
+npm test
+npm run build
+```
+
+## Español
+
+### Sugerir una mejora
+
+Cualquier persona con cuenta de GitHub puede abrir un *issue*. Por ejemplo, si una opción de un ejercicio tiene una errata, incluye el enlace de la lección, el texto que viste y la corrección que propones. También puedes sugerir un ejercicio nuevo. [Abrir un issue](https://github.com/aamarciales/virbloc-learn/issues/new)
+
+### Enviar un cambio
+
+1. Pulsa **Fork** en el repositorio para crear una copia en tu cuenta de GitHub.
+2. Abre el archivo en tu copia, pulsa el lápiz para editarlo y usa **Commit changes** para guardar la edición en una rama.
+3. Abre un **Pull request** desde tu rama hacia `main` de `aamarciales/virbloc-learn`. Explica qué cambiaste, a qué lección afecta y cómo lo probaste.
+4. GitHub ejecuta las pruebas. El responsable puede comentar, pedir ajustes o incorporar el cambio. La mejora llega al curso cuando se publica la web.
+
+### Dónde editar
 
 - **Lecciones y traducciones.** Los archivos de `content/courses/` agrupan las lecciones por ruta. Cada lección incluye el texto en inglés y su versión en `es`. Conserva los identificadores de las lecciones y el orden de los ejercicios existentes para que las personas mantengan su avance. Añade ejercicios al final de la lección. En la ruta de Python, `video` contiene el inicio y el final del tramo de YouTube en segundos.
 - **Interfaz.** En `src/` están el reproductor, los estilos, los créditos y el proceso que ejecuta Python en el navegador. Prueba los cambios de navegación tanto en escritorio como en móvil.

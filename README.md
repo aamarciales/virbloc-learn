@@ -1,14 +1,70 @@
 # Virbloc Learn
 
-Laboratorio abierto para aprender Python, IA aplicada y diseño de agentes. Puedes leer el enunciado en inglés o español, escribir Python en el navegador y comprobar el resultado. Las rutas incluyen ejercicios de programación, preguntas de repaso y proyectos guiados. [Abrir Virbloc Learn](https://learn.virbloc.com)
+[Read in Spanish · Leer en español](#español)
 
-## De dónde viene el curso
+Learn Python, applied AI and agent design with exercises in English and Spanish. Write code in your browser, check the output and put it into practice with quizzes and guided projects.
+
+**[Open Virbloc Learn](https://learn.virbloc.com)**. Choose **Sign in**, enter your email and use the code sent to your inbox. You can then pick up where you left off on another device. You can also practice as a guest.
+
+### Contribute on GitHub
+
+Found a typo or have an idea for an exercise? Open an *issue*, name the lesson and describe the change. To submit an edit, make a copy of the project and open a *pull request* so the maintainer can review it. [Open an issue](https://github.com/aamarciales/virbloc-learn/issues/new) · [Contribution guide](CONTRIBUTING.md)
+
+### Course sources
+
+- **Python foundations** follows *Python for AI* by Dave Ebbelaar at Datalumina. Each lesson links to the matching part of the handbook and a segment of the YouTube course. Watch up to the indicated time, then return to the lab to practice. [Full video, 5 h 15 min](https://www.youtube.com/watch?v=ygXn5nV5qFc) · [Python Handbook](https://python.datalumina.com/)
+- **Applied AI and agents** includes original Virbloc Learn exercises. Google Cloud offers complementary courses on generative AI and building an agent with ADK. [Introduction to Generative AI](https://www.skills.google/course_templates/536) · [Build Your First Agent with Agent Development Kit](https://www.skills.google/course_templates/1563)
+- **Agent design lab** draws on public documentation for tool use, coordination and evaluation. [Anthropic’s Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/multi_agent/) · [Model Context Protocol](https://modelcontextprotocol.io/docs/learn/architecture)
+
+### Run it locally
+
+Use Node.js 22.12 or later. Run these commands in the repository and open the local address shown by Wrangler.
+
+```sh
+npm ci
+npm run dev
+```
+
+Guest progress is saved in the browser on that device. The installation includes the Python interpreter and standard library used by the exercises.
+
+### Optional accounts and tutor
+
+To host your own installation, create a Clerk application and enable email verification codes for sign-up and sign-in. Wrangler reads these Worker settings from a local `.dev.vars` file during development.
+
+| Variable | Purpose |
+| --- | --- |
+| `CLERK_ISSUER` | HTTPS origin of your Clerk Frontend API. |
+| `CLERK_PUBLISHABLE_KEY` | Publishable key for the same Clerk instance. |
+| `APP_ORIGIN` | Exact origin of the site where learners sign in. |
+| `TUTOR_VAULT_V1` | Stable, random 32-byte secret encoded in base64 to encrypt learners’ API keys. |
+| `TUTOR_ADMIN_ID` | Clerk ID of the account that can issue sponsored tutor invitations. |
+| `SPONSOR_OPENAI_KEY` | OpenAI secret that pays for sponsored questions. |
+
+Signed-in learners sync progress through Cloudflare Durable Objects. In **Tutor → Tutor settings**, a learner can save or remove their own OpenAI, Anthropic or Gemini key. The server encrypts keys with AES-GCM and uses them for that account across devices. A learner can also redeem an invitation for a fixed number of sponsored questions.
+
+For a deployed instance, keep `TUTOR_VAULT_V1` and `SPONSOR_OPENAI_KEY` in Workers secrets. Retain the encryption secret to read existing credentials. [Workers secrets](https://developers.cloudflare.com/workers/configuration/secrets/)
+
+### Licenses
+
+Original code and exercises are available under the [MIT license](LICENSE). The adapted dictionary is licensed under [CC BY-SA 4.0](content/dictionary.LICENSE). The linked videos, manuals and courses belong to their respective authors. [Course credits](https://learn.virbloc.com/credits.html)
+
+## Español
+
+Aprende Python, IA aplicada y diseño de agentes con ejercicios en inglés y español. Puedes escribir código en el navegador, comprobar el resultado y practicar con preguntas de repaso y proyectos guiados.
+
+**[Entrar a Virbloc Learn](https://learn.virbloc.com)**. Selecciona **Iniciar sesión**, escribe tu correo y usa el código que recibas. Así puedes retomar tu avance en otro dispositivo. También puedes practicar como visitante.
+
+### Participar desde GitHub
+
+¿Un ejercicio tiene una errata o te gustaría proponer otro ejemplo? Abre un *issue*, indica la lección y describe tu idea. Para enviar una corrección ya hecha, edita tu propia copia del proyecto y abre un *pull request* para que el responsable la revise. [Abrir un issue](https://github.com/aamarciales/virbloc-learn/issues/new) · [Guía para contribuir](CONTRIBUTING.md#español)
+
+### De dónde viene el curso
 
 - **Bases de Python** sigue el curso *Python for AI* de Dave Ebbelaar, de Datalumina. Cada lección indica qué tramo del vídeo de YouTube ver y enlaza a la página correspondiente del manual. Mira hasta la marca indicada y vuelve al laboratorio para practicar. [Vídeo completo de 5 h 15 min](https://www.youtube.com/watch?v=ygXn5nV5qFc) · [Python Handbook](https://python.datalumina.com/)
 - **IA aplicada y agentes** propone ejercicios de Virbloc Learn. Los cursos de Google Cloud en Google Skills sirven como material complementario sobre IA generativa y la creación de un primer agente con ADK. [Introduction to Generative AI](https://www.skills.google/course_templates/536) · [Build Your First Agent with Agent Development Kit](https://www.skills.google/course_templates/1563)
 - **Laboratorio de agentes** también usa documentación pública para estudiar herramientas, coordinación y evaluación. [Building effective agents, de Anthropic](https://www.anthropic.com/research/building-effective-agents) · [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/multi_agent/) · [Model Context Protocol](https://modelcontextprotocol.io/docs/learn/architecture)
 
-## Probarlo en tu equipo
+### Probarlo en tu equipo
 
 Usa Node.js 22.12 o posterior. Desde la carpeta del repositorio, ejecuta estos comandos y abre la dirección local que muestra Wrangler.
 
@@ -19,7 +75,7 @@ npm run dev
 
 Puedes completar ejercicios como visitante. El navegador guarda tu avance en ese dispositivo. La instalación incluye el intérprete de Python y su biblioteca estándar para ejecutar los ejercicios.
 
-## Cuentas y tutor opcionales
+### Cuentas y tutor opcionales
 
 Si administras una instalación, crea tu propia aplicación en Clerk, activa el código de verificación por correo para registro e inicio de sesión y configura las siguientes variables del Worker. Durante el desarrollo, Wrangler lee las variables de un archivo local `.dev.vars`.
 
@@ -36,10 +92,6 @@ Las sesiones verificadas sincronizan el progreso mediante Cloudflare Durable Obj
 
 En un despliegue, usa el almacén de secretos de Workers para `TUTOR_VAULT_V1` y `SPONSOR_OPENAI_KEY`. Conserva la clave de cifrado para poder leer las credenciales existentes. [Configuración de secretos de Workers](https://developers.cloudflare.com/workers/configuration/secrets/)
 
-## Colaborar
-
-Puedes sugerir una mejora en Issues o enviar un pull request desde tu fork. El repositorio incluye el catálogo general, el reproductor del curso, el tutor y las pruebas. Los cambios se revisan antes de incorporarlos. [Guía para contribuir](CONTRIBUTING.md) · [Abrir una propuesta](https://github.com/aamarciales/virbloc-learn/issues)
-
-## Licencias
+### Licencias
 
 El código y los ejercicios originales de Virbloc Learn se distribuyen bajo la [licencia MIT](LICENSE). El diccionario adaptado conserva su [licencia CC BY-SA 4.0](content/dictionary.LICENSE). El vídeo, los manuales y los cursos enlazados pertenecen a sus autores y se consultan en sus sitios. [Créditos del laboratorio](https://learn.virbloc.com/credits.html)
