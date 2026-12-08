@@ -1,10 +1,12 @@
+import { exerciseId } from "../src/learning-path.js";
+import publicGuideDays from "../content/guide-days.json" with { type: "json" };
 import python from "../content/courses/python.json" with { type: "json" };
 import applied from "../content/courses/applied-ai.json" with { type: "json" };
 import business from "../content/courses/business.json" with { type: "json" };
 import agents from "../content/courses/agents.json" with { type: "json" };
 import challenges from "../content/courses/challenges.json" with { type: "json" };
 
-export function indexCourse(lessons) {
+export function indexCourse(lessons, guideDays = publicGuideDays) {
   const units = new Map(
     lessons.map((l) => [
       l.url,
@@ -16,7 +18,7 @@ export function indexCourse(lessons) {
         count: l.tasks?.length ?? 2,
         mode: l.mode,
         sources: l.study?.sources,
-        progressId: l.mode === "decisions" ? l.url + "@design" : l.url,
+        progressId: exerciseId(l),
       },
     ]),
   );
@@ -28,12 +30,12 @@ export function indexCourse(lessons) {
   const progressUnits = new Map();
   for (const lesson of lessons) {
     const unit = units.get(lesson.url);
-    if (lesson.mode === "decisions") {
-      progressUnits.set(lesson.url, { ...unit, count: lesson.legacyCount, historical: true });
+    if (unit.progressId !== lesson.url) {
+      progressUnits.set(lesson.url, { ...unit, count: lesson.legacyCount ?? 1, historical: true });
     }
     progressUnits.set(unit.progressId, unit);
   }
-  return { units, progressUnits, total };
+  return { units, progressUnits, total, guideDays };
 }
 
 export const publicCourse = indexCourse([

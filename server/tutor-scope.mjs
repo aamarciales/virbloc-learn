@@ -1,3 +1,5 @@
+import { projectGuideDays, weekNumber } from "../src/learning-path.js";
+
 // Only the server's course index supplies the exercise, hints and expected output.
 const limit = (value, size) => typeof value === "string" ? value.slice(0, size) : "";
 const promptFor = (task) => task.prompt || task.question;
@@ -18,7 +20,20 @@ export function lessonQuestion(input, course) {
     hint: task.hint, options: task.options, workplace_scenario: task.story,
     history,
   };
-  if (unit.mode === "project") return { ...base, practice_mode: "project", reading: unit.sources[0].focusEn, reading_es: unit.sources[0].focusEs, hint: task.prep };
+  if (input.response_pending === true && Array.isArray(task.options)) {
+    const source = unit.sources?.[task.source];
+    const {options, expected, ...prompt} = base;
+    return {...prompt, response_pending:true, reading:source?.focusEn, reading_es:source?.focusEs,
+      hint:"Ask for a first response in the learner's own words and one piece of supporting evidence. Keep the options and solution for the comparison afterwards."};
+  }
+  if (unit.mode === "project") {
+    const week = weekNumber(input.project_week) || 4;
+    const [slug, exercise] = course.guideDays?.[projectGuideDays[week - 1]] || [];
+    const study = course.units.get("case:" + slug);
+    const source = study?.sources?.[study.exercises[exercise]?.source] || unit.sources[0];
+    return {...base, practice_mode:"project", project_week:week, reading:source.focusEn,
+      reading_es:source.focusEs, reading_url:source.url, hint:task.prep};
+  }
   if (unit.mode !== "decisions") return { ...base, code: limit(input.code, 2600), visible_output: limit(input.visible_output, 800) };
   const source = unit.sources[task.source];
   const selected = Array.isArray(input.selectedSteps) ? input.selectedSteps : [];

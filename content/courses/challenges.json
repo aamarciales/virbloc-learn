@@ -306,10 +306,10 @@
     "group": "Final challenges",
     "mode": "project",
     "title": "Build your own automation",
-    "intro": "Describe a job in your own words. Turn it into a rule and see what it does with your data.",
+    "intro": "Start with a recurring task, refine the same automation over four weeks and check it against three different inputs.",
     "notes": [
       "A test has an input, an expected result and a way to compare it with the actual output.",
-      "Keep one ordinary case and one boundary case. Change the input and run the same rule again."
+      "Keep a usual input, a boundary input and one missing value. Run the same rule on all three after a change."
     ],
     "study": {
       "day": "4-5",
@@ -327,9 +327,9 @@
       {
         "name": "Build and test your rule",
         "story": "A colleague has a recurring task and a table of examples. They need a result they can check again when the data changes.",
-        "prompt": "Describe the job, set an expected result, and run your own rule on more than one input.",
+        "prompt": "Predict the usual, boundary and missing-data outcomes. Run the same rule on the three tables.",
         "why": "Changing an input at the boundary helps reveal whether the rule matches the request.",
-        "prep": "Pick two rows that the rule should treat differently. Write down what should happen to each one.",
+        "prep": "Describe the task and its source. Decide which fields are required. Before each run, predict the result for a usual input, a boundary or a missing value.",
         "kind": "project",
         "source": 0
       }
@@ -337,10 +337,10 @@
     "es": {
       "url": "case:automation-studio",
       "title": "Construye tu propia automatización",
-      "intro": "Describe una tarea con tus palabras. Conviértela en una regla y comprueba qué hace con tus datos.",
+      "intro": "Empieza con una tarea que repites, mejora la misma automatización durante cuatro semanas y compruébala con tres entradas distintas.",
       "notes": [
         "Una prueba tiene una entrada, un resultado esperado y una manera de compararlo con la salida real.",
-        "Guarda un caso habitual y otro en el límite. Cambia la entrada y vuelve a ejecutar la misma regla."
+        "Guarda un caso habitual, otro en el límite y uno con un dato ausente. Vuelve a probar los tres cuando cambies la regla."
       ],
       "readingEn": "In the section on the structure of an evaluation, look for the task, the trial and the grader. Here you supply the example and the expected output. The workshop runs the rule and compares the two outputs.",
       "readingEs": "Lee la sección sobre la estructura de una evaluación. Identifica la tarea, el intento y el criterio para evaluarlo. Aquí tú eliges el ejemplo y la salida esperada. El taller ejecuta la regla y compara ambas salidas.",
@@ -348,9 +348,9 @@
         {
           "name": "Crea tu regla y ponla a prueba",
           "story": "Una compañera repite una tarea y tiene una tabla de ejemplo. Necesita una salida que pueda comprobar cada vez que los datos cambien.",
-          "prompt": "Describe la tarea, indica qué resultado esperas y ejecuta tu regla con distintos datos.",
+          "prompt": "Anticipa el resultado habitual, en el límite y con un dato ausente. Ejecuta la misma regla con las tres tablas.",
           "why": "Cambiar un dato justo en el límite permite comprobar si la regla interpreta bien tu encargo.",
-          "prep": "Elige dos filas que la regla deba tratar de manera distinta. Anota qué debería pasar con cada una.",
+          "prep": "Describe la tarea y su fuente. Decide qué campos son imprescindibles. Antes de cada prueba, predice qué ocurrirá con una entrada habitual, en el límite o con un dato ausente.",
           "kind": "project",
           "source": 0
         }

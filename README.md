@@ -12,11 +12,11 @@ Choose **Contribute** in a lesson to send a private report using your Virbloc Le
 
 ### What to study before each exercise
 
-Start with the 11 Python blocks, then work through four weeks on a task assistant. Each of the 20 sessions pairs a video segment with a reading, an activity and a way to check your result. The Spanish workbook includes a printable plan. A downloadable Python kit is available for optional implementation. The workbook’s checkmarks are local to the browser. Exercises completed in the app sync to your signed-in account. [Open the course workbook](https://learn.virbloc.com/guia.html)
+Choose Python foundations or start your own no-code project in week one. In each guided practice with options, write your first response and then compare it with the choices. Each of the 20 sessions pairs a video segment with a reading and practice. [Open the course workbook](https://learn.virbloc.com/guia.html)
 
 In the applied path, learn about labels before classifying study notes, and about mean absolute error before assessing time estimates. In the agent path, study tool contracts, context and evaluations before using them in practice. [IBM classification](https://www.ibm.com/think/topics/classification-machine-learning) · [Machine Learning with Python](https://cognitiveclass.ai/courses/machine-learning-with-python) · [Claude Academy MCP course](https://academy.claude.com/courses/introduction-to-model-context-protocol)
 
-The final project turns a plain-language instruction into a rule you can run on an editable table. Compare the output with your prediction, change one input, and test the same rule again. Prepared examples work immediately. Your own instructions use the AI access connected to the tutor. [Build your own automation](https://learn.virbloc.com/?case=automation-studio)
+Return to the same automation each week. Define the task, refine the instruction and required fields, test a usual and a boundary case, then add a missing value. Each case keeps its own table and prediction. The final check runs all three on your current rule. Prepared examples work immediately. Creating your own rule uses the AI connected to the tutor. [Start my project](https://learn.virbloc.com/?case=automation-studio&week=1)
 
 ### Course sources
 
@@ -72,11 +72,11 @@ Pulsa **Contribuir** en una lección para enviar un aviso privado con tu cuenta 
 
 ### Qué estudiar antes de cada ejercicio
 
-Empieza por los 11 bloques de Python y sigue cuatro semanas de trabajo con un asistente de tareas. Cada una de las 20 sesiones enlaza un fragmento de vídeo con una lectura, una actividad y una comprobación. El cuaderno incluye un plan imprimible y un kit opcional para quien quiera probar la implementación en Python. Sus casillas se guardan en ese navegador. Los ejercicios de la app se sincronizan al iniciar sesión. [Abrir la hoja de ruta](https://learn.virbloc.com/guia.html)
+Elige Bases de Python o empieza tu proyecto sin código desde la primera semana. En cada práctica con opciones, escribe qué harías y después compara tu respuesta con las alternativas. Cada una de las 20 sesiones combina un tramo de vídeo, una lectura y una práctica. [Abrir el cuaderno del curso](https://learn.virbloc.com/guia.html)
 
 En IA aplicada, estudias las etiquetas antes de clasificar apuntes y el error absoluto medio antes de evaluar estimaciones de tiempo. En agentes, estudias herramientas, contexto y evaluaciones antes de aplicarlos. [Clasificación en IBM](https://www.ibm.com/think/topics/classification-machine-learning) · [Machine Learning with Python](https://cognitiveclass.ai/courses/machine-learning-with-python) · [Curso de MCP de Claude Academy](https://academy.claude.com/courses/introduction-to-model-context-protocol)
 
-En el proyecto final conviertes un encargo escrito con tus palabras en una regla que puedes ejecutar sobre una tabla. Compara el resultado con tu predicción, cambia un dato y vuelve a probar. Los ejemplos se pueden ejecutar al abrir el taller. Para crear tus propias reglas se usa el acceso a la IA que tengas conectado al tutor. [Construye tu propia automatización](https://learn.virbloc.com/?case=automation-studio)
+Retoma la misma automatización cada semana. Define el encargo, afina la instrucción y los datos imprescindibles, prueba un caso habitual y otro al límite y añade un dato ausente. Cada caso conserva su tabla y su predicción. La comprobación final ejecuta los tres con tu regla actual. Puedes probar los ejemplos al entrar. Para crear tu regla se usa la IA del tutor. [Empezar mi proyecto](https://learn.virbloc.com/?case=automation-studio&week=1)
 
 ### De dónde viene el curso
 

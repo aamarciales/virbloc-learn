@@ -3975,3 +3975,25 @@ body:not([data-screen="lesson"]) #side {
   .project-section button, .project-section select { max-width: 100%; min-height: 44px; }
   .project-table-scroll input { min-width: 5.8rem; }
 }
+
+.entry-choices, .project-weeks { display:grid; gap:.65rem; }
+.entry-choices { grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); margin-bottom:1.6rem; }
+.entry-choice { display:grid; gap:.35rem; border:1px solid #bbc0d4; background:white; color:var(--ink); border-radius:.65rem; padding:1rem 1.2rem; text-decoration:none; }
+.entry-choice strong { color:var(--green); }
+.entry-choice:hover, .entry-choice:focus-visible { background:#f1f3ff; border-color:var(--green); }
+.project-weeks { grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); margin:.75rem 0 1rem; }
+.project-weeks button,.week-next { padding:.6rem .7rem; min-height:44px; text-align:start; border:1px solid var(--line); border-radius:.45rem; color:var(--ink); background:var(--paper); }
+.project-weeks [aria-current=step], .project-actions [aria-pressed=true] { border-color:var(--green); background:#e9edff; color:#293573; font-weight:650; }
+.project-assignment { padding:.8rem 1rem; background:var(--shell-wash); border-left:3px solid var(--green); }
+.project-assignment h3, .project-assignment p { margin:.25rem 0 .5rem; }
+#projectLab .project-section { margin-top:1rem; }
+#projectLab details.project-section > summary { cursor:pointer; font-weight:650; min-height:40px; }
+#requiredFields { border:1px solid var(--line); margin:.8rem 0; border-radius:.4rem; }
+#requiredFields label { display:inline-flex; margin:.3rem .7rem .3rem 0; }
+.week-next { margin:.9rem 0; }
+.project-label[hidden], #answerChoices[hidden] { display:none; }
+.prediction:not(:empty) { display:grid; gap:.6rem; margin:1rem 0; padding:.8rem 1rem; background:var(--shell-wash); border-radius:.5rem; }
+.prediction label { font-weight:650; }
+.prediction textarea { font:inherit; color:var(--ink); background:white; width:100%; padding:.6rem; border:1px solid #969db7; border-radius:.35rem; resize:vertical; }
+.prediction button { justify-self:start; padding:.5rem .8rem; min-height:44px; }
+.prediction p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
