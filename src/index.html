@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  /><title>Virbloc Learn · Python &amp; AI agents</title
+  ><meta
+    name="description"
+    content="Practice Python and AI agent workflows in English and Spanish."
+  /><meta name="theme-color" content="#181923" /><link
+    rel="icon"
+    href="data:,"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+
+  <body>
+    <nav id="globalNav" aria-label="Main navigation / Navegación principal">
+      <button type="button" data-dest="home"></button
+      ><button type="button" data-dest="lessons"></button
+      ><button type="button" data-dest="progress"></button>
+    </nav>
+    <aside id="side">
+      <button
+        class="mobile closemenu"
+        id="closemenu"
+        aria-label="Close course index"
+      >
+        ×
+      </button>
+      <div class="brand">
+        <div><b>Virbloc Learn</b><small>Python &amp; AI agents</small></div>
+      </div>
+      <input
+        class="search"
+        id="search"
+        type="search"
+        placeholder="Search lessons…"
+        aria-label="Search lessons"
+      />
+      <div class="navtitle" id="sideTitle">Course index</div>
+      <nav id="nav" aria-label="Course index"></nav>
+      <div class="sidefoot">
+        <a href="https://python.datalumina.com" target="_blank" rel="noreferrer"
+          >Datalumina handbook ↗</a
+        ><a id="vbCredits" href="credits.html">Créditos</a>
+      </div>
+      <div
+        id="sidebarGrip"
+        role="separator"
+        tabindex="0"
+        aria-orientation="vertical"
+        aria-controls="side"
+      ></div>
+    </aside>
+    <main>
+      <div class="top">
+        <button
+          id="sidebarToggle"
+          type="button"
+          aria-controls="side"
+          aria-expanded="true"
+          aria-label="Ocultar barra lateral"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <path d="M9 4v16" />
+            <path class="panel-arrow" d="m16 9-3 3 3 3" />
+          </svg></button
+        ><button class="mobile" id="openmenu" aria-label="Open course index">
+          ☰</button
+        ><span class="shell-brand">Virbloc Learn</span
+        ><span id="shellBreadcrumb"></span><span class="crumb" id="crumb"></span
+        ><button
+          id="caseButton"
+          aria-haspopup="dialog"
+          aria-controls="caseList"
+        >
+          Rutas</button
+        ><label class="langpicker"
+          ><span class="sr">Idioma / Language</span
+          ><select id="lang">
+            <option value="both">English + Español</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+          </select></label
+        ><button
+          type="button"
+          class="sync-control"
+          data-sync-badge
+          aria-label="Cloud progress / Progreso en la nube"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <path
+              d="M6.5 18a4.5 4.5 0 0 1-1-8.9A6.5 6.5 0 0 1 18 8.5a4.8 4.8 0 0 1 .3 9.5H6.5z"
+            /></svg
+          ><span></span></button
+        ><span class="stat"
+          ><span class="track"><i id="bar"></i></span><span id="count"></span
+        ></span>
+      </div>
+      <section id="shellView" hidden></section>
+      <div class="container" id="lessonView">
+        <header class="lessonhead">
+          <div class="eyebrow" id="section"></div>
+          <h1 id="title" tabindex="-1"></h1>
+          <p class="lead" id="intro"></p>
+        </header>
+        <details id="reading" class="reading" open></details>
+        <div id="wordTip"></div>
+        <div class="tabs">
+          <button id="practice">Practice</button
+          ><button id="reference">Field notes</button>
+        </div>
+        <section id="workspace"></section>
+        <nav id="lessonPager">
+          <a id="prevlesson" hidden></a><a id="nextlesson"></a>
+        </nav>
+        <div class="handbook-link">
+          <a id="source" target="_blank" rel="noreferrer"
+            >Read the handbook lesson ↗</a
+          >
+        </div>
+      </div>
+      <button
+        type="button"
+        id="guideToggle"
+        aria-label="Tutor"
+        title="Tutor"
+        aria-controls="guide"
+        aria-expanded="false"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M21 11.5a8.7 8.7 0 0 1-9 8.5 10 10 0 0 1-3.4-.6L4 21l1-4a8 8 0 0 1-2-5.5 9 9 0 0 1 18 0Z"
+          />
+          <path d="M8 10h8m-8 4h5" />
+        </svg>
+      </button>
+      <section id="guide" role="dialog" aria-label="Tutor" hidden></section>
+    </main>
+    <dialog id="caseList" aria-labelledby="caseTitle">
+      <header>
+        <div>
+          <button type="button" id="routeBack" hidden></button>
+          <h2 id="caseTitle" tabindex="-1"></h2>
+        </div>
+        <button id="closeCases" aria-label="Close / Cerrar">×</button>
+      </header>
+      <div id="caseMenuInfo"></div>
+      <div id="caseLinks"></div>
+    </dialog>
+    <section id="wordPanel" role="dialog" aria-labelledby="chosenWord" hidden>
+      <header>
+        <strong id="chosenWord"></strong
+        ><button id="closeWord" aria-label="Cerrar">×</button>
+      </header>
+      <b id="wordMeaning"></b>
+      <p id="wordGram"></p>
+      <p id="wordExample" lang="en"></p>
+      <details>
+        <summary>Pasaje en español</summary>
+        <p id="wordTranslation"></p>
+      </details>
+      <button id="askWord">Preguntar al tutor</button
+      ><small
+        >Glosario del curso y
+        <a
+          href="https://download.freedict.org/dictionaries/eng-spa/2026.11.26/"
+          target="_blank"
+          rel="noreferrer"
+          >FreeDict / WikDict</a
+        >
+        · Karl Bartel ·
+        <a
+          href="https://creativecommons.org/licenses/by-sa/4.0/"
+          target="_blank"
+          rel="noreferrer"
+          >CC BY-SA 4.0</a
+        >
+        (adaptación)</small
+      >
+    </section>
+    <script id="dictionary" type="application/json">
+      <!-- DICTIONARY -->
+    </script>
+    <script id="course" type="application/json">
+      <!-- LESSONS -->
+    </script>
+
+    <script defer src="./app.js"></script>
+  </body>
+</html>

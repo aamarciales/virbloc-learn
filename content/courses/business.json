@@ -1,0 +1,203 @@
+[
+  {
+    "url": "case:team-timebox",
+    "group": "Business automation",
+    "tasks": [
+      {
+        "name": "Compute the available minutes",
+        "story": "A study circle sets aside breaks before choosing any work.",
+        "prompt": "Print the minutes left after subtracting all fixed breaks.",
+        "prep": "Express durations in the same unit before using addition or subtraction.",
+        "starter": "session = 75\nbreaks = [10, 5]\n\n# TODO",
+        "solution": "session = 75\nbreaks = [10, 5]\nprint(session - sum(breaks))",
+        "expected": "60",
+        "hint": "Express durations in the same unit before using addition or subtraction.",
+        "why": "Two breaks take 15 minutes out of 75, leaving 60 minutes for the planned work."
+      },
+      {
+        "name": "Choose work that fits",
+        "story": "The group tries activities in priority order and skips anything that does not fit.",
+        "prompt": "Print each activity that fits in the remaining budget and deduct its duration only when selected.",
+        "prep": "Keep a running balance. A skipped activity leaves the balance available for the next one.",
+        "starter": "remaining = 35\nactivities = [(\"read\", 20), (\"talk\", 25), (\"check\", 10)]\n\n# TODO",
+        "solution": "remaining = 35\nactivities = [(\"read\", 20), (\"talk\", 25), (\"check\", 10)]\nfor name, minutes in activities:\n    if minutes <= remaining:\n        print(name)\n        remaining -= minutes",
+        "expected": "read\ncheck",
+        "hint": "Keep a running balance. A skipped activity leaves the balance available for the next one.",
+        "why": "Reading leaves 15 minutes. The talk cannot fit, but the 10-minute check can, leaving 5."
+      }
+    ],
+    "es": {
+      "url": "case:team-timebox",
+      "tasks": [
+        {
+          "name": "Calcula los minutos disponibles",
+          "story": "Un círculo de estudio reserva las pausas antes de elegir las tareas.",
+          "prompt": "Imprime los minutos disponibles después de restar todas las pausas.",
+          "prep": "Expresa todas las duraciones en la misma unidad antes de sumar o restar.",
+          "starter": "session = 75\nbreaks = [10, 5]\n\n# TODO",
+          "solution": "session = 75\nbreaks = [10, 5]\nprint(session - sum(breaks))",
+          "expected": "60",
+          "hint": "Expresa todas las duraciones en la misma unidad antes de sumar o restar.",
+          "why": "Las dos pausas ocupan 15 de los 75 minutos. Quedan 60 para planificar tareas."
+        },
+        {
+          "name": "Elige las tareas que caben",
+          "story": "El grupo considera las actividades por prioridad y salta las que ya no caben.",
+          "prompt": "Imprime cada actividad que cabe y descuenta su duración solo al seleccionarla.",
+          "prep": "Lleva el saldo acumulado. Una actividad descartada deja ese tiempo para la siguiente.",
+          "starter": "remaining = 35\nactivities = [(\"read\", 20), (\"talk\", 25), (\"check\", 10)]\n\n# TODO",
+          "solution": "remaining = 35\nactivities = [(\"read\", 20), (\"talk\", 25), (\"check\", 10)]\nfor name, minutes in activities:\n    if minutes <= remaining:\n        print(name)\n        remaining -= minutes",
+          "expected": "read\ncheck",
+          "hint": "Lleva el saldo acumulado. Una actividad descartada deja ese tiempo para la siguiente.",
+          "why": "Tras leer quedan 15 minutos. La charla ya no cabe, pero la revisión de 10 minutos sí y quedan 5."
+        }
+      ],
+      "title": "Planifica una sesión de estudio",
+      "intro": "Ajusta una lista de actividades al tiempo disponible.",
+      "notes": [
+        "Un plan tiene un presupuesto y una regla de selección. Explica la regla para que otra persona pueda reproducir la decisión."
+      ],
+      "readingEn": "A plan has a budget and a selection rule. State the rule so another person can reproduce the decision.",
+      "readingEs": "Un plan tiene un presupuesto y una regla de selección. Explica la regla para que otra persona pueda reproducir la decisión."
+    },
+    "title": "Plan a team study session",
+    "intro": "Fit a list of activities into a shared time budget.",
+    "notes": [
+      "A plan has a budget and a selection rule. State the rule so another person can reproduce the decision."
+    ]
+  },
+  {
+    "url": "case:team-handover",
+    "group": "Business automation",
+    "tasks": [
+      {
+        "name": "Group open work",
+        "story": "Two volunteers share a community archive.",
+        "prompt": "Print the total number of open tasks for each named owner, following the order Ada, Sol.",
+        "prep": "Count only open records. Keep the owner as the dictionary key.",
+        "starter": "tasks = [(\"Ada\",\"open\"), (\"Sol\",\"done\"), (\"Ada\",\"open\"), (\"Sol\",\"open\")]\n\n# TODO",
+        "solution": "tasks = [(\"Ada\",\"open\"), (\"Sol\",\"done\"), (\"Ada\",\"open\"), (\"Sol\",\"open\")]\nfor owner in [\"Ada\", \"Sol\"]:\n    print(sum(who == owner and state == \"open\" for who, state in tasks))",
+        "expected": "2\n1",
+        "hint": "Count only open records. Keep the owner as the dictionary key.",
+        "why": "Ada owns two open items. Sol has one open and one closed, so the handoff counts one for Sol."
+      },
+      {
+        "name": "Flag missing ownership",
+        "story": "The next shift needs to find work without an owner.",
+        "prompt": "Print the IDs of open items with no owner. Closed items need no handoff.",
+        "prep": "Check the task state and ownership as separate conditions.",
+        "starter": "items = [(\"K1\",\"open\",\"\"), (\"K2\",\"done\",\"\"), (\"K3\",\"open\",\"Sol\")]\n\n# TODO",
+        "solution": "items = [(\"K1\",\"open\",\"\"), (\"K2\",\"done\",\"\"), (\"K3\",\"open\",\"Sol\")]\nfor item, state, who in items:\n    if state == \"open\" and not who:\n        print(item)",
+        "expected": "K1",
+        "hint": "Check the task state and ownership as separate conditions.",
+        "why": "K1 needs an owner. K2 is already closed and K3 has someone assigned."
+      }
+    ],
+    "es": {
+      "url": "case:team-handover",
+      "tasks": [
+        {
+          "name": "Agrupa el trabajo pendiente",
+          "story": "Dos personas comparten un archivo comunitario.",
+          "prompt": "Imprime las tareas pendientes de cada responsable en el orden Ada, Sol.",
+          "prep": "Cuenta únicamente registros abiertos. Usa el responsable como clave del diccionario.",
+          "starter": "tasks = [(\"Ada\",\"open\"), (\"Sol\",\"done\"), (\"Ada\",\"open\"), (\"Sol\",\"open\")]\n\n# TODO",
+          "solution": "tasks = [(\"Ada\",\"open\"), (\"Sol\",\"done\"), (\"Ada\",\"open\"), (\"Sol\",\"open\")]\nfor owner in [\"Ada\", \"Sol\"]:\n    print(sum(who == owner and state == \"open\" for who, state in tasks))",
+          "expected": "2\n1",
+          "hint": "Cuenta únicamente registros abiertos. Usa el responsable como clave del diccionario.",
+          "why": "Ada tiene dos pendientes. Sol tiene una abierta y otra cerrada, así que la entrega cuenta una para Sol."
+        },
+        {
+          "name": "Señala lo que falta asignar",
+          "story": "El siguiente turno necesita localizar tareas sin responsable.",
+          "prompt": "Imprime los identificadores de tareas abiertas sin responsable. Descarta las cerradas.",
+          "prep": "Comprueba por separado el estado y la asignación de la tarea.",
+          "starter": "items = [(\"K1\",\"open\",\"\"), (\"K2\",\"done\",\"\"), (\"K3\",\"open\",\"Sol\")]\n\n# TODO",
+          "solution": "items = [(\"K1\",\"open\",\"\"), (\"K2\",\"done\",\"\"), (\"K3\",\"open\",\"Sol\")]\nfor item, state, who in items:\n    if state == \"open\" and not who:\n        print(item)",
+          "expected": "K1",
+          "hint": "Comprueba por separado el estado y la asignación de la tarea.",
+          "why": "K1 necesita responsable. K2 ya está cerrada y K3 tiene persona asignada."
+        }
+      ],
+      "title": "Entrega tareas al siguiente turno",
+      "intro": "Entrega al siguiente turno una lista con responsables y asuntos pendientes.",
+      "notes": [
+        "Una entrega debe conservar qué sigue pendiente, quién se encarga y qué requiere una decisión."
+      ],
+      "readingEn": "A handoff should preserve what is pending, who owns it and what still needs a decision.",
+      "readingEs": "Una entrega debe conservar qué sigue pendiente, quién se encarga y qué requiere una decisión."
+    },
+    "title": "Hand work to the next shift",
+    "intro": "Give the next volunteer a list with clear owners and unresolved items.",
+    "notes": [
+      "A handoff should preserve what is pending, who owns it and what still needs a decision."
+    ]
+  },
+  {
+    "url": "case:team-release",
+    "group": "Business automation",
+    "tasks": [
+      {
+        "name": "Separate draft and publication",
+        "story": "A neighbourhood archive prepares an announcement.",
+        "prompt": "Print the IDs of drafts whose current version matches the approved version.",
+        "prep": "Compare the versions of the same item. An absent approval cannot match a current version.",
+        "starter": "drafts = [(\"A\",2,2), (\"B\",3,2), (\"C\",1,None)]\n\n# TODO",
+        "solution": "drafts = [(\"A\",2,2), (\"B\",3,2), (\"C\",1,None)]\nfor item, current, approved in drafts:\n    if current == approved:\n        print(item)",
+        "expected": "A",
+        "hint": "Compare the versions of the same item. An absent approval cannot match a current version.",
+        "why": "A has approval for its current revision. B changed since review and C was never signed."
+      },
+      {
+        "name": "Keep an audit trail",
+        "story": "The coordinator needs to see why a notice was held back.",
+        "prompt": "Print each document name and either release or review, using the revision comparison.",
+        "prep": "Use the same rule for every document and keep its name alongside the decision.",
+        "starter": "documents = {\"guide\": (4, 3), \"notice\": (2, 2)}\n\n# TODO",
+        "solution": "documents = {\"guide\": (4, 3), \"notice\": (2, 2)}\nfor name, (current, signed) in documents.items():\n    print(name, \"release\" if current == signed else \"review\")",
+        "expected": "guide review\nnotice release",
+        "hint": "Use the same rule for every document and keep its name alongside the decision.",
+        "why": "The guide was approved at revision 3 but now holds 4. The notice still matches its approved revision 2."
+      }
+    ],
+    "es": {
+      "url": "case:team-release",
+      "tasks": [
+        {
+          "name": "Distingue borrador y publicación",
+          "story": "Un archivo de barrio prepara un aviso.",
+          "prompt": "Imprime los identificadores de los borradores cuya versión actual coincide con la aprobada.",
+          "prep": "Compara las versiones del mismo documento. Una aprobación ausente nunca coincide con la versión actual.",
+          "starter": "drafts = [(\"A\",2,2), (\"B\",3,2), (\"C\",1,None)]\n\n# TODO",
+          "solution": "drafts = [(\"A\",2,2), (\"B\",3,2), (\"C\",1,None)]\nfor item, current, approved in drafts:\n    if current == approved:\n        print(item)",
+          "expected": "A",
+          "hint": "Compara las versiones del mismo documento. Una aprobación ausente nunca coincide con la versión actual.",
+          "why": "A tiene aprobada su revisión actual. B cambió después de la revisión y C todavía espera aprobación."
+        },
+        {
+          "name": "Guarda el historial de decisiones",
+          "story": "La coordinadora necesita ver por qué se detuvo un aviso.",
+          "prompt": "Imprime cada documento y release o review según coincidan las revisiones.",
+          "prep": "Aplica la misma regla a todos y conserva el nombre junto a la decisión.",
+          "starter": "documents = {\"guide\": (4, 3), \"notice\": (2, 2)}\n\n# TODO",
+          "solution": "documents = {\"guide\": (4, 3), \"notice\": (2, 2)}\nfor name, (current, signed) in documents.items():\n    print(name, \"release\" if current == signed else \"review\")",
+          "expected": "guide review\nnotice release",
+          "hint": "Aplica la misma regla a todos y conserva el nombre junto a la decisión.",
+          "why": "La guía se aprobó en la revisión 3 y ahora está en la 4. El aviso conserva su revisión aprobada, la 2."
+        }
+      ],
+      "title": "Revisa un aviso antes de publicarlo",
+      "intro": "Asocia la aprobación a la versión que vio la persona revisora.",
+      "notes": [
+        "Una aprobación corresponde a una versión concreta. Una edición puede invalidar el visto bueno anterior."
+      ],
+      "readingEn": "Approvals belong to a specific version. An edit can invalidate a previously approved draft.",
+      "readingEs": "Una aprobación corresponde a una versión concreta. Una edición puede invalidar el visto bueno anterior."
+    },
+    "title": "Review a public announcement",
+    "intro": "Link a reviewer’s approval to the actual draft they saw.",
+    "notes": [
+      "Approvals belong to a specific version. An edit can invalidate a previously approved draft."
+    ]
+  }
+]

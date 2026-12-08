@@ -1,0 +1,204 @@
+[
+  {
+    "url": "case:study-assistant-final",
+    "group": "Final challenges",
+    "tasks": [
+      {
+        "name": "Validate a request",
+        "story": "A task assistant accepts a project and one of two states.",
+        "prompt": "Print accept for valid requests and clarify for any missing project or unsupported state.",
+        "prep": "Validate both fields before reaching the lookup. Keep ambiguous input visible.",
+        "starter": "requests = [(\"study\",\"pending\"), (\"\",\"done\"), (\"art\",\"maybe\")]\n\n# TODO",
+        "solution": "requests = [(\"study\",\"pending\"), (\"\",\"done\"), (\"art\",\"maybe\")]\nfor project, state in requests:\n    print(\"accept\" if project and state in {\"pending\", \"done\"} else \"clarify\")",
+        "expected": "accept\nclarify\nclarify",
+        "hint": "Validate both fields before reaching the lookup. Keep ambiguous input visible.",
+        "why": "The study request supplies a project and supported state. The other requests need clarification before a lookup."
+      },
+      {
+        "name": "Implement a read-only tool",
+        "story": "A group stores its tasks in a local file with project, state and minutes.",
+        "prompt": "Write lookup(rows, project, state) returning the count and minutes. Print both values for pending study work.",
+        "prep": "Build a subset first. Use its length for the first result and its minutes for the second.",
+        "starter": "rows = [(\"study\",\"pending\",25), (\"study\",\"done\",15), (\"study\",\"pending\",5)]\n\n# TODO",
+        "solution": "rows = [(\"study\",\"pending\",25), (\"study\",\"done\",15), (\"study\",\"pending\",5)]\ndef lookup(rows, project, state):\n    selected = [m for p, s, m in rows if (p, s) == (project, state)]\n    return len(selected), sum(selected)\nprint(*lookup(rows, \"study\", \"pending\"))",
+        "expected": "2 30",
+        "hint": "Build a subset first. Use its length for the first result and its minutes for the second.",
+        "why": "The matching rows have 25 and 5 minutes. The pair of results (2, 30) records both the count and the total."
+      },
+      {
+        "name": "Report a failed evaluation",
+        "story": "The team evaluates new questions before publishing a change.",
+        "prompt": "For each case print its ID and pass or fail. Print the number of failures on the last line.",
+        "prep": "Use the recorded reference consistently. Count every mismatch before reporting the total.",
+        "starter": "trials = [(\"seen\",30,30), (\"empty\",0,8), (\"new\",15,15)]\n\n# TODO",
+        "solution": "trials = [(\"seen\",30,30), (\"empty\",0,8), (\"new\",15,15)]\nfailures = 0\nfor name, expected, actual in trials:\n    ok = expected == actual\n    print(name, \"pass\" if ok else \"fail\")\n    failures += not ok\nprint(failures)",
+        "expected": "seen pass\nempty fail\nnew pass\n1",
+        "hint": "Use the recorded reference consistently. Count every mismatch before reporting the total.",
+        "why": "Only the empty case differs from its reference. Recording it by name makes it possible to check a future fix."
+      }
+    ],
+    "es": {
+      "url": "case:study-assistant-final",
+      "tasks": [
+        {
+          "name": "Valida una petición",
+          "story": "Un asistente de tareas acepta un proyecto y uno de dos estados.",
+          "prompt": "Imprime accept si se puede consultar y clarify si falta el proyecto o se desconoce el estado.",
+          "prep": "Valida ambos campos antes de la consulta. Señala cualquier ambigüedad.",
+          "starter": "requests = [(\"study\",\"pending\"), (\"\",\"done\"), (\"art\",\"maybe\")]\n\n# TODO",
+          "solution": "requests = [(\"study\",\"pending\"), (\"\",\"done\"), (\"art\",\"maybe\")]\nfor project, state in requests:\n    print(\"accept\" if project and state in {\"pending\", \"done\"} else \"clarify\")",
+          "expected": "accept\nclarify\nclarify",
+          "hint": "Valida ambos campos antes de la consulta. Señala cualquier ambigüedad.",
+          "why": "La petición de estudio aporta proyecto y estado admitido. Las otras requieren aclaración antes de consultar."
+        },
+        {
+          "name": "Construye una herramienta de consulta",
+          "story": "Un grupo guarda en un archivo local proyecto, estado y minutos.",
+          "prompt": "Define lookup(rows, project, state) que devuelva la cantidad y los minutos. Imprime ambos valores para estudio pendiente.",
+          "prep": "Forma primero un subconjunto. Usa su longitud para el primer resultado y sus minutos para el segundo.",
+          "starter": "rows = [(\"study\",\"pending\",25), (\"study\",\"done\",15), (\"study\",\"pending\",5)]\n\n# TODO",
+          "solution": "rows = [(\"study\",\"pending\",25), (\"study\",\"done\",15), (\"study\",\"pending\",5)]\ndef lookup(rows, project, state):\n    selected = [m for p, s, m in rows if (p, s) == (project, state)]\n    return len(selected), sum(selected)\nprint(*lookup(rows, \"study\", \"pending\"))",
+          "expected": "2 30",
+          "hint": "Forma primero un subconjunto. Usa su longitud para el primer resultado y sus minutos para el segundo.",
+          "why": "Las filas seleccionadas tienen 25 y 5 minutos. El resultado (2, 30) deja explícitas tanto la cantidad como la suma."
+        },
+        {
+          "name": "Comunica un fallo de evaluación",
+          "story": "El equipo evalúa preguntas nuevas antes de publicar un cambio.",
+          "prompt": "Por cada caso imprime su ID y pass o fail. Imprime el número de fallos en la última línea.",
+          "prep": "Aplica la misma referencia y cuenta las diferencias antes de comunicar el total.",
+          "starter": "trials = [(\"seen\",30,30), (\"empty\",0,8), (\"new\",15,15)]\n\n# TODO",
+          "solution": "trials = [(\"seen\",30,30), (\"empty\",0,8), (\"new\",15,15)]\nfailures = 0\nfor name, expected, actual in trials:\n    ok = expected == actual\n    print(name, \"pass\" if ok else \"fail\")\n    failures += not ok\nprint(failures)",
+          "expected": "seen pass\nempty fail\nnew pass\n1",
+          "hint": "Aplica la misma referencia y cuenta las diferencias antes de comunicar el total.",
+          "why": "Solo el caso empty difiere de su referencia. Su nombre permite volver a comprobarlo después de una corrección."
+        }
+      ],
+      "title": "Proyecto final · Un asistente de tareas verificable",
+      "intro": "Conecta preguntas, datos de consulta y evaluación antes de adaptar el asistente a tu trabajo.",
+      "notes": [
+        "Distingue el dato devuelto por la herramienta de la redacción del modelo. Conserva un caso conocido y compruébalo de nuevo al modificar los datos."
+      ],
+      "readingEn": "Keep tool results separate from generated wording. Save a known test case and verify it again after editing the data.",
+      "readingEs": "Distingue el dato devuelto por la herramienta de la redacción del modelo. Conserva un caso conocido y compruébalo de nuevo al modificar los datos."
+    },
+    "title": "Final project · A verifiable task assistant",
+    "intro": "Connect questions, read-only data and evaluation before adapting the assistant to your own work.",
+    "notes": [
+      "Keep tool results separate from generated wording. Save a known test case and verify it again after editing the data."
+    ]
+  },
+  {
+    "url": "case:virbloc-museum-concierge",
+    "title": "Final project: a museum concierge",
+    "intro": "Coordinate intake, evidence and a final routing decision.",
+    "notes": [
+      "Payload validation comes before the lookup.",
+      "Record enough evidence to reproduce a routing decision."
+    ],
+    "tasks": [
+      {
+        "starter": "def intake(ticket):\n    pass  # TODO\nfor ticket in [{\"room\":\"blue\"},{},{\"room\":\"\"}]:\n    print(intake(ticket))",
+        "solution": "def intake(ticket):\n    return ticket.get(\"room\") or \"clarify\"\nfor ticket in [{\"room\":\"blue\"},{},{\"room\":\"\"}]:\n    print(intake(ticket))",
+        "expected": "blue\nclarify\nclarify",
+        "name": "Check the intake",
+        "story": "A ticket may have a missing room.",
+        "prompt": "Implement intake(): return the room name, or clarify if it is absent or empty.",
+        "hint": "get() can return None or an empty string.",
+        "why": "Handling these two cases together keeps incomplete records out of the lookup.",
+        "steps": [
+          "Identify the key on a complete ticket.",
+          "Look it up safely, then supply the fallback for a missing or empty value."
+        ]
+      },
+      {
+        "starter": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room, required):\n    pass  # TODO\nfor room in [\"blue\",\"amber\",\"green\"]:\n    print(lookup(room,7))",
+        "solution": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room, required):\n    entry = schedule.get(room)\n    if entry and entry[1] >= required:\n        return entry[0]\n    return \"human\"\nfor room in [\"blue\",\"amber\",\"green\"]:\n    print(lookup(room,7))",
+        "expected": "10:00\nhuman\nhuman",
+        "name": "Write the schedule tool",
+        "story": "Staff maintain a fresh schedule keyed by room.",
+        "prompt": "Return a room’s schedule entry. Return human for an unknown room or an entry older than the required revision.",
+        "hint": "Check whether the record exists before comparing its revision.",
+        "why": "This protects visitors from confident answers based on removed or outdated entries.",
+        "steps": [
+          "Get the room’s tuple.",
+          "Compare its revision to required.",
+          "Return a time for current evidence and human otherwise."
+        ]
+      },
+      {
+        "starter": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room):\n    entry = schedule.get(room)\n    return entry[0] if entry and entry[1] >= 7 else \"human\"\ntickets = [(\"A\",\"hours\",\"blue\"),(\"B\",\"hours\",\"\"),(\"A\",\"hours\",\"blue\"),(\"C\",\"hours\",\"amber\"),(\"D\",\"tickets\",\"blue\")]\nseen = set()\nfor ticket_id, topic, room in tickets:\n    pass  # TODO",
+        "solution": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room):\n    entry = schedule.get(room)\n    return entry[0] if entry and entry[1] >= 7 else \"human\"\ntickets = [(\"A\",\"hours\",\"blue\"),(\"B\",\"hours\",\"\"),(\"A\",\"hours\",\"blue\"),(\"C\",\"hours\",\"amber\"),(\"D\",\"tickets\",\"blue\")]\nseen = set()\nfor ticket_id, topic, room in tickets:\n    if ticket_id in seen:\n        continue\n    seen.add(ticket_id)\n    if topic != \"hours\":\n        result = \"human\"\n    elif not room:\n        result = \"clarify\"\n    else:\n        result = lookup(room)\n    print(ticket_id, result)",
+        "expected": "A 10:00\nB clarify\nC human\nD human",
+        "name": "Coordinate the queue",
+        "story": "Duplicate tickets arrive while the concierge handles a mixture of questions.",
+        "prompt": "Process each ticket ID once. Print the ID and one result: human for a topic other than hours, clarify for a missing room, or the schedule lookup result. Preserve arrival order.",
+        "hint": "Start by skipping a repeated ticket.",
+        "why": "Deduplication prevents two replies; routing before lookup avoids using a timetable to answer an unrelated question.",
+        "steps": [
+          "Skip IDs in seen and record each new ID.",
+          "Check the topic first and the room second.",
+          "Call lookup only for a complete hours request. Print one result for the ticket."
+        ]
+      }
+    ],
+    "group": "Final challenges",
+    "es": {
+      "url": "case:virbloc-museum-concierge",
+      "title": "Proyecto final: un asistente de museo",
+      "intro": "Coordina la recepción, la evidencia y la decisión de enrutamiento.",
+      "notes": [
+        "La validación precede a la consulta.",
+        "Guarda evidencia suficiente para reproducir una decisión de enrutamiento."
+      ],
+      "tasks": [
+        {
+          "starter": "def intake(ticket):\n    pass  # TODO\nfor ticket in [{\"room\":\"blue\"},{},{\"room\":\"\"}]:\n    print(intake(ticket))",
+          "solution": "def intake(ticket):\n    return ticket.get(\"room\") or \"clarify\"\nfor ticket in [{\"room\":\"blue\"},{},{\"room\":\"\"}]:\n    print(intake(ticket))",
+          "expected": "blue\nclarify\nclarify",
+          "name": "Comprueba la solicitud",
+          "story": "Una solicitud puede omitir la sala.",
+          "prompt": "Implementa intake(): devuelve la sala, o clarify si falta o está vacía.",
+          "hint": "get() puede devolver None o una cadena vacía.",
+          "why": "Tratar juntos ambos casos excluye registros incompletos de la consulta.",
+          "steps": [
+            "Identifica la clave de una solicitud completa.",
+            "Consulta la clave de forma segura y ofrece un valor alternativo si falta o está vacía."
+          ]
+        },
+        {
+          "starter": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room, required):\n    pass  # TODO\nfor room in [\"blue\",\"amber\",\"green\"]:\n    print(lookup(room,7))",
+          "solution": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room, required):\n    entry = schedule.get(room)\n    if entry and entry[1] >= required:\n        return entry[0]\n    return \"human\"\nfor room in [\"blue\",\"amber\",\"green\"]:\n    print(lookup(room,7))",
+          "expected": "10:00\nhuman\nhuman",
+          "name": "Escribe la herramienta de agenda",
+          "story": "El personal mantiene una agenda actualizada por sala.",
+          "prompt": "Devuelve el horario de una sala. Devuelve human si la sala es desconocida o si la revisión es anterior a la requerida.",
+          "hint": "Comprueba si existe el registro antes de comparar su revisión.",
+          "why": "Esto evita responder con seguridad a partir de datos retirados o caducados.",
+          "steps": [
+            "Busca la tupla de la sala.",
+            "Compara su revisión con required.",
+            "Devuelve la hora para evidencia vigente y human en los demás casos."
+          ]
+        },
+        {
+          "starter": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room):\n    entry = schedule.get(room)\n    return entry[0] if entry and entry[1] >= 7 else \"human\"\ntickets = [(\"A\",\"hours\",\"blue\"),(\"B\",\"hours\",\"\"),(\"A\",\"hours\",\"blue\"),(\"C\",\"hours\",\"amber\"),(\"D\",\"tickets\",\"blue\")]\nseen = set()\nfor ticket_id, topic, room in tickets:\n    pass  # TODO",
+          "solution": "schedule = {\"blue\":(\"10:00\",7), \"amber\":(\"11:30\",5)}\ndef lookup(room):\n    entry = schedule.get(room)\n    return entry[0] if entry and entry[1] >= 7 else \"human\"\ntickets = [(\"A\",\"hours\",\"blue\"),(\"B\",\"hours\",\"\"),(\"A\",\"hours\",\"blue\"),(\"C\",\"hours\",\"amber\"),(\"D\",\"tickets\",\"blue\")]\nseen = set()\nfor ticket_id, topic, room in tickets:\n    if ticket_id in seen:\n        continue\n    seen.add(ticket_id)\n    if topic != \"hours\":\n        result = \"human\"\n    elif not room:\n        result = \"clarify\"\n    else:\n        result = lookup(room)\n    print(ticket_id, result)",
+          "expected": "A 10:00\nB clarify\nC human\nD human",
+          "name": "Coordina la cola",
+          "story": "Se reciben solicitudes duplicadas mientras el asistente atiende preguntas de varios tipos.",
+          "prompt": "Procesa cada ID una sola vez. Imprime el ID y un resultado: human si el tema difiere de hours, clarify si falta la sala o el resultado de consultar el horario. Conserva el orden de llegada.",
+          "hint": "Empieza saltando las solicitudes repetidas.",
+          "why": "Eliminar duplicados evita dos respuestas y comprobar el tema antes de consultar la agenda impide usarla para contestar otra clase de pregunta.",
+          "steps": [
+            "Salta los ID presentes en seen y registra cada ID nuevo.",
+            "Comprueba primero el tema y después la sala.",
+            "Llama a lookup solo para una consulta completa de horarios. Imprime un resultado por solicitud."
+          ]
+        }
+      ],
+      "readingEn": "A museum wants an assistant that answers from the daily schedule, asks for missing details and refers unfamiliar questions to a person. Work through the pieces, then combine them into a bounded coordinator.",
+      "readingEs": "Un museo quiere un asistente que consulte la agenda del día, pida los datos que falten y derive las preguntas desconocidas a una persona. Practica las partes y después únelas en un coordinador con límites."
+    }
+  }
+]

@@ -1,0 +1,780 @@
+[
+  {
+    "url": "case:virbloc-tool-calls",
+    "title": "Give an assistant a tool",
+    "intro": "Connect a question about opening hours to a Python function.",
+    "notes": [
+      "A tool contract defines inputs and the result.",
+      "The call ID connects each result to its request."
+    ],
+    "tasks": [
+      {
+        "starter": "hours = {\"east\": \"09:00\", \"west\": \"10:30\"}\nbranch = \"east\"\npass  # TODO",
+        "solution": "hours = {\"east\": \"09:00\", \"west\": \"10:30\"}\nbranch = \"east\"\nprint(hours[branch])",
+        "expected": "09:00",
+        "name": "Read a timetable",
+        "story": "A visitor asks when the east branch opens.",
+        "prompt": "Print the opening time for the requested branch, then try changing the branch.",
+        "hint": "Use the branch as a dictionary key.",
+        "why": "Looking up the key connects a question to maintained data."
+      },
+      {
+        "starter": "calls = [{\"tool\":\"hours\",\"branch\":\"east\"}, {\"tool\":\"hours\"}, {\"tool\":\"map\",\"branch\":\"east\"}]\nfor call in calls:\n    pass  # TODO",
+        "solution": "calls = [{\"tool\":\"hours\",\"branch\":\"east\"}, {\"tool\":\"hours\"}, {\"tool\":\"map\",\"branch\":\"east\"}]\nfor call in calls:\n    print(\"ready\" if call.get(\"tool\") == \"hours\" and call.get(\"branch\") else \"clarify\")",
+        "expected": "ready\nclarify\nclarify",
+        "name": "Check a proposed call",
+        "story": "The assistant may suggest a tool or forget to specify a branch.",
+        "prompt": "Print ready only for a hours call with a nonempty branch; otherwise print clarify.",
+        "hint": "Use get() when a key may be missing.",
+        "why": "Checking the proposal before dispatch prevents meaningless lookups."
+      },
+      {
+        "starter": "def lookup(branch):\n    return {\"east\":\"09:00\", \"west\":\"10:30\"}[branch]\ncalls = [(\"q7\",\"west\"), (\"q8\",\"east\")]\nfor call_id, branch in calls:\n    pass  # TODO",
+        "solution": "def lookup(branch):\n    return {\"east\":\"09:00\", \"west\":\"10:30\"}[branch]\ncalls = [(\"q7\",\"west\"), (\"q8\",\"east\")]\nfor call_id, branch in calls:\n    print(call_id, lookup(branch))",
+        "expected": "q7 10:30\nq8 09:00",
+        "name": "Return an observation",
+        "story": "Two users ask about different branches at almost the same time.",
+        "prompt": "For each request, print its ID and the value returned by lookup().",
+        "hint": "Pass the branch into the function.",
+        "why": "Returning the ID keeps the observation attached to the right question."
+      }
+    ],
+    "group": "Agent design lab",
+    "es": {
+      "url": "case:virbloc-tool-calls",
+      "title": "Dale una herramienta al asistente",
+      "intro": "Conecta una pregunta sobre horarios con una función de Python.",
+      "notes": [
+        "El contrato de una herramienta define las entradas y el resultado.",
+        "El identificador enlaza cada resultado con su petición."
+      ],
+      "tasks": [
+        {
+          "starter": "hours = {\"east\": \"09:00\", \"west\": \"10:30\"}\nbranch = \"east\"\npass  # TODO",
+          "solution": "hours = {\"east\": \"09:00\", \"west\": \"10:30\"}\nbranch = \"east\"\nprint(hours[branch])",
+          "expected": "09:00",
+          "name": "Lee un horario",
+          "story": "Una visitante pregunta a qué hora abre la sede este.",
+          "prompt": "Imprime la hora de apertura de la sede solicitada. Después prueba con otra sede.",
+          "hint": "Usa la sede como clave del diccionario.",
+          "why": "Al buscar la clave conectas la pregunta con los datos que mantiene la biblioteca."
+        },
+        {
+          "starter": "calls = [{\"tool\":\"hours\",\"branch\":\"east\"}, {\"tool\":\"hours\"}, {\"tool\":\"map\",\"branch\":\"east\"}]\nfor call in calls:\n    pass  # TODO",
+          "solution": "calls = [{\"tool\":\"hours\",\"branch\":\"east\"}, {\"tool\":\"hours\"}, {\"tool\":\"map\",\"branch\":\"east\"}]\nfor call in calls:\n    print(\"ready\" if call.get(\"tool\") == \"hours\" and call.get(\"branch\") else \"clarify\")",
+          "expected": "ready\nclarify\nclarify",
+          "name": "Valida la llamada propuesta",
+          "story": "El asistente puede proponer una herramienta u olvidar indicar la sede.",
+          "prompt": "Imprime ready solo para una llamada a hours con una sede no vacía. En los demás casos imprime clarify.",
+          "hint": "Usa get() cuando pueda faltar una clave.",
+          "why": "Validar la propuesta antes de ejecutarla evita consultas sin sentido."
+        },
+        {
+          "starter": "def lookup(branch):\n    return {\"east\":\"09:00\", \"west\":\"10:30\"}[branch]\ncalls = [(\"q7\",\"west\"), (\"q8\",\"east\")]\nfor call_id, branch in calls:\n    pass  # TODO",
+          "solution": "def lookup(branch):\n    return {\"east\":\"09:00\", \"west\":\"10:30\"}[branch]\ncalls = [(\"q7\",\"west\"), (\"q8\",\"east\")]\nfor call_id, branch in calls:\n    print(call_id, lookup(branch))",
+          "expected": "q7 10:30\nq8 09:00",
+          "name": "Devuelve una observación",
+          "story": "Dos personas preguntan por sedes distintas casi al mismo tiempo.",
+          "prompt": "Para cada petición imprime su ID y el valor que devuelve lookup().",
+          "hint": "Pasa la sede a la función.",
+          "why": "Devolver el ID mantiene la observación vinculada a la pregunta correcta."
+        }
+      ],
+      "readingEn": "A library assistant can ask for opening hours. The model proposes a tool and arguments. Python looks up the current schedule and returns an observation. Recorded model proposals let you practice locally.",
+      "readingEs": "Un asistente de biblioteca puede consultar horarios. El modelo propone una herramienta y sus argumentos. Python busca el horario actual y devuelve una observación. Las propuestas de modelo grabadas te permiten practicar localmente."
+    }
+  },
+  {
+    "url": "case:virbloc-agent-loop",
+    "title": "Run a bounded agent loop",
+    "intro": "Decide when a tool-using assistant should act, finish or stop.",
+    "notes": [
+      "A final message ends the run.",
+      "A call budget bounds work even if the model repeats itself."
+    ],
+    "tasks": [
+      {
+        "starter": "events = [\"tool_call\",\"tool_call\",\"final\"]\nfor event in events:\n    pass  # TODO",
+        "solution": "events = [\"tool_call\",\"tool_call\",\"final\"]\nfor event in events:\n    print(\"reply\" if event == \"final\" else \"act\")",
+        "expected": "act\nact\nreply",
+        "name": "Recognize final messages",
+        "story": "The booking desk records proposed actions and replies.",
+        "prompt": "Print act for tool_call and reply for final.",
+        "hint": "Compare the current event with final.",
+        "why": "Treating a reply as a call would repeat work after the answer is ready."
+      },
+      {
+        "starter": "requests = [\"A\",\"B\",\"C\",\"D\"]\nbudget = 2\npass  # TODO",
+        "solution": "requests = [\"A\",\"B\",\"C\",\"D\"]\nbudget = 2\nfor room in requests[:budget]:\n    print(room)",
+        "expected": "A\nB",
+        "name": "Cap repeated requests",
+        "story": "A recorded run keeps asking for availability.",
+        "prompt": "Print only the first two requests from this run. Use the budget variable.",
+        "hint": "A slice can select the allowed prefix.",
+        "why": "Sizing the slice with the budget makes changing the limit independent of the data."
+      },
+      {
+        "starter": "seats = {\"Oak\":6, \"Pine\":12}\nturns = [(\"tool\",\"Oak\"),(\"final\",\"done\"),(\"tool\",\"Pine\")]\nfor kind, value in turns:\n    pass  # TODO",
+        "solution": "seats = {\"Oak\":6, \"Pine\":12}\nturns = [(\"tool\",\"Oak\"),(\"final\",\"done\"),(\"tool\",\"Pine\")]\nfor kind, value in turns:\n    if kind == \"final\":\n        print(value)\n        break\n    print(seats[value])",
+        "expected": "6\ndone",
+        "name": "Stop at the first reply",
+        "story": "A replay includes a stale call after the conversation ended.",
+        "prompt": "Look up each tool request in seats. At final print its message and leave the loop.",
+        "hint": "Use break after printing the final message.",
+        "why": "The terminal event takes precedence over any later events in the replay."
+      }
+    ],
+    "group": "Agent design lab",
+    "es": {
+      "url": "case:virbloc-agent-loop",
+      "title": "Ejecuta un ciclo de agente con límite",
+      "intro": "Decide cuándo un asistente debe actuar, terminar o detenerse.",
+      "notes": [
+        "Un mensaje final termina la ejecución.",
+        "Un límite de llamadas acota el trabajo aunque el modelo se repita."
+      ],
+      "tasks": [
+        {
+          "starter": "events = [\"tool_call\",\"tool_call\",\"final\"]\nfor event in events:\n    pass  # TODO",
+          "solution": "events = [\"tool_call\",\"tool_call\",\"final\"]\nfor event in events:\n    print(\"reply\" if event == \"final\" else \"act\")",
+          "expected": "act\nact\nreply",
+          "name": "Reconoce el mensaje final",
+          "story": "La recepción registra acciones propuestas y respuestas.",
+          "prompt": "Imprime act para tool_call y reply para final.",
+          "hint": "Compara el evento actual con final.",
+          "why": "Tratar la respuesta como una llamada repetiría trabajo después de tener la respuesta."
+        },
+        {
+          "starter": "requests = [\"A\",\"B\",\"C\",\"D\"]\nbudget = 2\npass  # TODO",
+          "solution": "requests = [\"A\",\"B\",\"C\",\"D\"]\nbudget = 2\nfor room in requests[:budget]:\n    print(room)",
+          "expected": "A\nB",
+          "name": "Limita las peticiones repetidas",
+          "story": "Una ejecución grabada pide disponibilidad una y otra vez.",
+          "prompt": "Imprime solo las dos primeras peticiones. Usa la variable budget.",
+          "hint": "Un segmento puede seleccionar el prefijo permitido.",
+          "why": "Usar el límite en el segmento permite cambiar la regla sin modificar los datos."
+        },
+        {
+          "starter": "seats = {\"Oak\":6, \"Pine\":12}\nturns = [(\"tool\",\"Oak\"),(\"final\",\"done\"),(\"tool\",\"Pine\")]\nfor kind, value in turns:\n    pass  # TODO",
+          "solution": "seats = {\"Oak\":6, \"Pine\":12}\nturns = [(\"tool\",\"Oak\"),(\"final\",\"done\"),(\"tool\",\"Pine\")]\nfor kind, value in turns:\n    if kind == \"final\":\n        print(value)\n        break\n    print(seats[value])",
+          "expected": "6\ndone",
+          "name": "Detente en la primera respuesta",
+          "story": "Una reproducción incluye una llamada atrasada después del fin de la conversación.",
+          "prompt": "Consulta seats para cada petición tool. Al llegar a final imprime su mensaje y sal del bucle.",
+          "hint": "Usa break después de imprimir el mensaje final.",
+          "why": "El evento de cierre tiene prioridad sobre los eventos posteriores de la grabación."
+        }
+      ],
+      "readingEn": "A room-booking assistant receives a sequence of model decisions. Replay the decisions to see how Python controls each turn and limits repeated calls.",
+      "readingEs": "Un asistente de reservas recibe una secuencia de decisiones del modelo. Reprodúcelas para ver cómo Python controla cada turno y limita las llamadas repetidas."
+    }
+  },
+  {
+    "url": "case:virbloc-handoffs",
+    "title": "Hand a task to a specialist",
+    "intro": "Route requests while preserving the context the next agent needs.",
+    "notes": [
+      "Give an unknown request a real fallback destination."
+    ],
+    "tasks": [
+      {
+        "starter": "routes = {\"seat\":\"tickets\",\"ramp\":\"access\"}\ntopics = [\"ramp\",\"coat\",\"seat\"]\nfor topic in topics:\n    pass  # TODO",
+        "solution": "routes = {\"seat\":\"tickets\",\"ramp\":\"access\"}\ntopics = [\"ramp\",\"coat\",\"seat\"]\nfor topic in topics:\n    print(routes.get(topic, \"reception\"))",
+        "expected": "access\nreception\ntickets",
+        "name": "Choose the desk",
+        "story": "Three requests arrive before a concert.",
+        "prompt": "Use routes to print a desk for each topic. Send unknown topics to reception.",
+        "hint": "Pass a default to get().",
+        "why": "A default gives unfamiliar requests an owner."
+      },
+      {
+        "starter": "request = {\"event\":\"Jazz\", \"language\":\"es\", \"scratch\":\"old guess\"}\npass  # TODO\nprint(packet[\"event\"], packet[\"language\"])",
+        "solution": "request = {\"event\":\"Jazz\", \"language\":\"es\", \"scratch\":\"old guess\"}\npacket = {\"event\":request[\"event\"], \"language\":request[\"language\"]}\nprint(packet[\"event\"], packet[\"language\"])",
+        "expected": "Jazz es",
+        "name": "Package a handoff",
+        "story": "The next assistant needs the event and language.",
+        "prompt": "Build packet with event and language from request. Print its values in that order.",
+        "hint": "Create a dictionary with two named entries.",
+        "why": "A small explicit payload carries the useful fields without propagating an old guess."
+      },
+      {
+        "starter": "path = [\"tickets\",\"access\",\"tickets\",\"access\"]\nvisited = set()\nfor desk in path:\n    pass  # TODO",
+        "solution": "path = [\"tickets\",\"access\",\"tickets\",\"access\"]\nvisited = set()\nfor desk in path:\n    if desk in visited:\n        print(\"escalate\")\n        break\n    visited.add(desk)\n    print(desk)",
+        "expected": "tickets\naccess\nescalate",
+        "name": "Detect a routing cycle",
+        "story": "Two specialists keep handing a question back.",
+        "prompt": "Print each first visit. On a repeated desk print escalate and stop.",
+        "hint": "Check membership before adding the desk.",
+        "why": "A visited set exposes cycles even when the route has several desks."
+      }
+    ],
+    "group": "Agent design lab",
+    "es": {
+      "url": "case:virbloc-handoffs",
+      "title": "Delega una tarea a un especialista",
+      "intro": "Deriva solicitudes y conserva el contexto que necesita el siguiente agente.",
+      "notes": [
+        "Asigna un destino alternativo a las peticiones desconocidas."
+      ],
+      "tasks": [
+        {
+          "starter": "routes = {\"seat\":\"tickets\",\"ramp\":\"access\"}\ntopics = [\"ramp\",\"coat\",\"seat\"]\nfor topic in topics:\n    pass  # TODO",
+          "solution": "routes = {\"seat\":\"tickets\",\"ramp\":\"access\"}\ntopics = [\"ramp\",\"coat\",\"seat\"]\nfor topic in topics:\n    print(routes.get(topic, \"reception\"))",
+          "expected": "access\nreception\ntickets",
+          "name": "Elige el equipo",
+          "story": "Llegan tres consultas antes de un concierto.",
+          "prompt": "Usa routes para imprimir un equipo por tema. Envía los temas desconocidos a reception.",
+          "hint": "Pasa un valor por defecto a get().",
+          "why": "Un valor por defecto asigna un responsable incluso con un tema desconocido."
+        },
+        {
+          "starter": "request = {\"event\":\"Jazz\", \"language\":\"es\", \"scratch\":\"old guess\"}\npass  # TODO\nprint(packet[\"event\"], packet[\"language\"])",
+          "solution": "request = {\"event\":\"Jazz\", \"language\":\"es\", \"scratch\":\"old guess\"}\npacket = {\"event\":request[\"event\"], \"language\":request[\"language\"]}\nprint(packet[\"event\"], packet[\"language\"])",
+          "expected": "Jazz es",
+          "name": "Prepara el traspaso",
+          "story": "El siguiente asistente necesita el evento y el idioma.",
+          "prompt": "Construye packet con event y language de request. Imprime sus valores en ese orden.",
+          "hint": "Crea un diccionario con dos claves.",
+          "why": "Un paquete explícito conserva los datos útiles y evita arrastrar una conjetura anterior."
+        },
+        {
+          "starter": "path = [\"tickets\",\"access\",\"tickets\",\"access\"]\nvisited = set()\nfor desk in path:\n    pass  # TODO",
+          "solution": "path = [\"tickets\",\"access\",\"tickets\",\"access\"]\nvisited = set()\nfor desk in path:\n    if desk in visited:\n        print(\"escalate\")\n        break\n    visited.add(desk)\n    print(desk)",
+          "expected": "tickets\naccess\nescalate",
+          "name": "Detecta una delegación circular",
+          "story": "Dos especialistas se devuelven la misma consulta.",
+          "prompt": "Imprime cada primera visita. Si se repite un equipo imprime escalate y termina.",
+          "hint": "Comprueba si ya está en el conjunto antes de añadirlo.",
+          "why": "El conjunto revela los ciclos incluso cuando intervienen varios equipos."
+        }
+      ],
+      "readingEn": "An arts center has separate desks for tickets and accessibility. A handoff contains a destination and a payload. Choose which details the recipient needs to continue.",
+      "readingEs": "Un centro cultural tiene equipos de entradas y accesibilidad. Una delegación contiene un destino y datos de trabajo. Elige qué detalles necesita quien recibe la solicitud."
+    }
+  },
+  {
+    "url": "case:virbloc-retrieval",
+    "title": "Ground an answer in evidence",
+    "intro": "Select a relevant passage and keep its source identifier.",
+    "notes": [
+      "A retrieval score ranks candidates. It does not verify a claim."
+    ],
+    "tasks": [
+      {
+        "starter": "guides = {\"G1\":[\"rose\"],\"G2\":[\"bike\",\"gate\"],\"G3\":[\"bike\"]}\nfor doc, tags in guides.items():\n    pass  # TODO",
+        "solution": "guides = {\"G1\":[\"rose\"],\"G2\":[\"bike\",\"gate\"],\"G3\":[\"bike\"]}\nfor doc, tags in guides.items():\n    if \"bike\" in tags:\n        print(doc)",
+        "expected": "G2\nG3",
+        "name": "Find matching guides",
+        "story": "A visitor needs bicycle parking.",
+        "prompt": "Print the IDs of documents whose tags contain bike.",
+        "hint": "Test membership in tags.",
+        "why": "Selecting by a tag narrows the passages passed to a model."
+      },
+      {
+        "starter": "query = {\"bike\",\"gate\"}\nguides = {\"G2\":{\"gate\",\"bike\",\"hours\"},\"G3\":{\"bike\"}}\nfor doc, tags in guides.items():\n    pass  # TODO",
+        "solution": "query = {\"bike\",\"gate\"}\nguides = {\"G2\":{\"gate\",\"bike\",\"hours\"},\"G3\":{\"bike\"}}\nfor doc, tags in guides.items():\n    print(doc, len(query & tags))",
+        "expected": "G2 2\nG3 1",
+        "name": "Rank the passages",
+        "story": "Several passages mention bikes, but only one mentions the gate too.",
+        "prompt": "For each document print its ID and number of distinct query terms it shares.",
+        "hint": "Set intersection keeps shared terms.",
+        "why": "Counting distinct matches prevents a repeated word from inflating the score."
+      },
+      {
+        "starter": "editions = [{\"id\":\"G2\",\"rev\":4,\"rack\":\"north\"}, {\"id\":\"G2\",\"rev\":3,\"rack\":\"west\"}]\npass  # TODO",
+        "solution": "editions = [{\"id\":\"G2\",\"rev\":4,\"rack\":\"north\"}, {\"id\":\"G2\",\"rev\":3,\"rack\":\"west\"}]\nsource = max(editions, key=lambda item: item[\"rev\"])\nprint(source[\"rack\"], source[\"id\"], source[\"rev\"])",
+        "expected": "north G2 4",
+        "name": "Use the current source",
+        "story": "The visitor guide moved the bike rack this season.",
+        "prompt": "Select the entry with the largest revision. Print its location, document ID and revision.",
+        "hint": "Compare revisions rather than list positions.",
+        "why": "The revision explains which edition supported the answer."
+      }
+    ],
+    "group": "Agent design lab",
+    "es": {
+      "url": "case:virbloc-retrieval",
+      "title": "Fundamenta una respuesta en fuentes",
+      "intro": "Selecciona un fragmento pertinente y conserva el identificador de la fuente.",
+      "notes": [
+        "Una puntuación ordena candidatos. La veracidad de la afirmación requiere comprobar el texto."
+      ],
+      "tasks": [
+        {
+          "starter": "guides = {\"G1\":[\"rose\"],\"G2\":[\"bike\",\"gate\"],\"G3\":[\"bike\"]}\nfor doc, tags in guides.items():\n    pass  # TODO",
+          "solution": "guides = {\"G1\":[\"rose\"],\"G2\":[\"bike\",\"gate\"],\"G3\":[\"bike\"]}\nfor doc, tags in guides.items():\n    if \"bike\" in tags:\n        print(doc)",
+          "expected": "G2\nG3",
+          "name": "Busca guías pertinentes",
+          "story": "Una visitante necesita estacionar su bicicleta.",
+          "prompt": "Imprime los ID de documentos cuyas etiquetas incluyan bike.",
+          "hint": "Comprueba si la etiqueta pertenece a tags.",
+          "why": "La etiqueta reduce los fragmentos que se pasan al modelo."
+        },
+        {
+          "starter": "query = {\"bike\",\"gate\"}\nguides = {\"G2\":{\"gate\",\"bike\",\"hours\"},\"G3\":{\"bike\"}}\nfor doc, tags in guides.items():\n    pass  # TODO",
+          "solution": "query = {\"bike\",\"gate\"}\nguides = {\"G2\":{\"gate\",\"bike\",\"hours\"},\"G3\":{\"bike\"}}\nfor doc, tags in guides.items():\n    print(doc, len(query & tags))",
+          "expected": "G2 2\nG3 1",
+          "name": "Ordena los fragmentos",
+          "story": "Varios fragmentos mencionan bicicletas; solo uno menciona también la puerta.",
+          "prompt": "Imprime cada ID y cuántos términos distintos comparte con la consulta.",
+          "hint": "La intersección conserva los términos comunes.",
+          "why": "Contar términos distintos evita que una palabra repetida infle la puntuación."
+        },
+        {
+          "starter": "editions = [{\"id\":\"G2\",\"rev\":4,\"rack\":\"north\"}, {\"id\":\"G2\",\"rev\":3,\"rack\":\"west\"}]\npass  # TODO",
+          "solution": "editions = [{\"id\":\"G2\",\"rev\":4,\"rack\":\"north\"}, {\"id\":\"G2\",\"rev\":3,\"rack\":\"west\"}]\nsource = max(editions, key=lambda item: item[\"rev\"])\nprint(source[\"rack\"], source[\"id\"], source[\"rev\"])",
+          "expected": "north G2 4",
+          "name": "Usa la fuente vigente",
+          "story": "La guía cambió el sitio del aparcabicicletas esta temporada.",
+          "prompt": "Selecciona la entrada con mayor revisión. Imprime ubicación, ID y revisión.",
+          "hint": "Compara revisiones en vez de posiciones de la lista.",
+          "why": "La revisión identifica qué edición respalda la respuesta."
+        }
+      ],
+      "readingEn": "An assistant answers questions about a public garden. A simple tag search makes the retrieval step inspectable before you try semantic search.",
+      "readingEs": "Un asistente atiende preguntas sobre un jardín público. Una búsqueda por etiquetas permite inspeccionar la recuperación antes de probar una búsqueda semántica."
+    }
+  },
+  {
+    "url": "case:virbloc-session-memory",
+    "title": "Remember the right details",
+    "intro": "Separate conversation preferences from live observations.",
+    "notes": [
+      "Different conversations need different keys.",
+      "Measure freshness using the observation time."
+    ],
+    "tasks": [
+      {
+        "starter": "memory = {\"station\":\"Central\"}\nfollow_up = {}\npass  # TODO",
+        "solution": "memory = {\"station\":\"Central\"}\nfollow_up = {}\nprint(follow_up.get(\"station\", memory[\"station\"]))",
+        "expected": "Central",
+        "name": "Keep the station",
+        "story": "A follow-up asks for the next train without repeating the station.",
+        "prompt": "Use the new station if provided; otherwise print the station from memory.",
+        "hint": "Use the stored station as the default value.",
+        "why": "This keeps a follow-up grounded in the same conversation."
+      },
+      {
+        "starter": "updates = [(\"A\",\"North\"),(\"B\",\"Lake\"),(\"A\",\"Hill\")]\nsessions = {}\nfor sid, station in updates:\n    pass  # TODO\nprint(sessions[\"A\"],sessions[\"B\"])",
+        "solution": "updates = [(\"A\",\"North\"),(\"B\",\"Lake\"),(\"A\",\"Hill\")]\nsessions = {}\nfor sid, station in updates:\n    sessions[sid] = station\nprint(sessions[\"A\"],sessions[\"B\"])",
+        "expected": "Hill Lake",
+        "name": "Isolate two travelers",
+        "story": "Messages from two travelers arrive in alternating order.",
+        "prompt": "Update each session with its most recent station. Print the stations for A and B.",
+        "hint": "Index sessions by sid.",
+        "why": "A session key prevents one traveler from inheriting the other traveler’s station."
+      },
+      {
+        "starter": "now = 42\nobserved_at = [40,37,30]\nfor minute in observed_at:\n    pass  # TODO",
+        "solution": "now = 42\nobserved_at = [40,37,30]\nfor minute in observed_at:\n    print(\"reuse\" if now - minute < 5 else \"refresh\")",
+        "expected": "reuse\nrefresh\nrefresh",
+        "name": "Expire old observations",
+        "story": "Train predictions are usable for less than five minutes.",
+        "prompt": "For each observation print reuse if its age is below five minutes or refresh otherwise.",
+        "hint": "At exactly five minutes the observation has expired.",
+        "why": "Age distinguishes fresh evidence from remembered preferences."
+      }
+    ],
+    "group": "Agent design lab",
+    "es": {
+      "url": "case:virbloc-session-memory",
+      "title": "Recuerda los datos adecuados",
+      "intro": "Distingue las preferencias de conversación de las observaciones actuales.",
+      "notes": [
+        "Cada conversación necesita su propia clave.",
+        "Calcula la vigencia a partir de la hora de observación."
+      ],
+      "tasks": [
+        {
+          "starter": "memory = {\"station\":\"Central\"}\nfollow_up = {}\npass  # TODO",
+          "solution": "memory = {\"station\":\"Central\"}\nfollow_up = {}\nprint(follow_up.get(\"station\", memory[\"station\"]))",
+          "expected": "Central",
+          "name": "Conserva la estación",
+          "story": "Una segunda pregunta pide el próximo tren sin repetir la estación.",
+          "prompt": "Usa la estación nueva si está presente. En caso contrario imprime la guardada.",
+          "hint": "Usa la estación guardada como valor por defecto.",
+          "why": "Esto vincula la pregunta de seguimiento con la misma conversación."
+        },
+        {
+          "starter": "updates = [(\"A\",\"North\"),(\"B\",\"Lake\"),(\"A\",\"Hill\")]\nsessions = {}\nfor sid, station in updates:\n    pass  # TODO\nprint(sessions[\"A\"],sessions[\"B\"])",
+          "solution": "updates = [(\"A\",\"North\"),(\"B\",\"Lake\"),(\"A\",\"Hill\")]\nsessions = {}\nfor sid, station in updates:\n    sessions[sid] = station\nprint(sessions[\"A\"],sessions[\"B\"])",
+          "expected": "Hill Lake",
+          "name": "Separa dos conversaciones",
+          "story": "Llegan mensajes alternos de dos viajeros.",
+          "prompt": "Actualiza cada sesión con su estación más reciente. Imprime las de A y B.",
+          "hint": "Usa sid como clave en sessions.",
+          "why": "Una clave por sesión impide mezclar las estaciones de los viajeros."
+        },
+        {
+          "starter": "now = 42\nobserved_at = [40,37,30]\nfor minute in observed_at:\n    pass  # TODO",
+          "solution": "now = 42\nobserved_at = [40,37,30]\nfor minute in observed_at:\n    print(\"reuse\" if now - minute < 5 else \"refresh\")",
+          "expected": "reuse\nrefresh\nrefresh",
+          "name": "Haz caducar observaciones",
+          "story": "Las previsiones de trenes sirven durante menos de cinco minutos.",
+          "prompt": "Por observación imprime reuse si tiene menos de cinco minutos y refresh en caso contrario.",
+          "hint": "A los cinco minutos exactos la observación caducó.",
+          "why": "La antigüedad separa evidencia vigente de preferencias guardadas."
+        }
+      ],
+      "readingEn": "A transit assistant remembers the selected station but looks up current departures. Persist a preference by conversation and give observations an expiry time.",
+      "readingEs": "Un asistente de transporte recuerda la estación elegida, pero consulta las salidas actuales. Guarda una preferencia por conversación y da a las observaciones una caducidad."
+    }
+  },
+  {
+    "url": "case:virbloc-review-gates",
+    "title": "Ask for approval before acting",
+    "intro": "Tie a human decision to the exact version of a proposed action.",
+    "notes": [
+      "Review the action together with its target and revision."
+    ],
+    "tasks": [
+      {
+        "starter": "policy = {\"publish\":\"review\",\"summarize\":\"draft\"}\nfor action in [\"summarize\",\"publish\",\"remove\"]:\n    pass  # TODO",
+        "solution": "policy = {\"publish\":\"review\",\"summarize\":\"draft\"}\nfor action in [\"summarize\",\"publish\",\"remove\"]:\n    print(policy.get(action,\"reject\"))",
+        "expected": "draft\nreview\nreject",
+        "name": "Separate drafting and release",
+        "story": "The assistant proposes three actions.",
+        "prompt": "Print review for publish, draft for summarize, and reject for an unknown action.",
+        "hint": "Look up each action in policy.",
+        "why": "An explicit action table makes review decisions predictable."
+      },
+      {
+        "starter": "approved = {(\"show\",2), (\"talk\",1)}\ndrafts = [(\"show\",3), (\"talk\",1)]\nfor draft in drafts:\n    pass  # TODO",
+        "solution": "approved = {(\"show\",2), (\"talk\",1)}\ndrafts = [(\"show\",3), (\"talk\",1)]\nfor draft in drafts:\n    print(\"ready\" if draft in approved else \"review\")",
+        "expected": "review\nready",
+        "name": "Match the reviewed draft",
+        "story": "A date changed after a flyer was reviewed.",
+        "prompt": "Print ready if the draft and revision were approved together, else review.",
+        "hint": "Check the entire tuple.",
+        "why": "Approving the old date does not authorize the edited flyer."
+      },
+      {
+        "starter": "events = [\"E2\",\"E2\",\"E1\",\"E2\"]\nqueued = set()\nfor event in events:\n    pass  # TODO",
+        "solution": "events = [\"E2\",\"E2\",\"E1\",\"E2\"]\nqueued = set()\nfor event in events:\n    if event not in queued:\n        queued.add(event)\n        print(\"queue\",event)",
+        "expected": "queue E2\nqueue E1",
+        "name": "Queue a release only once",
+        "story": "A delivery service retries one approved event.",
+        "prompt": "Print one queue line for each unique event ID, in first-seen order.",
+        "hint": "Record an event when you enqueue it.",
+        "why": "This in-memory example suppresses duplicates during one run. A production queue needs a durable, atomic record to survive restarts."
+      }
+    ],
+    "group": "Agent design lab",
+    "es": {
+      "url": "case:virbloc-review-gates",
+      "title": "Pide aprobación antes de actuar",
+      "intro": "Asocia una decisión humana con la versión exacta de una acción propuesta.",
+      "notes": [
+        "Revisa la acción junto con su destino y su versión."
+      ],
+      "tasks": [
+        {
+          "starter": "policy = {\"publish\":\"review\",\"summarize\":\"draft\"}\nfor action in [\"summarize\",\"publish\",\"remove\"]:\n    pass  # TODO",
+          "solution": "policy = {\"publish\":\"review\",\"summarize\":\"draft\"}\nfor action in [\"summarize\",\"publish\",\"remove\"]:\n    print(policy.get(action,\"reject\"))",
+          "expected": "draft\nreview\nreject",
+          "name": "Separa borrador y publicación",
+          "story": "El asistente propone tres acciones.",
+          "prompt": "Imprime review para publish, draft para summarize y reject si la acción es desconocida.",
+          "hint": "Busca cada acción en policy.",
+          "why": "Una tabla explícita permite predecir las decisiones de revisión."
+        },
+        {
+          "starter": "approved = {(\"show\",2), (\"talk\",1)}\ndrafts = [(\"show\",3), (\"talk\",1)]\nfor draft in drafts:\n    pass  # TODO",
+          "solution": "approved = {(\"show\",2), (\"talk\",1)}\ndrafts = [(\"show\",3), (\"talk\",1)]\nfor draft in drafts:\n    print(\"ready\" if draft in approved else \"review\")",
+          "expected": "review\nready",
+          "name": "Identifica el borrador aprobado",
+          "story": "La fecha cambió después de aprobar un volante.",
+          "prompt": "Imprime ready si se aprobaron juntos el borrador y su versión; en otro caso, review.",
+          "hint": "Comprueba la tupla completa.",
+          "why": "La aprobación de la fecha anterior no se transfiere al volante editado."
+        },
+        {
+          "starter": "events = [\"E2\",\"E2\",\"E1\",\"E2\"]\nqueued = set()\nfor event in events:\n    pass  # TODO",
+          "solution": "events = [\"E2\",\"E2\",\"E1\",\"E2\"]\nqueued = set()\nfor event in events:\n    if event not in queued:\n        queued.add(event)\n        print(\"queue\",event)",
+          "expected": "queue E2\nqueue E1",
+          "name": "Encola una publicación una vez",
+          "story": "Un servicio reintenta la entrega de un evento aprobado.",
+          "prompt": "Imprime una línea queue por cada ID único en el orden de su primera aparición.",
+          "hint": "Registra el evento al encolarlo.",
+          "why": "El conjunto elimina duplicados durante esta ejecución. En producción, una cola necesita un registro persistente y atómico para resistir reinicios."
+        }
+      ],
+      "readingEn": "An events team uses a writing assistant. Drafting is automatic. The program should queue a public announcement only when the reviewed version matches the current draft.",
+      "readingEs": "Un equipo de eventos usa un asistente de redacción. La preparación del borrador es automática. El programa debe encolar un anuncio público solo si la revisión coincide con la versión actual."
+    }
+  },
+  {
+    "url": "case:virbloc-agent-evals",
+    "title": "Evaluate an assistant before release",
+    "intro": "Measure routing quality and identify mistakes that matter.",
+    "notes": [
+      "Keep inputs fixed when comparing agents.",
+      "An overall score can hide costly errors."
+    ],
+    "tasks": [
+      {
+        "starter": "pairs = [(\"rooms\",\"rooms\"), (\"hours\",\"rooms\"), (\"hours\",\"hours\")]\nhits = 0\nfor expected, predicted in pairs:\n    pass  # TODO\nprint(hits)",
+        "solution": "pairs = [(\"rooms\",\"rooms\"), (\"hours\",\"rooms\"), (\"hours\",\"hours\")]\nhits = 0\nfor expected, predicted in pairs:\n    if expected == predicted:\n        hits += 1\nprint(hits)",
+        "expected": "2",
+        "name": "Count exact routes",
+        "story": "Three questions already have human labels.",
+        "prompt": "Count matching expected and predicted routes. Print the count.",
+        "hint": "Compare the two values in each pair.",
+        "why": "Each question contributes once to the tally."
+      },
+      {
+        "starter": "rows = [(\"q1\",\"hours\",\"hours\"),(\"q2\",\"access\",\"hours\"),(\"q3\",\"hours\",\"rooms\")]\nfor qid, gold, got in rows:\n    pass  # TODO",
+        "solution": "rows = [(\"q1\",\"hours\",\"hours\"),(\"q2\",\"access\",\"hours\"),(\"q3\",\"hours\",\"rooms\")]\nfor qid, gold, got in rows:\n    if got != gold:\n        print(qid, got)",
+        "expected": "q2 hours\nq3 rooms",
+        "name": "Inspect the failures",
+        "story": "The reviewer asks which question regressed.",
+        "prompt": "Print the ID and predicted route for every mismatch.",
+        "hint": "Compare got with gold before printing.",
+        "why": "Question IDs connect the metric to cases that someone can inspect."
+      },
+      {
+        "starter": "runs = [(0.93,[True,False]),(0.90,[True,True]),(0.89,[True,True])]\nfor accuracy, critical in runs:\n    pass  # TODO",
+        "solution": "runs = [(0.93,[True,False]),(0.90,[True,True]),(0.89,[True,True])]\nfor accuracy, critical in runs:\n    print(\"release\" if accuracy >= 0.9 and all(critical) else \"hold\")",
+        "expected": "hold\nrelease\nhold",
+        "name": "Decide whether to release",
+        "story": "Accessibility cases must pass even with high overall accuracy.",
+        "prompt": "Print release only if accuracy is at least 0.9 and every critical case passed. Otherwise print hold.",
+        "hint": "all() checks the whole list of critical cases.",
+        "why": "Separate gates protect a small but important category from being averaged away."
+      }
+    ],
+    "group": "Agent design lab",
+    "es": {
+      "url": "case:virbloc-agent-evals",
+      "title": "Evalúa un asistente antes de publicarlo",
+      "intro": "Mide la calidad de las rutas e identifica los fallos importantes.",
+      "notes": [
+        "Mantén fijas las entradas al comparar agentes.",
+        "Una puntuación global puede ocultar errores costosos."
+      ],
+      "tasks": [
+        {
+          "starter": "pairs = [(\"rooms\",\"rooms\"), (\"hours\",\"rooms\"), (\"hours\",\"hours\")]\nhits = 0\nfor expected, predicted in pairs:\n    pass  # TODO\nprint(hits)",
+          "solution": "pairs = [(\"rooms\",\"rooms\"), (\"hours\",\"rooms\"), (\"hours\",\"hours\")]\nhits = 0\nfor expected, predicted in pairs:\n    if expected == predicted:\n        hits += 1\nprint(hits)",
+          "expected": "2",
+          "name": "Cuenta las rutas correctas",
+          "story": "Tres preguntas ya tienen etiquetas humanas.",
+          "prompt": "Cuenta las rutas esperadas y predichas que coinciden. Imprime el total.",
+          "hint": "Compara ambos valores de cada par.",
+          "why": "Cada pregunta contribuye una vez al total."
+        },
+        {
+          "starter": "rows = [(\"q1\",\"hours\",\"hours\"),(\"q2\",\"access\",\"hours\"),(\"q3\",\"hours\",\"rooms\")]\nfor qid, gold, got in rows:\n    pass  # TODO",
+          "solution": "rows = [(\"q1\",\"hours\",\"hours\"),(\"q2\",\"access\",\"hours\"),(\"q3\",\"hours\",\"rooms\")]\nfor qid, gold, got in rows:\n    if got != gold:\n        print(qid, got)",
+          "expected": "q2 hours\nq3 rooms",
+          "name": "Inspecciona los fallos",
+          "story": "La revisora quiere saber qué pregunta empeoró.",
+          "prompt": "Imprime el ID y la ruta predicha de cada discrepancia.",
+          "hint": "Compara got con gold antes de imprimir.",
+          "why": "Los ID conectan la métrica con casos que alguien puede inspeccionar."
+        },
+        {
+          "starter": "runs = [(0.93,[True,False]),(0.90,[True,True]),(0.89,[True,True])]\nfor accuracy, critical in runs:\n    pass  # TODO",
+          "solution": "runs = [(0.93,[True,False]),(0.90,[True,True]),(0.89,[True,True])]\nfor accuracy, critical in runs:\n    print(\"release\" if accuracy >= 0.9 and all(critical) else \"hold\")",
+          "expected": "hold\nrelease\nhold",
+          "name": "Decide si se puede publicar",
+          "story": "Las consultas de accesibilidad deben pasar incluso con un buen promedio.",
+          "prompt": "Imprime release solo si la exactitud llega a 0.9 y pasan todos los casos críticos. En otro caso imprime hold.",
+          "hint": "all() comprueba la lista completa de casos críticos.",
+          "why": "Las condiciones independientes evitan que se pierda una categoría pequeña pero importante en el promedio."
+        }
+      ],
+      "readingEn": "A study center compares two versions of a help-desk agent on the same labeled questions. Inspect specific misses alongside the total score.",
+      "readingEs": "Un centro de estudios compara dos versiones de un asistente de atención con las mismas preguntas etiquetadas. Inspecciona los errores concretos junto con la puntuación global."
+    }
+  },
+  {
+    "url": "case:virbloc-research-digest",
+    "title": "Build a research digest",
+    "intro": "Collect source records and assemble a brief for editorial review.",
+    "notes": [
+      "Keep a stable document ID when titles change."
+    ],
+    "tasks": [
+      {
+        "starter": "feed = [(\"m2\",\"Park plan\"),(\"m1\",\"Bus lane\"),(\"m2\",\"Park update\")]\nseen = set()\nfor doc, title in feed:\n    pass  # TODO",
+        "solution": "feed = [(\"m2\",\"Park plan\"),(\"m1\",\"Bus lane\"),(\"m2\",\"Park update\")]\nseen = set()\nfor doc, title in feed:\n    if doc not in seen:\n        seen.add(doc)\n        print(title)",
+        "expected": "Park plan\nBus lane",
+        "name": "Remove repeated sources",
+        "story": "Two feeds carry the same meeting minutes.",
+        "prompt": "Keep the first title for each document ID. Print each retained title in arrival order.",
+        "hint": "Store the ID rather than the title in seen.",
+        "why": "A revised headline still refers to the same meeting record."
+      },
+      {
+        "starter": "sources = {\"m1\":\"[Council 14]\",\"m2\":\"[Council 17]\"}\nclaims = [(\"Bike lane\",\"m1\"),(\"Pool extension\",\"m9\")]\nfor text, doc in claims:\n    pass  # TODO",
+        "solution": "sources = {\"m1\":\"[Council 14]\",\"m2\":\"[Council 17]\"}\nclaims = [(\"Bike lane\",\"m1\"),(\"Pool extension\",\"m9\")]\nfor text, doc in claims:\n    if doc in sources:\n        print(text, sources[doc])\n    else:\n        print(\"review\")",
+        "expected": "Bike lane [Council 14]\nreview",
+        "name": "Attach source references",
+        "story": "A model returns candidate claims for the digest.",
+        "prompt": "For each claim print its text and citation if the source is known; otherwise print review.",
+        "hint": "Check for the source before formatting its citation.",
+        "why": "A known source makes verification possible. A reviewer must still check that the source supports the claim."
+      }
+    ],
+    "group": "Agent projects",
+    "es": {
+      "url": "case:virbloc-research-digest",
+      "title": "Prepara un resumen de investigación",
+      "intro": "Reúne fuentes y prepara un informe para revisión editorial.",
+      "notes": [
+        "Conserva un ID de documento estable aunque cambie el título."
+      ],
+      "tasks": [
+        {
+          "starter": "feed = [(\"m2\",\"Park plan\"),(\"m1\",\"Bus lane\"),(\"m2\",\"Park update\")]\nseen = set()\nfor doc, title in feed:\n    pass  # TODO",
+          "solution": "feed = [(\"m2\",\"Park plan\"),(\"m1\",\"Bus lane\"),(\"m2\",\"Park update\")]\nseen = set()\nfor doc, title in feed:\n    if doc not in seen:\n        seen.add(doc)\n        print(title)",
+          "expected": "Park plan\nBus lane",
+          "name": "Elimina fuentes repetidas",
+          "story": "Dos canales incluyen el acta de la misma reunión.",
+          "prompt": "Conserva el primer título de cada ID. Imprime los títulos retenidos en orden de llegada.",
+          "hint": "Guarda el ID en seen.",
+          "why": "Un titular revisado sigue refiriéndose al acta de la misma reunión."
+        },
+        {
+          "starter": "sources = {\"m1\":\"[Council 14]\",\"m2\":\"[Council 17]\"}\nclaims = [(\"Bike lane\",\"m1\"),(\"Pool extension\",\"m9\")]\nfor text, doc in claims:\n    pass  # TODO",
+          "solution": "sources = {\"m1\":\"[Council 14]\",\"m2\":\"[Council 17]\"}\nclaims = [(\"Bike lane\",\"m1\"),(\"Pool extension\",\"m9\")]\nfor text, doc in claims:\n    if doc in sources:\n        print(text, sources[doc])\n    else:\n        print(\"review\")",
+          "expected": "Bike lane [Council 14]\nreview",
+          "name": "Adjunta referencias",
+          "story": "Un modelo propone afirmaciones para el resumen.",
+          "prompt": "Por afirmación imprime texto y cita si la fuente es conocida; en otro caso imprime review.",
+          "hint": "Comprueba la fuente antes de preparar la cita.",
+          "why": "Conocer la fuente permite verificarla. Una persona aún debe comprobar si su contenido respalda la afirmación."
+        }
+      ],
+      "readingEn": "A neighborhood council wants one weekly digest of public meeting reports. The collection agent supplies documents; the writing agent needs unique, attributable facts.",
+      "readingEs": "Un consejo vecinal quiere un resumen semanal de actas públicas. El agente recolector aporta documentos; el redactor necesita hechos únicos con fuentes identificables."
+    }
+  },
+  {
+    "url": "case:virbloc-workshop-followup",
+    "title": "Coordinate workshop follow-up",
+    "intro": "Turn extracted action items into a reviewable schedule.",
+    "notes": [
+      "Validate the owner and deadline separately."
+    ],
+    "tasks": [
+      {
+        "starter": "actions = [(\"T1\",[\"Noor\"],\"Friday\"),(\"T2\",[\"Noor\",\"Rae\"],\"Friday\"),(\"T3\",[\"Rae\"],\"\")]\nfor task, owners, due in actions:\n    pass  # TODO",
+        "solution": "actions = [(\"T1\",[\"Noor\"],\"Friday\"),(\"T2\",[\"Noor\",\"Rae\"],\"Friday\"),(\"T3\",[\"Rae\"],\"\")]\nfor task, owners, due in actions:\n    print(task, \"ready\" if len(owners) == 1 and due else \"clarify\")",
+        "expected": "T1 ready\nT2 clarify\nT3 clarify",
+        "name": "Find incomplete actions",
+        "story": "The coordinator needs a named owner and a due date.",
+        "prompt": "Print each task and ready when it has exactly one owner and a nonempty date. Otherwise print clarify.",
+        "hint": "Check len(owners) as well as due.",
+        "why": "This prevents a model guess from silently becoming a commitment."
+      },
+      {
+        "starter": "confirmed = [(\"Rae\",\"T2\"),(\"Noor\",\"T1\"),(\"Rae\",\"T3\")]\nreminders = {}\npass  # TODO",
+        "solution": "confirmed = [(\"Rae\",\"T2\"),(\"Noor\",\"T1\"),(\"Rae\",\"T3\")]\nreminders = {}\nfor owner, task in confirmed:\n    reminders.setdefault(owner, []).append(task)\nfor owner, tasks in reminders.items():\n    print(owner, \",\".join(tasks))",
+        "expected": "Rae T2,T3\nNoor T1",
+        "name": "Prepare personal reminders",
+        "story": "One volunteer owns several confirmed tasks.",
+        "prompt": "Group task IDs by owner, preserving input order. Print each owner and their IDs joined by commas.",
+        "hint": "Associate each owner with a list of task IDs.",
+        "why": "A single packet per owner avoids sending separate reminders for the same meeting."
+      }
+    ],
+    "group": "Agent projects",
+    "es": {
+      "url": "case:virbloc-workshop-followup",
+      "title": "Coordina el seguimiento de un taller",
+      "intro": "Convierte las tareas extraídas en un calendario que se pueda revisar.",
+      "notes": [
+        "Valida por separado quién se encarga y para cuándo."
+      ],
+      "tasks": [
+        {
+          "starter": "actions = [(\"T1\",[\"Noor\"],\"Friday\"),(\"T2\",[\"Noor\",\"Rae\"],\"Friday\"),(\"T3\",[\"Rae\"],\"\")]\nfor task, owners, due in actions:\n    pass  # TODO",
+          "solution": "actions = [(\"T1\",[\"Noor\"],\"Friday\"),(\"T2\",[\"Noor\",\"Rae\"],\"Friday\"),(\"T3\",[\"Rae\"],\"\")]\nfor task, owners, due in actions:\n    print(task, \"ready\" if len(owners) == 1 and due else \"clarify\")",
+          "expected": "T1 ready\nT2 clarify\nT3 clarify",
+          "name": "Detecta tareas incompletas",
+          "story": "La coordinadora necesita una persona responsable y una fecha.",
+          "prompt": "Imprime por tarea su ID y ready si hay exactamente un responsable y una fecha. En otro caso imprime clarify.",
+          "hint": "Comprueba len(owners) y también due.",
+          "why": "Así evitas que una suposición del modelo se convierta en un compromiso."
+        },
+        {
+          "starter": "confirmed = [(\"Rae\",\"T2\"),(\"Noor\",\"T1\"),(\"Rae\",\"T3\")]\nreminders = {}\npass  # TODO",
+          "solution": "confirmed = [(\"Rae\",\"T2\"),(\"Noor\",\"T1\"),(\"Rae\",\"T3\")]\nreminders = {}\nfor owner, task in confirmed:\n    reminders.setdefault(owner, []).append(task)\nfor owner, tasks in reminders.items():\n    print(owner, \",\".join(tasks))",
+          "expected": "Rae T2,T3\nNoor T1",
+          "name": "Prepara recordatorios personales",
+          "story": "Una voluntaria está encargada de varias tareas confirmadas.",
+          "prompt": "Agrupa los ID de tareas por responsable conservando el orden de entrada. Imprime cada nombre y sus ID unidos por comas.",
+          "hint": "Asocia cada persona con una lista de ID.",
+          "why": "Un paquete por persona evita enviar recordatorios independientes sobre la misma reunión."
+        }
+      ],
+      "readingEn": "A model extracts action items from a volunteer workshop. Its output may omit a deadline or name two owners. Python checks the record before handing it to the scheduling team.",
+      "readingEs": "Un modelo extrae tareas de un taller de voluntariado. Puede omitir una fecha o asignar a dos personas. Python verifica cada registro antes de enviarlo al equipo de planificación."
+    }
+  },
+  {
+    "url": "case:virbloc-trace-pipeline",
+    "title": "Trace a slow workflow",
+    "intro": "Use timing records to find where an assistant spends its time.",
+    "notes": [
+      "An event trace connects a duration to a stage and run."
+    ],
+    "tasks": [
+      {
+        "starter": "events = [(\"search\",10,50),(\"write\",50,260),(\"layout\",260,300)]\nfor stage, start, end in events:\n    pass  # TODO",
+        "solution": "events = [(\"search\",10,50),(\"write\",50,260),(\"layout\",260,300)]\nfor stage, start, end in events:\n    print(stage, end-start)",
+        "expected": "search 40\nwrite 210\nlayout 40",
+        "name": "Measure elapsed time",
+        "story": "The trace logs start and finish milliseconds.",
+        "prompt": "Print each stage and its elapsed milliseconds.",
+        "hint": "Subtract the start from the end.",
+        "why": "A late finish time can belong to a fast stage that started late."
+      },
+      {
+        "starter": "durations = [(\"search\",80),(\"write\",120),(\"search\",70),(\"layout\",25)]\ntotals = {}\npass  # TODO",
+        "solution": "durations = [(\"search\",80),(\"write\",120),(\"search\",70),(\"layout\",25)]\ntotals = {}\nfor stage, ms in durations:\n    totals[stage] = totals.get(stage, 0) + ms\nslowest = max(totals, key=totals.get)\nprint(slowest, totals[slowest])",
+        "expected": "search 150",
+        "name": "Find the bottleneck",
+        "story": "A trace includes two retrieval calls.",
+        "prompt": "Sum durations by stage and print the stage with the largest total and its milliseconds.",
+        "hint": "Compare totals only after adding all calls.",
+        "why": "Several inexpensive calls can cost more time than one larger call."
+      }
+    ],
+    "group": "Agent projects",
+    "es": {
+      "url": "case:virbloc-trace-pipeline",
+      "title": "Rastrea un flujo lento",
+      "intro": "Usa registros de tiempo para identificar dónde se demora un asistente.",
+      "notes": [
+        "Una traza relaciona la duración con la etapa y la ejecución."
+      ],
+      "tasks": [
+        {
+          "starter": "events = [(\"search\",10,50),(\"write\",50,260),(\"layout\",260,300)]\nfor stage, start, end in events:\n    pass  # TODO",
+          "solution": "events = [(\"search\",10,50),(\"write\",50,260),(\"layout\",260,300)]\nfor stage, start, end in events:\n    print(stage, end-start)",
+          "expected": "search 40\nwrite 210\nlayout 40",
+          "name": "Mide el tiempo transcurrido",
+          "story": "La traza registra inicio y fin en milisegundos.",
+          "prompt": "Imprime cada etapa y los milisegundos transcurridos.",
+          "hint": "Resta el inicio al fin.",
+          "why": "Una etapa que termina tarde puede haber sido rápida si comenzó tarde."
+        },
+        {
+          "starter": "durations = [(\"search\",80),(\"write\",120),(\"search\",70),(\"layout\",25)]\ntotals = {}\npass  # TODO",
+          "solution": "durations = [(\"search\",80),(\"write\",120),(\"search\",70),(\"layout\",25)]\ntotals = {}\nfor stage, ms in durations:\n    totals[stage] = totals.get(stage, 0) + ms\nslowest = max(totals, key=totals.get)\nprint(slowest, totals[slowest])",
+          "expected": "search 150",
+          "name": "Encuentra el cuello de botella",
+          "story": "Una traza contiene dos llamadas de búsqueda.",
+          "prompt": "Suma las duraciones por etapa e imprime la etapa con el total mayor y sus milisegundos.",
+          "hint": "Compara los totales después de sumar todas las llamadas.",
+          "why": "Varias llamadas breves pueden tardar juntas más que una llamada larga."
+        }
+      ],
+      "readingEn": "Travelers wait too long for a museum itinerary. The logs separate retrieval, model generation and layout. Measure each stage before deciding what to optimize.",
+      "readingEs": "Los viajeros esperan demasiado por un itinerario de museos. El registro separa búsqueda, generación y diseño. Mide cada etapa antes de decidir qué optimizar."
+    }
+  }
+]
