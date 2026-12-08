@@ -337,6 +337,7 @@
   },
   {
     "url": "case:virbloc-session-memory",
+    "agentVideo": [548, 656],
     "title": "Remember the right details",
     "intro": "Separate conversation preferences from live observations.",
     "notes": [

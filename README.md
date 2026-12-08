@@ -16,6 +16,8 @@ Choose **Contribute** in a lesson to send a private report using your Virbloc Le
 - **Applied AI and agents** includes original Virbloc Learn exercises. Google Cloud offers complementary courses on generative AI and building an agent with ADK. [Introduction to Generative AI](https://www.skills.google/course_templates/536) · [Build Your First Agent with Agent Development Kit](https://www.skills.google/course_templates/1563)
 - **Agent design lab** draws on public documentation for tool use, coordination and evaluation. [Anthropic’s Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/multi_agent/) · [Model Context Protocol](https://modelcontextprotocol.io/docs/learn/architecture)
 
+The session-memory exercise includes the memory chapter from Dave Ebbelaar’s *How to Build Reliable AI Agents (without the hype)*. [Watch from 9:08 to 10:56](https://www.youtube.com/watch?v=T1Lowy1mnEg&t=548s)
+
 ### Run it locally
 
 Use Node.js 22.12 or later. Run these commands in the repository and open the local address shown by Wrangler.
@@ -39,6 +41,8 @@ To host your own installation, create a Clerk application and enable email verif
 | `TUTOR_VAULT_V1` | Stable, random 32-byte secret encoded in base64 to encrypt learners’ API keys. |
 | `TUTOR_ADMIN_ID` | Clerk ID of the account that reviews private reports and can issue sponsored tutor invitations. |
 | `SPONSOR_OPENAI_KEY` | OpenAI secret that pays for sponsored questions. |
+
+The **Administration** page is available to the configured course administrator. It shows signed-in learners, saved completions, active practice time, country, referring site and exercises with three unsuccessful checks. In the Clerk session token editor, add `email` with `{{user.primary_email_address}}` and `email_verified` with `{{user.email_verified}}` so the roster can display verified addresses. Time and attempt counts start when activity measurement is enabled. In **Tutor invitations**, the administrator can copy a pending code, check its usage or revoke access.
 
 Signed-in learners sync progress through Cloudflare Durable Objects. In **Tutor → Tutor settings**, a learner can save or remove their own OpenAI, Anthropic or Gemini key. The server encrypts keys with AES-GCM and uses them for that account across devices. A learner can also redeem an invitation for a fixed number of sponsored questions.
 
@@ -64,6 +68,8 @@ Pulsa **Contribuir** en una lección para enviar un aviso privado con tu cuenta 
 - **IA aplicada y agentes** propone ejercicios de Virbloc Learn. Los cursos de Google Cloud en Google Skills sirven como material complementario sobre IA generativa y la creación de un primer agente con ADK. [Introduction to Generative AI](https://www.skills.google/course_templates/536) · [Build Your First Agent with Agent Development Kit](https://www.skills.google/course_templates/1563)
 - **Laboratorio de agentes** también usa documentación pública para estudiar herramientas, coordinación y evaluación. [Building effective agents, de Anthropic](https://www.anthropic.com/research/building-effective-agents) · [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/multi_agent/) · [Model Context Protocol](https://modelcontextprotocol.io/docs/learn/architecture)
 
+El ejercicio de memoria del agente incluye el capítulo sobre memoria de *How to Build Reliable AI Agents (without the hype)*, de Dave Ebbelaar. [Ver de 9:08 a 10:56](https://www.youtube.com/watch?v=T1Lowy1mnEg&t=548s)
+
 ### Probarlo en tu equipo
 
 Usa Node.js 22.12 o posterior. Desde la carpeta del repositorio, ejecuta estos comandos y abre la dirección local que muestra Wrangler.
@@ -87,6 +93,8 @@ Si administras una instalación, crea tu propia aplicación en Clerk, activa el 
 | `TUTOR_VAULT_V1` | Secreto estable de 32 bytes aleatorios codificados en base64, usado para cifrar las claves de los alumnos. |
 | `TUTOR_ADMIN_ID` | Identificador Clerk de la cuenta que revisa los avisos privados y puede emitir invitaciones patrocinadas. |
 | `SPONSOR_OPENAI_KEY` | Secreto de OpenAI que cubre las preguntas de las invitaciones. |
+
+La cuenta que administra el curso puede abrir **Administración** para consultar alumnos, actividades completadas, tiempo de práctica activa, país, sitio de procedencia y ejercicios con tres intentos incorrectos. En el editor de tokens de sesión de Clerk, configura `email` con `{{user.primary_email_address}}` y `email_verified` con `{{user.email_verified}}` para mostrar los correos verificados. El tiempo y los intentos empiezan a contarse al activar la medición. Desde **Invitaciones del tutor** puedes copiar un código pendiente, consultar su consumo o revocar el acceso.
 
 Las sesiones verificadas sincronizan el progreso mediante Cloudflare Durable Objects. Desde **Tutor → Ajustes del tutor**, cada persona puede guardar o quitar su propia clave de OpenAI, Anthropic o Gemini. El servidor la cifra con AES-GCM y la usa para las consultas desde los dispositivos de esa cuenta. También se puede canjear una invitación con un número de preguntas asignado por el administrador.
 

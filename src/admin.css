@@ -1,0 +1,218 @@
+.course-admin {
+  color: #25283a;
+  min-width: 0;
+}
+.course-admin h1,
+.course-admin h2,
+.course-admin h3 {
+  overflow-wrap: anywhere;
+}
+.course-admin h2 {
+  margin-block: 1.3rem 0.7rem;
+}
+.course-admin h3 {
+  margin-block: 1.6rem 0.45rem;
+}
+.admin-sections,
+.admin-search,
+.admin-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+.admin-sections {
+  border-bottom: 1px solid #d8dbe8;
+  margin: 1.2rem 0 1.4rem;
+}
+.admin-sections button {
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.65rem 0.8rem;
+}
+.admin-sections [aria-pressed="true"] {
+  border-bottom-color: #485499;
+  font-weight: 700;
+  color: #3b478c;
+}
+.admin-search input,
+.admin-invitations input {
+  padding: 0.6rem;
+  border-radius: 0.4rem;
+  border: 1px solid #a6adbf;
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.admin-caption {
+  max-width: 75ch;
+  line-height: 1.5;
+  color: #525970;
+  font-size: 0.9rem;
+}
+.admin-search input {
+  flex: 1 1 16rem;
+}
+.admin-search button,
+.admin-pages button,
+.admin-invitations button {
+  border: 1px solid #bac0d5;
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.8rem;
+  min-height: 42px;
+  background: white;
+}
+.admin-table-wrap {
+  overflow-x: auto;
+}
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+.admin-table th,
+.admin-table td {
+  padding: 0.75rem 0.6rem;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid #dce0eb;
+  overflow-wrap: anywhere;
+}
+.admin-table th {
+  color: #525970;
+  font-size: 0.81rem;
+}
+.admin-table small,
+.admin-exercises small,
+.admin-stats small {
+  display: block;
+  color: #525970;
+  font-size: 0.81rem;
+  margin-top: 0.25rem;
+}
+.admin-link {
+  color: #3c478b;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  padding: 0.2rem 0;
+  font-weight: 650;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.admin-progress progress {
+  display: block;
+  width: 6.5rem;
+  max-width: 100%;
+  height: 0.4rem;
+  accent-color: #515ca2;
+  margin: 0.3rem 0;
+}
+.course-admin .admin-warn {
+  color: #864b15;
+  font-weight: 650;
+}
+.admin-pages {
+  margin: 1rem 0;
+}
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.65rem;
+}
+.admin-stats > div,
+.admin-invitations {
+  background: #fff;
+  border: 1px solid #d8dce8;
+  border-radius: 0.65rem;
+  padding: 1rem;
+}
+.admin-stats strong {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 1.2rem;
+}
+.admin-exercises {
+  list-style: none;
+  padding: 0;
+}
+.admin-exercises li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #d8dce8;
+}
+.admin-invitations form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: end;
+  margin: 0.6rem 0;
+}
+.admin-invitations label {
+  display: grid;
+  gap: 0.3rem;
+}
+.admin-invitations details > summary {
+  font-weight: 700;
+}
+.admin-invitations .invitation-row {
+  border-top: 1px solid #d8dce8;
+  padding: 0.6rem 0;
+}
+.invitation-row .invite-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+@media (max-width: 700px) {
+  .admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr {
+    display: block;
+  }
+  .admin-table tr {
+    border: 1px solid #d8dce8;
+    border-radius: 0.55rem;
+    margin-bottom: 0.6rem;
+  }
+  .admin-table td {
+    display: grid;
+    grid-template-columns: 6.8rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    border: 0;
+    padding: 0.45rem 0.65rem;
+  }
+  .admin-table td::before {
+    content: attr(data-label);
+    font-size: 0.8rem;
+    color: #525970;
+    grid-column: 1;
+    grid-row: 1 / span 5;
+  }
+  .admin-table td > * {
+    grid-column: 2;
+  }
+}
+
+[data-study-privacy]:not([hidden]) {
+  display: block;
+  color: #5a6074;
+  max-width: 74ch;
+  margin-top: 1rem;
+  font-size: 0.78rem;
+}
+@media (max-width: 850px) {
+  #globalNav:has([data-dest="admin"]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(420px, calc(100% - 16px));
+  }
+  #globalNav [data-dest="admin"] span {
+    font-size: 0.64rem;
+  }
+}

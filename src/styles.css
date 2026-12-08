@@ -3850,6 +3850,14 @@ body:not([data-screen="lesson"]) #side {
 .top [data-sync-badge] span {
   display: inline;
 }
+@media (max-width: 850px) {
+  .top [data-sync-badge][data-state="local"] {
+    width: auto;
+  }
+  .top [data-sync-badge]:not([data-state="local"]) span {
+    display: none;
+  }
+}
 #pairBody form {
   display: grid;
   gap: 0.45rem;

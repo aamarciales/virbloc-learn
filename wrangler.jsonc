@@ -7,10 +7,12 @@
   "durable_objects": { "bindings": [
     { "name": "PROGRESS_STORE", "class_name": "VirblocProgress" },
     { "name": "TUTOR_ACCESS", "class_name": "TutorAccess" },
-    { "name": "LESSON_FEEDBACK", "class_name": "LessonFeedback" }
+    { "name": "LESSON_FEEDBACK", "class_name": "LessonFeedback" },
+    { "name": "COURSE_ACTIVITY", "class_name": "CourseActivity" }
   ] },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["VirblocProgress", "TutorAccess"] },
-    { "tag": "lesson-feedback-v1", "new_sqlite_classes": ["LessonFeedback"] }
+    { "tag": "lesson-feedback-v1", "new_sqlite_classes": ["LessonFeedback"] },
+    { "tag": "course-activity-v1", "new_sqlite_classes": ["CourseActivity"] }
   ]
 }

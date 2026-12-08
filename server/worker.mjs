@@ -1,3 +1,6 @@
+export { CourseActivity } from "./activity.mjs";
+import { activityPaths, handleActivity } from "./activity.mjs";
+import { publicCourse } from "./course-index.mjs";
 export { TutorAccess } from "./tutor-access.mjs";
 export { LessonFeedback } from "./feedback.mjs";
 import { feedbackPaths, handleFeedback } from "./feedback.mjs";
@@ -44,6 +47,15 @@ export class VirblocProgress extends DurableObject {
       value TEXT NOT NULL,
       rev INTEGER NOT NULL UNIQUE CHECK (rev > 0)
     )`);
+  }
+
+  completedExercises() {
+    return this.sql
+      .exec(
+        "SELECT substr(key, 6) AS exercise FROM progress_records WHERE key GLOB 'done:*' AND value='true'",
+      )
+      .toArray()
+      .map((row) => row.exercise);
   }
 
   readProgress(since) {
@@ -335,6 +347,14 @@ async function tutorSettings(path, request, account, invites, learner, owner) {
         });
       break;
     }
+    case "/api/invites/reveal": {
+      if (typeof input.id !== "string" || input.id.length !== 36)
+        return reply(400, { error: "Invitación inválida." });
+      const code = await invites.reveal(input.id);
+      return code
+        ? reply(200, { code })
+        : reply(404, { error: "Código no disponible." });
+    }
     case "/api/invites/list":
       return reply(200, { invitations: await invites.list() });
     case "/api/invites/create":
@@ -396,6 +416,7 @@ export default {
     if (
       !settings &&
       !feedbackPaths.has(pathname) &&
+      !activityPaths.has(pathname) &&
       ![
         "/api/progress/read",
         "/api/progress/write",
@@ -404,7 +425,7 @@ export default {
       ].includes(pathname)
     )
       return reply(404, { error: "Ruta desconocida." });
-    let learner;
+    let learner, claims;
     try {
       const token = (request.headers.get("Authorization") || "").replace(
         /^Bearer /,
@@ -422,6 +443,7 @@ export default {
       )
         throw Error();
       learner = payload.sub;
+      claims = payload;
     } catch {
       return reply(401, { error: "Inicia sesión para continuar." });
     }
@@ -429,6 +451,17 @@ export default {
       learner === env.TUTOR_ADMIN_ID && Boolean(env.SPONSOR_OPENAI_KEY);
     const canReviewReports = learner === env.TUTOR_ADMIN_ID;
     try {
+      if (activityPaths.has(pathname))
+        return await handleActivity(
+          pathname,
+          request,
+          env,
+          claims,
+          env.TUTOR_ADMIN_ID,
+          () => publicCourse,
+          readPayload,
+          reply,
+        );
       if (feedbackPaths.has(pathname)) {
         return await handleFeedback(
           pathname, request, env.LESSON_FEEDBACK, learner,

@@ -68,27 +68,108 @@ export class TutorAccess extends DurableObject {
       id TEXT PRIMARY KEY, digest TEXT UNIQUE NOT NULL, label TEXT NOT NULL,
       expires INTEGER NOT NULL, learner TEXT UNIQUE, allowance INTEGER NOT NULL,
       used INTEGER NOT NULL DEFAULT 0)`);
+    sql.exec(`CREATE TABLE IF NOT EXISTS invitation_codes (
+      id TEXT PRIMARY KEY REFERENCES invitations(id) ON DELETE CASCADE, iv BLOB NOT NULL, sealed BLOB NOT NULL)`);
     return sql;
   }
 
   async issue(label, allowance) {
     const code = "VL-" + hex(crypto.getRandomValues(new Uint8Array(16)));
     const id = crypto.randomUUID();
-    this.ledger().exec(
-      "INSERT INTO invitations(id,digest,label,expires,allowance) VALUES (?,?,?,?,?)",
-      id,
-      await digest(code),
-      label,
-      Date.now() + 7 * 86400000,
-      allowance,
-    );
+    const hash = await digest(code);
+    const secret = this.env.TUTOR_VAULT_V1
+      ? await this.sealCode(id, code)
+      : null;
+    const sql = this.ledger();
+    this.ctx.storage.transactionSync(() => {
+      sql.exec(
+        "INSERT INTO invitations(id,digest,label,expires,allowance) VALUES (?,?,?,?,?)",
+        id,
+        hash,
+        label,
+        Date.now() + 7 * 86400000,
+        allowance,
+      );
+      if (secret)
+        sql.exec(
+          "INSERT INTO invitation_codes(id,iv,sealed) VALUES(?,?,?)",
+          id,
+          secret.iv,
+          secret.sealed,
+        );
+    });
     return code;
+  }
+
+  async sealCode(id, code) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const sealed = await crypto.subtle.encrypt(
+      this.cipher("invitation/" + id, iv),
+      await keyEncryptionKey(this.env),
+      bytes.encode(code),
+    );
+    return { iv, sealed };
+  }
+
+  async reveal(id) {
+    const row = this.ledger()
+      .exec(
+        `SELECT c.iv,c.sealed FROM invitation_codes c JOIN invitations i USING(id)
+      WHERE i.id=? AND i.learner IS NULL AND i.expires>?`,
+        id,
+        Date.now(),
+      )
+      .toArray()[0];
+    if (!row) return null;
+    const plain = await crypto.subtle.decrypt(
+      this.cipher("invitation/" + id, row.iv),
+      await keyEncryptionKey(this.env),
+      row.sealed,
+    );
+    // It may have been revoked or claimed while the encryption key was loading.
+    const available =
+      this.ledger()
+        .exec(
+          "SELECT id FROM invitations WHERE id=? AND learner IS NULL AND expires>?",
+          id,
+          Date.now(),
+        )
+        .toArray().length > 0;
+    return available ? new TextDecoder().decode(plain) : null;
+  }
+
+  // Restore a previously issued invitation from the operator’s original copy.
+  // The digest must match a live grant. This method has no public HTTP route.
+  async restoreCode(code) {
+    const hash = await digest(code);
+    const sql = this.ledger();
+    const row = sql
+      .exec(
+        "SELECT id FROM invitations WHERE digest=? AND learner IS NULL AND expires>?",
+        hash,
+        Date.now(),
+      )
+      .toArray()[0];
+    if (!row) return false;
+    const { iv, sealed } = await this.sealCode(row.id, code);
+    return (
+      sql
+        .exec(
+          `INSERT OR REPLACE INTO invitation_codes(id,iv,sealed)
+      SELECT id,?,? FROM invitations WHERE id=? AND learner IS NULL AND expires>? RETURNING id`,
+          iv,
+          sealed,
+          row.id,
+          Date.now(),
+        )
+        .toArray().length > 0
+    );
   }
 
   list() {
     return this.ledger()
       .exec(
-        "SELECT id,label,expires,learner IS NOT NULL AS claimed,used,allowance FROM invitations ORDER BY rowid DESC",
+        "SELECT i.id,i.label,i.expires,i.learner IS NOT NULL AS claimed,i.used,i.allowance,c.id IS NOT NULL AND i.learner IS NULL AS recoverable FROM invitations i LEFT JOIN invitation_codes c USING(id) ORDER BY i.rowid DESC",
       )
       .toArray();
   }
@@ -110,6 +191,7 @@ export class TutorAccess extends DurableObject {
       // A new invitation replaces this user's old grant, never making its code reusable.
       sql.exec("DELETE FROM invitations WHERE learner=?", learner);
       sql.exec("UPDATE invitations SET learner=? WHERE id=?", learner, row.id);
+      sql.exec("DELETE FROM invitation_codes WHERE id=?", row.id);
       return true;
     });
   }

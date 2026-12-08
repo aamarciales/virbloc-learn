@@ -99,6 +99,7 @@
   let workspaceCatalog = null;
   let canSponsor = false;
   let canReviewReports = false;
+  let tracker;
   let savedProvider = null,
     remainingQuestions = null;
   if (learner) {
@@ -146,6 +147,7 @@
       headers,
       body: JSON.stringify(body),
       credentials: "omit",
+      keepalive: path === "/activity",
       signal: AbortSignal.timeout(timeout),
     });
     const data = await response.json();
@@ -368,7 +370,7 @@
     form.prepend(entry);
     tutorField(entry, t("Invitation code", "Código de invitación"), code);
   }
-  function ownerInvitations(box) {
+  function ownerInvitations(box, expanded = false) {
     const t = chatText,
       group = tutorGroup(box, t("Invite people", "Invitar personas"));
     group.append(
@@ -400,10 +402,7 @@
       code.onclick = () => code.select();
       tutorField(
         receipt,
-        t(
-          "Copy this code before leaving the page",
-          "Copia este código antes de salir de la página",
-        ),
+        t("New invitation code", "Nuevo código de invitación"),
         code,
       );
     }
@@ -422,6 +421,7 @@
             : item.expires <= Date.now()
               ? t("Expired", "Vencida")
               : t("Pending", "Pendiente");
+        row.className = "invitation-row";
         row.append(
           tutorElement(
             "p",
@@ -434,7 +434,60 @@
               item.allowance,
           ),
         );
-        tutorForm(row, t("Revoke", "Revocar"), async () => {
+        const actions = tutorElement("div");
+        actions.className = "invite-actions";
+        row.append(actions);
+        if (!item.claimed && item.expires > Date.now() && item.recoverable) {
+          const button = tutorElement(
+            "button",
+            t("Copy code", "Copiar código"),
+          );
+          button.type = "button";
+          const result = tutorElement("small");
+          result.setAttribute("role", "status");
+          button.onclick = async () => {
+            button.disabled = true;
+            result.replaceChildren();
+            try {
+              const { code } = await cloudRequest(
+                "/invites/reveal",
+                { id: item.id },
+                learner,
+                15000,
+              );
+              try {
+                await navigator.clipboard.writeText(code);
+                result.textContent = t("Copied", "Copiado");
+              } catch {
+                const field = tutorElement("input");
+                field.readOnly = true;
+                field.value = code;
+                tutorField(
+                  result,
+                  t("Select and copy", "Selecciona y copia"),
+                  field,
+                );
+                field.select();
+              }
+            } catch (error) {
+              result.textContent = error.message;
+            } finally {
+              button.disabled = false;
+            }
+          };
+          actions.append(button, result);
+        } else if (!item.claimed && item.expires > Date.now()) {
+          actions.append(
+            tutorElement(
+              "small",
+              t(
+                "Use the original copy of this code.",
+                "Usa la copia original de este código.",
+              ),
+            ),
+          );
+        }
+        tutorForm(actions, t("Revoke", "Revocar"), async () => {
           await cloudRequest(
             "/invites/revoke",
             { id: item.id },
@@ -484,6 +537,7 @@
           list.textContent = err.message;
         });
     };
+    group.open = expanded;
   }
 
   let saved;
@@ -1231,6 +1285,7 @@
     question = question.trim().slice(0, 1600);
     const id = threadKey();
     if (!question || pendingQuestions.has(id)) return;
+    tracker?.action("tutor");
     const chat = conversations.get(id) || [];
     conversations.set(id, chat);
     const history = chat
@@ -2018,7 +2073,7 @@
   const initialShellParams = new URLSearchParams(location.search);
   const initialShellPage = requestedLesson
     ? "lesson"
-    : ["lessons", "progress", "lesson"].includes(initialShellParams.get("view"))
+    : ["admin", "lessons", "progress", "lesson"].includes(initialShellParams.get("view"))
       ? initialShellParams.get("view")
       : "home";
   let completedOnly = initialShellParams.get("status") === "completed";
@@ -2030,12 +2085,14 @@
   let shellSync = { state: "local", lastSync: 0, pending: 0 };
   const shellText = (en, es) => (lang() === "en" ? en : es);
   const shellTitles = {
+    admin: ["Administration", "Administración"],
     home: ["Home", "Inicio"],
     lessons: ["Lessons", "Lecciones"],
     progress: ["Progress", "Progreso"],
     tutor: ["Tutor", "Tutor"],
   };
   const shellPaths = {
+    admin: "M3 3.5h18v17H3zM3 9h18M10 9v11",
     home: "M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9",
     lessons:
       "M3 4.5c3.5-1 6.5-.4 9 1.4 2.5-1.8 5.5-2.4 9-1.4v14c-3-.8-6-.4-9 1.4-3-1.8-6-2.2-9-1.4zM12 6v13",
@@ -2256,6 +2313,25 @@
       .replace(/^00:/, "");
   }
   function readingGuide(lesson) {
+    if (lesson?.agentVideo) {
+      const [start, end] = lesson.agentVideo;
+      return (
+        '<section class="study-guide"><strong>How to Build Reliable AI Agents (without the hype)</strong><p>' +
+        shellText(
+          "Dave Ebbelaar explains what an agent can recall between turns. Watch the memory chapter, then try the exercise.",
+          "Dave Ebbelaar explica qué puede recordar un agente entre turnos. Mira el capítulo sobre memoria y vuelve al ejercicio.",
+        ) +
+        '</p><a data-study-video target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=T1Lowy1mnEg&amp;t=' +
+        start +
+        's">' +
+        shellText("Watch memory", "Ver el capítulo de memoria") +
+        " · " +
+        timecode(start) +
+        "–" +
+        timecode(end) +
+        " ↗</a></section>"
+      );
+    }
     if (lesson && !lesson.video) return "";
     const label = shellText,
       chapter = lesson?.video;
@@ -2549,6 +2625,39 @@
   function renderShellContent() {
     const view = $("shellContent");
     if (!shellReady || shellPage === "lesson") return;
+    if (shellPage === "admin") {
+      view.replaceChildren();
+      if (!learner) {
+        const title = document.createElement("h1");
+        title.textContent = shellText(...shellTitles.admin);
+        const signIn = document.createElement("button");
+        signIn.className = "primary";
+        signIn.type = "button";
+        signIn.textContent = shellText("Sign in to administration", "Iniciar sesión en Administración");
+        signIn.onclick = openProgressAccount;
+        view.append(title, signIn);
+        return;
+      }
+      if (!canReviewReports) return;
+      import("./admin.js")
+        .then(({ renderAdmin }) => {
+          if (shellPage === "admin")
+            renderAdmin(view, {
+              t: shellText,
+              canSponsor,
+              request: (path, data) => cloudRequest(path, data, learner, 20000),
+              showInvitations: (root) => ownerInvitations(root, true),
+            });
+        })
+        .catch(() => {
+          if (shellPage === "admin")
+            view.textContent = shellText(
+              "Reload to open administration.",
+              "Recarga para abrir Administración.",
+            );
+        });
+      return;
+    }
     view.innerHTML =
       shellPage === "home"
         ? shellHome()
@@ -2949,8 +3058,13 @@
     ]({ virblocScreen: page, virblocLesson: current.url }, "", target);
   }
   function setShellPage(page, focus = false, push = true) {
+    if (page === "admin" && learner && !canReviewReports) page = "home";
     shellPage = page;
     if (!shellReady) return;
+    tracker?.set(
+      page === "lesson" ? current.url : "",
+      page === "lesson" ? step : 0,
+    );
     if (!$("guide").hidden) toggleGuide(false);
     $("side").classList.remove("show");
     document.body.dataset.screen = page;
@@ -3103,6 +3217,12 @@
     const nav = $("globalNav"),
       side = $("side"),
       brand = side.querySelector(".brand");
+    if (canReviewReports) {
+      const admin = document.createElement("button");
+      admin.type = "button";
+      admin.dataset.dest = "admin";
+      nav.append(admin);
+    }
     const mobile = matchMedia("(max-width:850px)");
     initSidebar(mobile);
     // Keep the selected language readable in the narrow toolbar.
@@ -3166,7 +3286,8 @@
       const dest = target
         ? "lesson"
         : event.state?.virblocScreen || url.searchParams.get("view") || "home";
-      if (!["lesson", "lessons", "progress", "home"].includes(dest)) return;
+      if (!["lesson", "lessons", "progress", "home", "admin"].includes(dest))
+        return;
       shellRestoring = true;
       try {
         if (dest === "lessons") {
@@ -3903,8 +4024,8 @@
   }
   function selectLesson(l, recordVisit = true) {
     current = l;
-    if (recordVisit) showShellLesson();
     step = Math.min(saved.steps[l.url] || 0, activities(l).length - 1);
+    if (recordVisit) showShellLesson();
     tab = "practice";
     if (recordVisit) {
       saved.lesson = l.url;
@@ -3922,6 +4043,7 @@
   }
   function changeStep(i) {
     step = i;
+    if (shellPage === "lesson") tracker?.set(current.url, step);
     choice = null;
     saveExercise();
     render();
@@ -4030,6 +4152,7 @@
         return;
       }
       if (choice === null) return;
+      tracker?.action(choice === task.answer ? "pass" : "miss");
       saved.answers[key()] = { choice, checked: true };
       saveExercise();
       if (choice === task.answer) complete();
@@ -4248,6 +4371,7 @@
   async function execute(check) {
     stop();
     const task = current.tasks[step];
+    if (!check) tracker?.action("run");
     busy(true);
     $("output").textContent = tx("Starting Python…", "Iniciando Python…");
     $("message").textContent = "";
@@ -4302,6 +4426,9 @@
                 : "incorrect",
             at: Date.now(),
           };
+          tracker?.action(
+            saved.checks[key()].status === "correct" ? "pass" : "miss",
+          );
           saveExercise();
         }
         if (data.truncated) {
@@ -4461,6 +4588,7 @@
     render();
   };
   $("reference").onclick = () => {
+    tracker?.action("notes");
     tab = "reference";
     render();
   };
@@ -4469,4 +4597,42 @@
   showNav(true);
   initShell();
   initFeedback();
+  if (learner) {
+    function labelStudyPrivacy() {
+      for (const notice of document.querySelectorAll("[data-study-privacy]")) {
+        notice.textContent = shellText(
+          "Course administrators can see your progress, active practice time, exercise activity, country and referring site.",
+          "La administración del curso puede ver tu avance, tiempo de práctica activa, actividad por ejercicio, país y sitio de procedencia.",
+        );
+        notice.hidden = false;
+      }
+    }
+    labelStudyPrivacy();
+    $("lang").addEventListener("change", labelStudyPrivacy);
+    try {
+      const { startActivityTracker } = await import("./activity.js");
+      tracker = startActivityTracker((packet) =>
+        cloudRequest("/activity", packet, learner, 10000),
+      );
+      tracker.set(
+        shellPage === "lesson" ? current.url : "",
+        shellPage === "lesson" ? step : 0,
+      );
+      document.addEventListener(
+        "toggle",
+        (event) => {
+          if (
+            event.target.open &&
+            event.target.matches?.("#workspace details.help:first-of-type")
+          )
+            tracker.action("hint");
+        },
+        true,
+      );
+      document.addEventListener("click", (event) => {
+        if (event.target.closest?.('.study-guide a[href*="youtube.com/"]'))
+          tracker.action("video");
+      });
+    } catch {}
+  }
 })();
