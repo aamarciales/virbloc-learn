@@ -1,6 +1,11 @@
 (async function () {
   const lessons = JSON.parse(document.getElementById("course").textContent);
   const $ = (id) => document.getElementById(id);
+  const newIssueURL = $("contribute").href;
+  // Reports use public catalog titles even when an account loads its own lessons.
+  const publicLessonTitles = new Map(
+    lessons.map((lesson) => [lesson.url, [lesson.title, lesson.es.title]]),
+  );
   const escapeHTML = (value) =>
     String(value).replace(
       /[&<>"']/g,
@@ -2540,7 +2545,7 @@
     );
   }
   function renderShellContent() {
-    const view = $("shellView");
+    const view = $("shellContent");
     if (!shellReady || shellPage === "lesson") return;
     view.innerHTML =
       shellPage === "home"
@@ -2571,8 +2576,39 @@
     }
     updateSyncBadge(shellSync);
   }
+  function updateContributionLink() {
+    const link = $("contribute");
+    const inLesson = shellPage === "lesson";
+    const container = inLesson
+      ? document.querySelector("#lessonView .tabs")
+      : $("contributionFooter");
+    if (link.parentElement !== container) container.append(link);
+
+    const issue = new URL(newIssueURL);
+    const titles = inLesson && publicLessonTitles.get(current.url);
+    if (titles) {
+      const lessonURL = shellAddress(
+        "lesson", current, "https://learn.virbloc.com/",
+      );
+      issue.searchParams.set(
+        "title", shellText("Lesson", "Lección") + " · " + shellText(...titles),
+      );
+      issue.searchParams.set(
+        "body",
+        lessonURL.href + "\n\n" +
+          shellText("What needs correcting?", "¿Qué habría que corregir?") + "\n\n",
+      );
+    }
+    link.href = issue.href;
+    label("contributeLabel", "Contribute", "Contribuir");
+    link.title = shellText(
+      "Suggest a correction on GitHub (opens in a new tab)",
+      "Proponer una corrección en GitHub (se abre en otra pestaña)",
+    );
+  }
   function shellNavState() {
     if (!shellReady) return;
+    updateContributionLink();
     for (const b of $("globalNav").querySelectorAll("button")) {
       const name = b.dataset.dest,
         active = name === (shellPage === "lesson" ? "lessons" : shellPage);
@@ -2591,8 +2627,8 @@
         ? shellText(...routeOf(current).title)
         : shellText(...shellTitles[shellPage]);
   }
-  function shellAddress(page, lesson = current) {
-    const url = new URL(location.href);
+  function shellAddress(page, lesson = current, base = location.href) {
+    const url = new URL(base);
     for (const k of ["case", "lesson", "view", "path", "q", "status"])
       url.searchParams.delete(k);
     if (page === "lesson") {
